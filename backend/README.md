@@ -1,6 +1,6 @@
 # SMART CLINIC EMR – BACKEND SERVICE
 
-> **Phân hệ Dịch vụ Backend (Spring Boot 3.x / Java 17 LTS)**  
+> **Phân hệ Dịch vụ Backend (Spring Boot 4.x / Java 25 LTS)**
 > Cung cấp hệ thống RESTful Web Services hoàn chỉnh, kiểm soát chặt chẽ 28 Quy tắc nghiệp vụ (Business Rules), hỗ trợ lớp dữ liệu mô phỏng In-Memory đồng bộ và sẵn sàng kết nối cụm 4 cơ sở dữ liệu phân tán NoSQL.
 
 ---
@@ -17,8 +17,8 @@
 
 ## 1. YÊU CẦU MÔI TRƯỜNG
 
-- **Java Development Kit (JDK)**: **Java 17 LTS** (Khuyến nghị OpenJDK 17 hoặc Oracle JDK 17).
-  - *Ví dụ đường dẫn cài đặt trên Windows*: `C:\Program Files\Java\jdk-17`
+- **Java Development Kit (JDK)**: **Java 25 LTS** (Khuyến nghị OpenJDK 25 hoặc Oracle JDK 25).
+- *Ví dụ đường dẫn cài đặt trên Windows*: `C:\Program Files\Java\jdk-25`
 - **Maven**: Dự án tích hợp sẵn Maven Wrapper (`mvnw.cmd` / `mvnw`), **không cần cài đặt Maven toàn cục**.
 - **Cụm CSDL NoSQL (Docker Compose)**: Khởi động 4 dịch vụ trước khi chạy Backend:
   ```powershell
@@ -53,17 +53,17 @@ Nếu máy tính của bạn có Java 8 làm mặc định trong hệ thống, b
 
 - **Windows PowerShell**:
   ```powershell
-  $env:JAVA_HOME = "C:\Program Files\Java\jdk-17"
+$env:JAVA_HOME = "C:\Program Files\Java\jdk-25"
   $env:Path = "$env:JAVA_HOME\bin;" + $env:Path
   ```
 - **Windows Command Prompt (CMD)**:
   ```cmd
-  set JAVA_HOME=C:\Program Files\Java\jdk-17
+set JAVA_HOME=C:\Program Files\Java\jdk-25
   set PATH=%JAVA_HOME%\bin;%PATH%
   ```
 - **Linux / macOS**:
   ```bash
-  export JAVA_HOME=/path/to/jdk-17
+export JAVA_HOME=/path/to/jdk-25
   export PATH=$JAVA_HOME/bin:$PATH
   ```
 
