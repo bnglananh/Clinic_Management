@@ -6,6 +6,7 @@ import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Component;
 import vn.clinic.config.StorageMode;
 import vn.clinic.store.Leaderboard;
+import vn.clinic.store.LoginAttemptStore;
 import vn.clinic.store.OtpStore;
 import vn.clinic.store.SlotLockStore;
 import vn.clinic.store.TicketCounter;
@@ -28,6 +29,7 @@ import java.util.function.LongSupplier;
  *   counter:ticket:{prefix}:{date}            STRING số nguyên (INCR)        TTL 36h
  *   leaderboard:doctors:{yyyy-MM}             ZSET  member=bác sĩ, score=số lịch hẹn  TTL 400 ngày
  *   auth:blacklist:{jti}                      STRING "1"                     TTL = thời gian còn lại của JWT
+ *   auth:login-fail:{accountId}               STRING số lần sai (INCR)       TTL 15 phút
  * </pre>
  */
 public final class RedisStores {
@@ -171,6 +173,39 @@ public final class RedisStores {
                 }
             }
             return result;
+        }
+    }
+
+    @Component
+    @StorageMode.NoSql
+    public static class RedisLoginAttemptStore implements LoginAttemptStore {
+
+        private final StringRedisTemplate redis;
+
+        public RedisLoginAttemptStore(StringRedisTemplate redis) {
+            this.redis = redis;
+        }
+
+        private static String key(String accountId) {
+            return "auth:login-fail:" + accountId;
+        }
+
+        @Override
+        public int recordFailure(String accountId) {
+            Long value = redis.opsForValue().increment(key(accountId)); // INCR nguyên tử
+            redis.expire(key(accountId), LOCK_DURATION);
+            return value == null ? 0 : value.intValue();
+        }
+
+        @Override
+        public int failedAttempts(String accountId) {
+            String value = redis.opsForValue().get(key(accountId));
+            return value == null ? 0 : Integer.parseInt(value);
+        }
+
+        @Override
+        public void reset(String accountId) {
+            redis.delete(key(accountId));
         }
     }
 

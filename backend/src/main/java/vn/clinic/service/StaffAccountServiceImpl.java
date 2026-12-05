@@ -18,15 +18,18 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
+import vn.clinic.store.LoginAttemptStore;
 
 @Slf4j
 @Service
 public class StaffAccountServiceImpl implements StaffAccountService {
 
     private final StaffAccountRepository repository;
+    private final LoginAttemptStore loginAttempts;
 
-    public StaffAccountServiceImpl(StaffAccountRepository repository) {
+    public StaffAccountServiceImpl(StaffAccountRepository repository, LoginAttemptStore loginAttempts) {
         this.repository = repository;
+        this.loginAttempts = loginAttempts;
     }
 
     @Override
@@ -167,6 +170,9 @@ public class StaffAccountServiceImpl implements StaffAccountService {
                 : AccountStatus.ACTIVE;
 
         account.setStatus(newStatus);
+        if (newStatus == AccountStatus.ACTIVE) {
+            loginAttempts.reset(account.getId()); // mở khóa cũng xóa khóa tạm do đăng nhập sai (BR-30)
+        }
         account.setUpdatedAt(LocalDate.now().format(DateTimeFormatter.ISO_DATE));
         StaffAccount saved = repository.save(account);
 
@@ -206,6 +212,7 @@ public class StaffAccountServiceImpl implements StaffAccountService {
         account.setPassword(vn.clinic.security.Passwords.hash(newPassword));
         account.setUpdatedAt(LocalDate.now().format(DateTimeFormatter.ISO_DATE));
         repository.save(account);
+        loginAttempts.reset(account.getId());
         log.info("Reset password for account: id={}", id);
     }
 

@@ -9,7 +9,7 @@ Thư mục này chứa toàn bộ các tập lệnh truy vấn mẫu cho **4 lo�
 ```text
 scripts/
 ├── 01_mongodb_queries.js        <-- Tập lệnh MongoDB đầy đủ theo 7 phân hệ nghiệp vụ
-├── 02_redis_queries.redis       <-- Tập lệnh Redis đầy đủ theo 5 tính năng tốc độ cao & bảo mật
+├── 02_redis_queries.redis       <-- Tập lệnh Redis đầy đủ theo 6 tính năng tốc độ cao & bảo mật
 ├── 03_cassandra_queries.cql     <-- Tập lệnh Cassandra CQL theo chuỗi thời gian & Audit Trail
 ├── 04_neo4j_queries.cypher      <-- Tập lệnh Neo4j Cypher đồ thị tương tác thuốc & an toàn kê đơn
 ├── mongodb/
@@ -30,7 +30,7 @@ scripts/
 | STT | CSDL NoSQL | Loại hình | File Script | Tính năng / Phân hệ nghiệp vụ chính |
 | :---: | :--- | :--- | :--- | :--- |
 | **1** | **MongoDB** (v7.0) | Document Store | `01_mongodb_queries.js` | 1. Quản lý hồ sơ bệnh nhân (UC-01, UC-02)<br>2. Đặt lịch hẹn khám (UC-03, UC-04, UC-05)<br>3. Cấp số & điều phối hàng đợi (UC-06, UC-07)<br>4. Bệnh án điện tử EMR đa cấu trúc & Khóa bệnh án (UC-08, UC-10)<br>5. Viện phí & Sổ thu ngân (UC-11, UC-12)<br>6. Quản lý kho dược & cảnh báo tồn kho (UC-14, UC-15)<br>7. Thống kê điều hành y tế Aggregation Pipeline (UC-16) |
-| **2** | **Redis** (v7.4) | In-Memory Key-Value | `02_redis_queries.redis` | 1. Khóa phân tán giữ chỗ slot giờ khám chống đặt trùng (UC-03, BR-02)<br>2. Bộ đếm số thứ tự hàng ngày nguyên tử `INCR` (UC-06, BR-05)<br>3. Mã OTP xác thực và cơ chế chống Brute-force `HINCRBY` (UC-02, BR-17)<br>4. Bảng xếp hạng bác sĩ theo lượt đặt lịch, Sorted Set `ZSET` (UC-16, BR-26)<br>5. Danh sách đen thu hồi JWT Token khi Đăng xuất (BR-18) |
+| **2** | **Redis** (v7.4) | In-Memory Key-Value | `02_redis_queries.redis` | 1. Khóa phân tán giữ chỗ slot giờ khám chống đặt trùng (UC-03, BR-02)<br>2. Bộ đếm số thứ tự hàng ngày nguyên tử `INCR` (UC-06, BR-05)<br>3. Mã OTP xác thực và cơ chế chống Brute-force `HINCRBY` (UC-02, BR-17)<br>4. Bảng xếp hạng bác sĩ theo lượt đặt lịch, Sorted Set `ZSET` (UC-16, BR-26)<br>5. Danh sách đen thu hồi JWT Token khi Đăng xuất (BR-18)<br>6. Khóa tạm tài khoản sau 5 lần đăng nhập sai, bộ đếm `INCR` + TTL 15 phút (BR-30) |
 | **3** | **Apache Cassandra** (v4.1) | Wide-Column Store | `03_cassandra_queries.cql` | 1. Chuỗi thời gian sinh hiệu bệnh nhân (Vital Signs) (UC-08, BR-08)<br>2. Ghi đồng nhất 3 bảng Audit Log bằng Logged Batch (BR-27)<br>3. Kiểm toán vết can thiệp theo bản ghi EMR / Hóa đơn (UC-10, BR-27)<br>4. Giám sát hoạt động theo nhân sự y tế (UC-23, BR-27)<br>5. Giám sát thao tác rủi ro cao (LOCK, CANCEL) theo ngày (UC-23, BR-27) |
 | **4** | **Neo4j** (v5.26) | Graph Database | `04_neo4j_queries.cypher` | 1. Kiểm tra tương tác thuốc - thuốc (DDI) trong đơn (UC-09, BR-10, BR-11)<br>2. Kiểm tra chống chỉ định theo mã bệnh ICD-10 (UC-09, BR-12)<br>3. Cảnh báo dị ứng theo nhóm dược lý (BR-13)<br>4. Gợi ý thuốc thay thế an toàn không tương tác (UC-09, BR-11)<br>5. Truy vết đường đi ngắn nhất giải thích tương quan thuốc (UC-09)<br>6. Bóc tách hoạt chất & nhóm dược lý từ biệt dược<br>7. Đánh giá hoạt chất rủi ro cao nhất danh mục dược phòng khám |
 

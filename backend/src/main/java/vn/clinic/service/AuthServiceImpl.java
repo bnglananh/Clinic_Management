@@ -15,6 +15,7 @@ import vn.clinic.model.PatientProfile;
 import vn.clinic.model.StaffAccount;
 import vn.clinic.repository.PatientProfileRepository;
 import vn.clinic.repository.StaffAccountRepository;
+import vn.clinic.store.LoginAttemptStore;
 import vn.clinic.store.OtpStore;
 
 import java.security.SecureRandom;
@@ -34,6 +35,7 @@ public class AuthServiceImpl implements AuthService {
     private final StaffAccountRepository staffAccountRepository;
     private final EmailService emailService;
     private final OtpStore otpStore;
+    private final LoginAttemptStore loginAttempts;
     private final boolean exposeDevOtp;
     private final SecureRandom secureRandom = new SecureRandom();
 
@@ -46,11 +48,13 @@ public class AuthServiceImpl implements AuthService {
                            StaffAccountRepository staffAccountRepository,
                            EmailService emailService,
                            OtpStore otpStore,
+                           LoginAttemptStore loginAttempts,
                            @Value("${clinic.auth.expose-dev-otp:false}") boolean exposeDevOtp) {
         this.patientProfileRepository = patientProfileRepository;
         this.staffAccountRepository = staffAccountRepository;
         this.emailService = emailService;
         this.otpStore = otpStore;
+        this.loginAttempts = loginAttempts;
         this.exposeDevOtp = exposeDevOtp;
     }
 
@@ -162,6 +166,7 @@ public class AuthServiceImpl implements AuthService {
             patient.setPassword(vn.clinic.security.Passwords.hash(request.getNewPassword()));
             patient.setUpdatedAt(LocalDate.now().format(DateTimeFormatter.ISO_DATE));
             patientProfileRepository.save(patient);
+            loginAttempts.reset(patient.getId()); // đặt lại mật khẩu bằng OTP cũng gỡ khóa tạm (BR-30)
             updated = true;
             log.info("Đặt lại mật khẩu thành công cho bệnh nhân: {}", patient.getUsername());
         }
@@ -173,6 +178,7 @@ public class AuthServiceImpl implements AuthService {
             staff.setPassword(vn.clinic.security.Passwords.hash(request.getNewPassword()));
             staff.setUpdatedAt(LocalDate.now().format(DateTimeFormatter.ISO_DATE));
             staffAccountRepository.save(staff);
+            loginAttempts.reset(staff.getId());
             updated = true;
             log.info("Đặt lại mật khẩu thành công cho nhân viên: {}", staff.getUsername());
         }

@@ -9,6 +9,7 @@
 #   otp:reset:{email viết thường}                                Hash    – code, failedAttempts, TTL 300s
 #   leaderboard:doctors:{yyyy-MM}                                ZSet    – tên bác sĩ -> số lượt đặt lịch, TTL 400 ngày
 #   auth:blacklist:{jti}                                         String  – "1", TTL = thời hạn còn lại của JWT
+#   auth:login-fail:{accountId}                                  String  – số lần đăng nhập sai liên tiếp, TTL 900s
 #
 # Để không đụng dữ liệu thật của ứng dụng, script dùng ngày demo 2099-12-31 / tháng 2099-12
 # và xóa toàn bộ key demo ở cuối (phần CLEANUP).
@@ -140,9 +141,34 @@ TTL auth:blacklist:3f2b8c1e-7a4d-4e9b-9c11-0d5e6f7a8b90
 
 
 # ==============================================================================================
+# TÍNH NĂNG 6: KHÓA TẠM TÀI KHOẢN SAU 5 LẦN ĐĂNG NHẬP SAI (BR-30)
+# Mỗi lần sai mật khẩu, backend INCR bộ đếm của tài khoản và đặt TTL 15 phút (tính từ lần sai gần nhất).
+# Bộ đếm >= 5 thì từ chối đăng nhập (kể cả mật khẩu đúng) tới khi key hết hạn. Đăng nhập đúng,
+# quản trị viên mở khóa/đặt lại mật khẩu hoặc đặt lại mật khẩu bằng OTP thì backend DEL key.
+# Demo dùng mã tài khoản giả usr-demo-lockout để không đụng tài khoản thật.
+# ==============================================================================================
+
+# 6.1 Năm lần nhập sai liên tiếp -> 1, 2, 3, 4, 5 (lần thứ 5 thì tài khoản bị khóa tạm)
+INCR auth:login-fail:usr-demo-lockout
+EXPIRE auth:login-fail:usr-demo-lockout 900
+INCR auth:login-fail:usr-demo-lockout
+INCR auth:login-fail:usr-demo-lockout
+INCR auth:login-fail:usr-demo-lockout
+INCR auth:login-fail:usr-demo-lockout
+EXPIRE auth:login-fail:usr-demo-lockout 900
+
+# 6.2 Backend kiểm tra trước khi so mật khẩu: GET >= 5 -> từ chối; TTL cho biết còn bị khóa bao lâu
+GET auth:login-fail:usr-demo-lockout
+TTL auth:login-fail:usr-demo-lockout
+
+# 6.3 Quản trị viên mở khóa / đăng nhập đúng -> xóa bộ đếm
+DEL auth:login-fail:usr-demo-lockout
+
+
+# ==============================================================================================
 # CLEANUP: XÓA TOÀN BỘ KEY DEMO CỦA SCRIPT (không đụng key thật của ứng dụng)
 # ==============================================================================================
-DEL slot:lock:usr-doc-01:2099-12-31:08:30-09:00 counter:ticket:A:2099-12-31 counter:ticket:B:2099-12-31 otp:reset:patient.demo@example.com leaderboard:doctors:2099-12 auth:blacklist:3f2b8c1e-7a4d-4e9b-9c11-0d5e6f7a8b90
+DEL slot:lock:usr-doc-01:2099-12-31:08:30-09:00 counter:ticket:A:2099-12-31 counter:ticket:B:2099-12-31 otp:reset:patient.demo@example.com leaderboard:doctors:2099-12 auth:blacklist:3f2b8c1e-7a4d-4e9b-9c11-0d5e6f7a8b90 auth:login-fail:usr-demo-lockout
 
 # Tình trạng keyspace sau khi dọn
 INFO keyspace

@@ -17,6 +17,7 @@ import vn.clinic.model.PatientProfile;
 import vn.clinic.model.StaffAccount;
 import vn.clinic.repository.PatientProfileRepository;
 import vn.clinic.repository.StaffAccountRepository;
+import vn.clinic.store.LoginAttemptStore;
 import vn.clinic.store.TokenBlacklist;
 
 import java.time.Duration;
@@ -32,22 +33,28 @@ import java.util.UUID;
 public class LoginService {
 
     private static final String BAD_CREDENTIALS = "Tên đăng nhập hoặc mật khẩu không chính xác";
+    private static final String TEMPORARILY_LOCKED = "Tài khoản tạm khóa 15 phút do đăng nhập sai "
+            + LoginAttemptStore.MAX_FAILED_ATTEMPTS + " lần liên tiếp. Vui lòng thử lại sau, dùng chức năng Quên mật khẩu "
+            + "hoặc liên hệ quản trị viên để mở khóa.";
 
     private final StaffAccountRepository staffRepository;
     private final PatientProfileRepository patientRepository;
     private final JwtEncoder jwtEncoder;
     private final TokenBlacklist blacklist;
+    private final LoginAttemptStore loginAttempts;
     private final Duration tokenTtl;
 
     public LoginService(StaffAccountRepository staffRepository,
                         PatientProfileRepository patientRepository,
                         JwtEncoder jwtEncoder,
                         TokenBlacklist blacklist,
+                        LoginAttemptStore loginAttempts,
                         @Value("${clinic.auth.token-ttl:PT8H}") Duration tokenTtl) {
         this.staffRepository = staffRepository;
         this.patientRepository = patientRepository;
         this.jwtEncoder = jwtEncoder;
         this.blacklist = blacklist;
+        this.loginAttempts = loginAttempts;
         this.tokenTtl = tokenTtl;
     }
 
@@ -58,9 +65,7 @@ public class LoginService {
                 .or(() -> staffRepository.findByEmail(identifier));
         if (staff.isPresent()) {
             StaffAccount s = staff.get();
-            if (!Passwords.matches(request.getPassword(), s.getPassword())) {
-                throw new BusinessRuleException(BAD_CREDENTIALS);
-            }
+            checkPasswordWithLockout(s.getId(), request.getPassword(), s.getPassword());
             if (s.getStatus() == AccountStatus.LOCKED) {
                 throw new BusinessRuleException("Tài khoản đang bị tạm khóa. Vui lòng liên hệ quản trị viên.");
             }
@@ -75,8 +80,9 @@ public class LoginService {
         Optional<PatientProfile> patient = patientRepository.findByUsername(identifier)
                 .or(() -> patientRepository.findByEmail(identifier))
                 .or(() -> patientRepository.findByPhone(identifier));
-        if (patient.isPresent() && Passwords.matches(request.getPassword(), patient.get().getPassword())) {
+        if (patient.isPresent() && patient.get().getPassword() != null) {
             PatientProfile p = patient.get();
+            checkPasswordWithLockout(p.getId(), request.getPassword(), p.getPassword());
             return issue(AuthUserDto.builder()
                     .id(p.getId()).username(p.getUsername()).fullName(p.getFullName()).role("PATIENT")
                     .email(p.getEmail()).phone(p.getPhone())
@@ -85,6 +91,25 @@ public class LoginService {
                     .build());
         }
         throw new BusinessRuleException(BAD_CREDENTIALS);
+    }
+
+    /**
+     * BR-30: sai mật khẩu 5 lần liên tiếp thì tài khoản bị khóa tạm 15 phút (đếm trên Redis).
+     * Khi đang bị khóa, kể cả mật khẩu đúng cũng bị từ chối; đăng nhập đúng thì xóa bộ đếm.
+     */
+    private void checkPasswordWithLockout(String accountId, String rawPassword, String storedHash) {
+        if (loginAttempts.isLocked(accountId)) {
+            throw new BusinessRuleException(TEMPORARILY_LOCKED);
+        }
+        if (!Passwords.matches(rawPassword, storedHash)) {
+            int failures = loginAttempts.recordFailure(accountId);
+            if (failures >= LoginAttemptStore.MAX_FAILED_ATTEMPTS) {
+                log.warn("Tài khoản {} bị khóa tạm do đăng nhập sai {} lần liên tiếp", accountId, failures);
+                throw new BusinessRuleException(TEMPORARILY_LOCKED);
+            }
+            throw new BusinessRuleException(BAD_CREDENTIALS);
+        }
+        loginAttempts.reset(accountId);
     }
 
     /** Bệnh nhân tự đăng ký: tạo hồ sơ (MongoDB, mật khẩu BCrypt) rồi đăng nhập luôn. */

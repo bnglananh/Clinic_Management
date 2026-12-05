@@ -3,6 +3,7 @@ package vn.clinic.store.memory;
 import org.springframework.stereotype.Component;
 import vn.clinic.config.StorageMode;
 import vn.clinic.store.Leaderboard;
+import vn.clinic.store.LoginAttemptStore;
 import vn.clinic.store.OtpStore;
 import vn.clinic.store.SlotLockStore;
 import vn.clinic.store.TicketCounter;
@@ -138,6 +139,35 @@ public final class InMemoryStores {
                     .sorted(Comparator.comparingDouble(Entry::score).reversed())
                     .limit(limit)
                     .toList();
+        }
+    }
+
+    @Component
+    @StorageMode.Memory
+    public static class InMemoryLoginAttemptStore implements LoginAttemptStore {
+        private final Map<String, Expiring<Integer>> data = new ConcurrentHashMap<>();
+
+        @Override
+        public int recordFailure(String accountId) {
+            Expiring<Integer> e = data.compute(accountId, (k, old) -> new Expiring<>(
+                    (old == null || old.expired() ? 0 : old.value()) + 1, Instant.now().plus(LOCK_DURATION)));
+            return e.value();
+        }
+
+        @Override
+        public int failedAttempts(String accountId) {
+            Expiring<Integer> e = data.get(accountId);
+            if (e == null) return 0;
+            if (e.expired()) {
+                data.remove(accountId);
+                return 0;
+            }
+            return e.value();
+        }
+
+        @Override
+        public void reset(String accountId) {
+            data.remove(accountId);
         }
     }
 
