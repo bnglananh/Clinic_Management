@@ -174,6 +174,26 @@ public class InMemoryPharmacyDrugRepository implements PharmacyDrugRepository {
                 .createdAt(LocalDateTime.now().minusDays(100))
                 .updatedAt(LocalDateTime.now().minusDays(20))
                 .build());
+
+        // Thuốc chống đông: kê cùng Aspirin/Ibuprofen sẽ bị Neo4j cảnh báo tương tác mức CRITICAL
+        save(PharmacyDrug.builder()
+                .id("DRUG-09")
+                .code("WAR02")
+                .name("Sintrom (Warfarin)")
+                .activeIngredient("Warfarin")
+                .strength("2mg")
+                .unit("Hộp 30 viên")
+                .importPrice(new BigDecimal("95000"))
+                .salePrice(new BigDecimal("125000"))
+                .stockQuantity(45)
+                .minAlertThreshold(10)
+                .batchNumber("SI-2026-03")
+                .expiryDate("2028-06-30")
+                .manufacturer("Merus Labs (Thụy Sĩ)")
+                .status(DrugStatus.ACTIVE)
+                .createdAt(LocalDateTime.now().minusDays(30))
+                .updatedAt(LocalDateTime.now().minusDays(15))
+                .build());
     }
 
     @Override

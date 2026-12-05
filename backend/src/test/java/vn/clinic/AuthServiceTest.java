@@ -40,7 +40,7 @@ class AuthServiceTest {
             capturedOtp = otpCode;
         };
 
-        authService = new AuthServiceImpl(patientRepo, staffRepo, mockEmailService, new InMemoryStores.InMemoryOtpStore(), false);
+        authService = new AuthServiceImpl(patientRepo, staffRepo, mockEmailService, new InMemoryStores.InMemoryOtpStore(), new InMemoryStores.InMemoryLoginAttemptStore(), false);
     }
 
     @Test

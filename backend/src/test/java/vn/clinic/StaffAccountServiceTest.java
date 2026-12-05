@@ -29,7 +29,7 @@ class StaffAccountServiceTest {
     void setUp() {
         repository = new InMemoryStaffAccountRepository();
         repository.initMockData();
-        service = new StaffAccountServiceImpl(repository);
+        service = new StaffAccountServiceImpl(repository, new vn.clinic.store.memory.InMemoryStores.InMemoryLoginAttemptStore());
     }
 
     @Test

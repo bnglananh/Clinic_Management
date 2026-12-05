@@ -889,7 +889,10 @@ export class PatientQueueComponent {
 
   cancelApt(id: string): void {
     if (confirm('Quý khách có chắc chắn muốn hủy lịch hẹn này?')) {
-      this.queueService.cancelAppointment(id);
+      // Backend có thể từ chối (ví dụ BR-29: còn dưới 2 giờ trước giờ hẹn) -> báo lý do cho bệnh nhân
+      this.queueService.cancelAppointment(id).subscribe({
+        error: (err: Error) => alert(err.message),
+      });
     }
   }
 

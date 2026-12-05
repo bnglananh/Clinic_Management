@@ -80,6 +80,7 @@ public class AppointmentController {
             @Valid @RequestBody RescheduleAppointmentRequest request) {
         AppointmentDto existing = appointmentService.getAppointmentById(id);
         vn.clinic.security.AccessChecks.requirePatientSelfOrStaff(existing.getPatientId());
+        requireOnlineChangeWindowForPatient(existing);
         AppointmentDto updated = appointmentService.rescheduleAppointment(id, request);
         return ResponseEntity.ok(ApiResponse.success(updated, "Dời lịch hẹn khám thành công"));
     }
@@ -94,8 +95,23 @@ public class AppointmentController {
             @RequestBody(required = false) CancelAppointmentRequest request) {
         AppointmentDto existing = appointmentService.getAppointmentById(id);
         vn.clinic.security.AccessChecks.requirePatientSelfOrStaff(existing.getPatientId());
+        requireOnlineChangeWindowForPatient(existing);
         AppointmentDto updated = appointmentService.cancelAppointment(id, request);
         return ResponseEntity.ok(ApiResponse.success(updated, "Hủy lịch hẹn thành công"));
+    }
+
+    /**
+     * BR-29: bệnh nhân chỉ tự dời/hủy được khi còn ít nhất 2 giờ trước giờ hẹn; lịch đã check-in hoặc
+     * đã hủy để service báo lỗi riêng. Nhân viên (lễ tân, bác sĩ, quản trị) không bị giới hạn.
+     */
+    private static void requireOnlineChangeWindowForPatient(AppointmentDto existing) {
+        if (!vn.clinic.security.AccessChecks.isPatientCaller()
+                || existing.getStatus() == AppointmentStatus.CHECKED_IN
+                || existing.getStatus() == AppointmentStatus.CANCELLED) {
+            return;
+        }
+        vn.clinic.service.AppointmentRules.requireOnlineChangeWindow(
+                existing.getAppointmentDate(), existing.getTimeSlot(), java.time.LocalDateTime.now());
     }
 
     // =========================================================================

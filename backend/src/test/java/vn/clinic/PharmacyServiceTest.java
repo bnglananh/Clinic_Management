@@ -53,14 +53,14 @@ class PharmacyServiceTest {
     void testGetAllDrugs() {
         List<PharmacyDrugDto> all = pharmacyService.getAllDrugs(null, null);
         assertNotNull(all);
-        assertEquals(8, all.size());
+        assertEquals(9, all.size());
 
         List<PharmacyDrugDto> searchByName = pharmacyService.getAllDrugs("Augmentin", null);
         assertEquals(1, searchByName.size());
         assertEquals("AUG1G", searchByName.get(0).getCode());
 
         List<PharmacyDrugDto> activeOnly = pharmacyService.getAllDrugs(null, DrugStatus.ACTIVE);
-        assertEquals(7, activeOnly.size());
+        assertEquals(8, activeOnly.size());
     }
 
     @Test

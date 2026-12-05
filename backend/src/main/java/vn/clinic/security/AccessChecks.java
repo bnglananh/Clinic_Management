@@ -11,6 +11,13 @@ public final class AccessChecks {
     private AccessChecks() {
     }
 
+    /** true nếu người gọi API là bệnh nhân (JWT có role = PATIENT). */
+    public static boolean isPatientCaller() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth != null && auth.getPrincipal() instanceof Jwt jwt
+                && "PATIENT".equalsIgnoreCase(jwt.getClaimAsString("role"));
+    }
+
     public static void requirePatientSelfOrStaff(String targetPatientId) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !(auth.getPrincipal() instanceof Jwt jwt)) {

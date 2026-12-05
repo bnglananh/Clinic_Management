@@ -28,7 +28,7 @@ class StaffAccountControllerTest {
     void setUp() {
         InMemoryStaffAccountRepository repository = new InMemoryStaffAccountRepository();
         repository.initMockData();
-        StaffAccountServiceImpl service = new StaffAccountServiceImpl(repository);
+        StaffAccountServiceImpl service = new StaffAccountServiceImpl(repository, new vn.clinic.store.memory.InMemoryStores.InMemoryLoginAttemptStore());
         StaffAccountController controller = new StaffAccountController(service);
 
         mockMvc = MockMvcBuilders.standaloneSetup(controller)

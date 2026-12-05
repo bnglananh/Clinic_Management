@@ -41,7 +41,7 @@ class AuthControllerTest {
             capturedOtp = otpCode;
         };
 
-        AuthServiceImpl authService = new AuthServiceImpl(patientRepo, staffRepo, mockEmailService, new InMemoryStores.InMemoryOtpStore(), false);
+        AuthServiceImpl authService = new AuthServiceImpl(patientRepo, staffRepo, mockEmailService, new InMemoryStores.InMemoryOtpStore(), new InMemoryStores.InMemoryLoginAttemptStore(), false);
         AuthController authController = new AuthController(authService, null); // LoginService không dùng trong các test OTP này
 
         mockMvc = MockMvcBuilders.standaloneSetup(authController)
