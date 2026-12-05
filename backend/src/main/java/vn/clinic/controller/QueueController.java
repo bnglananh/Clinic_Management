@@ -50,6 +50,52 @@ public class QueueController {
     }
 
     // =========================================================================
+    // Bảng gọi số công khai ở sảnh chờ: chỉ số phiếu và mã bệnh nhân đã che, không lộ họ tên / SĐT
+    // =========================================================================
+
+    @GetMapping("/board")
+    public ResponseEntity<ApiResponse<List<Map<String, Object>>>> getLobbyBoard() {
+        String today = java.time.LocalDate.now().toString();
+        Map<String, List<QueueTicketDto>> byRoom = new java.util.LinkedHashMap<>();
+        for (QueueTicketDto t : queueService.getQueue(null, null, null, today)) {
+            if (t.getRoomName() == null) continue;
+            byRoom.computeIfAbsent(t.getRoomName(), k -> new java.util.ArrayList<>()).add(t);
+        }
+        List<Map<String, Object>> board = new java.util.ArrayList<>();
+        byRoom.forEach((room, tickets) -> {
+            QueueTicketDto current = tickets.stream()
+                    .filter(t -> t.getStatus() == QueueStatus.IN_PROGRESS).findFirst().orElse(null);
+            List<Map<String, Object>> waiting = tickets.stream()
+                    .filter(t -> t.getStatus() == QueueStatus.WAITING || t.getStatus() == QueueStatus.RESULTS_READY)
+                    .map(t -> {
+                        Map<String, Object> m = new java.util.LinkedHashMap<>();
+                        m.put("ticketNumber", t.getTicketNumber());
+                        m.put("patientCodeHidden", maskCode(t.getPatientCode()));
+                        m.put("estimatedTime", t.getEstimatedTime());
+                        m.put("priority", t.getPriority());
+                        m.put("status", t.getStatus());
+                        return m;
+                    })
+                    .toList();
+            Map<String, Object> r = new java.util.LinkedHashMap<>();
+            r.put("roomName", room);
+            r.put("doctorName", tickets.get(0).getDoctorName());
+            r.put("currentTicket", current != null ? current.getTicketNumber() : null);
+            r.put("currentSince", current != null ? current.getEstimatedTime() : null);
+            r.put("waiting", waiting);
+            r.put("waitingResults", tickets.stream().filter(t -> t.getStatus() == QueueStatus.WAITING_RESULTS).count());
+            r.put("completed", tickets.stream().filter(t -> t.getStatus() == QueueStatus.COMPLETED).count());
+            board.add(r);
+        });
+        return ResponseEntity.ok(ApiResponse.success(board, "Lấy bảng gọi số thành công"));
+    }
+
+    private static String maskCode(String code) {
+        if (code == null || code.length() < 3) return "BN-***";
+        return "BN-***" + code.substring(code.length() - 2);
+    }
+
+    // =========================================================================
     // Điều phối đưa ca ưu tiên / cấp cứu lên vị trí đầu hàng đợi
     // =========================================================================
 

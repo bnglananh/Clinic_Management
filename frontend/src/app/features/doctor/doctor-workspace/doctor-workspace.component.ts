@@ -1191,7 +1191,7 @@ import {
         .category-title {
           font-size: 0.72rem;
           font-weight: 800;
-          color: #64748B;
+          color: #334155;
           letter-spacing: 0.05em;
           text-transform: uppercase;
         }
@@ -1470,7 +1470,8 @@ import {
 
           .q-sub {
             font-size: 0.72rem;
-            color: #8C96A2;
+            color: #3D4A59;
+            font-weight: 500;
           }
         }
 
@@ -1640,7 +1641,8 @@ import {
 
       .empty-queue-sub {
         font-size: 0.78rem;
-        color: #8C96A2;
+        color: #3D4A59;
+        font-weight: 500;
         padding: 8px;
         text-align: center;
       }
@@ -1696,7 +1698,8 @@ import {
 
           .patient-meta-text {
             font-size: 0.82rem;
-            color: #5B6672;
+            color: #2E3A47;
+            font-weight: 500;
           }
         }
       }
@@ -1788,7 +1791,7 @@ import {
         padding: 12px 18px;
         font-size: 0.88rem;
         font-weight: 600;
-        color: #5B6672;
+        color: #2E3A47;
         cursor: pointer;
         border-bottom: 3px solid transparent;
         transition: all 0.15s ease;
@@ -1879,7 +1882,8 @@ import {
 
         &:disabled {
           background: #FAF8F5;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
           cursor: not-allowed;
         }
       }
@@ -1912,7 +1916,7 @@ import {
         .cat-title {
           font-size: 0.75rem;
           font-weight: 700;
-          color: #8C96A2;
+          color: #3D4A59;
           margin-bottom: 10px;
         }
 
@@ -1980,7 +1984,7 @@ import {
           background: #F4EFEB;
           padding: 10px 14px;
           text-align: left;
-          color: #5B6672;
+          color: #2E3A47;
           font-weight: 600;
           font-size: 0.78rem;
         }
@@ -2038,7 +2042,8 @@ import {
 
         .rx-sub {
           font-size: 0.78rem;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
         }
       }
 
@@ -2115,7 +2120,7 @@ import {
           label {
             font-size: 0.75rem;
             font-weight: 600;
-            color: #5B6672;
+            color: #2E3A47;
           }
 
           select, input {
@@ -2200,7 +2205,8 @@ import {
         cursor: pointer;
         padding: 4px 6px;
         font-size: 0.72rem;
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
 
         &:hover {
           background: #0E4A55;
@@ -2246,7 +2252,7 @@ import {
 
         .profile-code {
           font-size: 0.75rem;
-          color: #8C96A2;
+          color: #3D4A59;
           font-weight: 600;
         }
 
@@ -2256,7 +2262,8 @@ import {
           gap: 6px;
           margin-top: 6px;
           font-size: 0.78rem;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
         }
       }
 
@@ -2293,7 +2300,8 @@ import {
 
         .v-date {
           font-size: 0.7rem;
-          color: #8C96A2;
+          color: #3D4A59;
+          font-weight: 500;
           display: block;
         }
 
@@ -2305,7 +2313,8 @@ import {
 
         .v-note {
           font-size: 0.76rem;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
           margin: 2px 0 0 0;
         }
       }
@@ -2383,6 +2392,7 @@ import {
             .clinic-contact {
               font-size: 11px;
               color: #333333;
+              font-weight: 500;
               margin-top: 2px;
             }
           }
@@ -2402,7 +2412,7 @@ import {
             .qr-code-text {
               font-size: 10px;
               font-weight: 600;
-              color: #555555;
+              color: #333333;
             }
             .ticket-stamp {
               margin-top: 4px;
@@ -2526,7 +2536,8 @@ import {
 
           .rx-sub-text {
             font-size: 11px;
-            color: #555555;
+            color: #333333;
+            font-weight: 500;
           }
         }
 
@@ -2553,7 +2564,8 @@ import {
             .sig-sub {
               font-size: 11px;
               font-style: italic;
-              color: #555555;
+              color: #333333;
+              font-weight: 500;
             }
             .sig-space {
               height: 55px;
@@ -2582,7 +2594,8 @@ import {
                   }
                   .s-time {
                     font-size: 9.5px;
-                    color: #666666;
+                    color: #333333;
+                    font-weight: 500;
                   }
                 }
               }
@@ -2601,7 +2614,8 @@ import {
           display: flex;
           justify-content: space-between;
           font-size: 10px;
-          color: #666666;
+          color: #333333;
+          font-weight: 500;
           font-style: italic;
         }
       }
@@ -2644,7 +2658,7 @@ export class DoctorWorkspaceComponent implements OnInit {
   showDdiModal = signal(false);
 
   // Selected ticket tracking
-  selectedTicketNumber = signal<string>('A-012');
+  selectedTicketNumber = signal<string>('');
 
   // Cassandra Vital History mock data
   vitalTrendsData: VitalHistoryPoint[] = [];

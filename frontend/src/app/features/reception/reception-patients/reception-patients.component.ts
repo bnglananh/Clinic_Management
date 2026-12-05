@@ -373,7 +373,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
       .search-icon {
         position: absolute;
         left: 14px;
-        color: #8C96A2;
+        color: #3D4A59;
       }
 
       .input-search {
@@ -392,7 +392,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
       .search-stats {
         font-size: 0.85rem;
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
       }
 
       .table-card {
@@ -417,7 +418,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
         th {
           background: #FAF8F5;
-          color: #475569;
+          color: #263241;
           font-weight: 700;
           font-size: 0.77rem;
           text-transform: uppercase;
@@ -477,6 +478,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
           white-space: nowrap;
           letter-spacing: 0.02em;
           color: #334155;
+          font-weight: 500;
         }
 
         .col-demographic {
@@ -538,7 +540,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
         .p-address-sub {
           font-size: 0.76rem;
-          color: #64748B;
+          color: #334155;
+          font-weight: 500;
           line-height: 1.35;
           display: -webkit-box;
           -webkit-line-clamp: 1;
@@ -560,7 +563,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
       }
 
       .demo-dob {
-        color: #475569;
+        color: #263241;
+        font-weight: 500;
       }
 
       .badge-allergy-alert {
@@ -583,7 +587,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
       }
 
       .badge-no-allergy {
-        color: #64748B;
+        color: #334155;
         font-size: 0.78rem;
         font-weight: 500;
         white-space: nowrap;
@@ -649,7 +653,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
           height: 32px;
           background: #FFFFFF;
           border: 1px solid #E2DCD0;
-          color: #475569;
+          color: #263241;
+          font-weight: 500;
           border-radius: 8px;
           cursor: pointer;
           transition: all 0.2s ease;
@@ -718,7 +723,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
         background: transparent;
         border: none;
         font-size: 1.25rem;
-        color: #8C96A2;
+        color: #3D4A59;
+        font-weight: 500;
         cursor: pointer;
       }
 
@@ -761,7 +767,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
       }
 
       .lbl {
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
       }
 
       .val {
@@ -863,7 +870,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
       .btn-cancel {
         background: transparent;
         border: 1px solid #E4DED2;
-        color: #5B6672;
+        color: #2E3A47;
         padding: 9px 18px;
         border-radius: 10px;
         font-weight: 500;

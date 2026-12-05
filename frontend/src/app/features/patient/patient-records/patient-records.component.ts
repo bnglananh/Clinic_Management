@@ -1,4 +1,6 @@
-import { Component, signal, computed } from '@angular/core';
+import { Component, signal, computed, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { AuthService } from '../../../core/services/auth.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -43,6 +45,12 @@ interface PatientRecordItem {
   followUpDays?: number;
   isLocked: boolean;
   version: number;
+}
+
+/** "2026-11-05" → "05/11/2026" */
+function toViDate(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '');
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : iso;
 }
 
 @Component({
@@ -93,6 +101,7 @@ interface PatientRecordItem {
             <option value="Khoa Tim Mạch">Khoa Tim Mạch</option>
             <option value="Khoa Tiêu Hóa">Khoa Tiêu Hóa</option>
             <option value="Khoa Nội Tổng Quát">Khoa Nội Tổng Quát</option>
+            <option value="Khoa Tai Mũi Họng">Khoa Tai Mũi Họng</option>
           </select>
         </div>
 
@@ -303,7 +312,8 @@ interface PatientRecordItem {
 
         .page-subtitle {
           font-size: 0.92rem;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
           max-width: 620px;
           margin: 0 auto;
         }
@@ -330,7 +340,7 @@ interface PatientRecordItem {
           label {
             font-size: 0.75rem;
             font-weight: 600;
-            color: #5B6672;
+            color: #2E3A47;
           }
 
           .f-input, .f-select {
@@ -383,7 +393,7 @@ interface PatientRecordItem {
             right: 10px;
             background: none;
             border: none;
-            color: #A0AEC0;
+            color: #4A5568;
             cursor: pointer;
             font-size: 0.85rem;
             padding: 2px 6px;
@@ -427,7 +437,7 @@ interface PatientRecordItem {
 
           .btn-reset-records {
             background: #F6F3EC;
-            color: #5B6672;
+            color: #2E3A47;
             border: 1px solid #E2DCD0;
             border-radius: 12px;
             padding: 9px 14px;
@@ -446,7 +456,8 @@ interface PatientRecordItem {
 
         .filter-stat {
           font-size: 0.82rem;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
           padding-bottom: 8px;
           margin-left: auto;
           white-space: nowrap;
@@ -470,7 +481,7 @@ interface PatientRecordItem {
           display: block;
           font-size: 0.72rem;
           font-weight: 700;
-          color: #8C96A2;
+          color: #3D4A59;
           letter-spacing: 0.06em;
           margin-bottom: 6px;
         }
@@ -509,7 +520,8 @@ interface PatientRecordItem {
 
           .v-doc {
             font-size: 0.82rem;
-            color: #5B6672;
+            color: #2E3A47;
+            font-weight: 500;
           }
         }
 
@@ -531,7 +543,8 @@ interface PatientRecordItem {
           .visit-code {
             font-family: monospace;
             font-size: 0.78rem;
-            color: #8C96A2;
+            color: #3D4A59;
+            font-weight: 500;
           }
         }
       }
@@ -573,7 +586,8 @@ interface PatientRecordItem {
           font-size: 0.82rem;
 
           .vl {
-            color: #5B6672;
+            color: #2E3A47;
+            font-weight: 500;
           }
         }
       }
@@ -651,7 +665,7 @@ interface PatientRecordItem {
               padding: 2px 6px;
               border-radius: 4px;
               font-weight: 700;
-              color: #5B6672;
+              color: #2E3A47;
             }
 
             strong {
@@ -663,7 +677,8 @@ interface PatientRecordItem {
           .srv-ans {
             margin: 0;
             font-size: 0.8rem;
-            color: #5B6672;
+            color: #2E3A47;
+            font-weight: 500;
           }
         }
       }
@@ -686,7 +701,7 @@ interface PatientRecordItem {
             background: #F4EFEB;
             padding: 8px 12px;
             text-align: left;
-            color: #5B6672;
+            color: #2E3A47;
             font-weight: 600;
             font-size: 0.78rem;
           }
@@ -770,7 +785,8 @@ interface PatientRecordItem {
         }
 
         p {
-          color: #8C96A2;
+          color: #3D4A59;
+          font-weight: 500;
           font-size: 0.88rem;
         }
       }
@@ -829,103 +845,56 @@ export class PatientRecordsComponent {
     this.appliedYear.set('ALL');
   }
 
-  records: PatientRecordItem[] = [
-    {
-      id: 'REC-01',
-      visitCode: 'EMR-2026-0012',
-      visitDate: '15/02/2026',
-      department: 'Khoa Tim Mạch',
-      doctorName: 'Trần Minh Hoàng',
-      doctorTitle: 'TS.BS',
-      roomName: 'Phòng khám Nội 101',
-      chiefComplaint: 'Đau đầu âm ỉ vùng sau gáy, chóng mặt nhẹ khi thay đổi tư thế.',
-      vitals: {
-        bloodPressure: '142/90 mmHg',
-        heartRate: 84,
-        temperature: 36.7,
-        weight: 69,
-        height: 170,
-        bmi: 23.9,
+  private http = inject(HttpClient);
+  private auth = inject(AuthService);
+
+  /** Bệnh án đã được bác sĩ ký khóa của bệnh nhân đang đăng nhập (GET /api/records/patient/{id}, MongoDB). */
+  recordsSignal = signal<PatientRecordItem[]>([]);
+  isLoading = signal<boolean>(true);
+  loadError = signal<string>('');
+
+  get records(): PatientRecordItem[] {
+    return this.recordsSignal();
+  }
+
+  constructor() {
+    const user = this.auth.currentUser();
+    if (!user) {
+      this.isLoading.set(false);
+      return;
+    }
+    this.http.get<{ data: any[] }>(`/api/records/patient/${user.id}`).subscribe({
+      next: (res) => {
+        const list = (res.data || [])
+          .filter((r) => r.isLocked)
+          .sort((x, y) => (y.visitDate || '').localeCompare(x.visitDate || ''))
+          .map((r): PatientRecordItem => ({
+            id: r.id,
+            visitCode: r.visitCode,
+            visitDate: toViDate(r.visitDate),
+            department: r.department,
+            doctorName: r.doctorName,
+            doctorTitle: r.doctorTitle,
+            roomName: r.roomName,
+            chiefComplaint: r.chiefComplaint,
+            vitals: r.vitals || { bloodPressure: '', heartRate: 0, temperature: 0, weight: 0, height: 0, bmi: 0 },
+            diagnoses: r.diagnoses || [],
+            services: (r.services || []).map((sv: any) => ({ name: sv.name, category: sv.category, result: sv.result || 'Chưa có kết quả' })),
+            prescriptions: r.prescriptions || [],
+            doctorAdvice: r.doctorAdvice || '',
+            followUpDays: r.followUpDays ?? 0,
+            isLocked: r.isLocked,
+            version: r.version,
+          }));
+        this.recordsSignal.set(list);
+        this.isLoading.set(false);
       },
-      diagnoses: [
-        { code: 'I10', nameVi: 'Tăng huyết áp vô căn (nguyên phát)', isPrimary: true },
-        { code: 'E78.2', nameVi: 'Tăng lipid máu hỗn hợp', isPrimary: false },
-      ],
-      services: [
-        { category: 'CẬN LÂM SÀNG', name: 'Điện tâm đồ vi tính 12 chuyển đạo (ECG)', result: 'Nhịp xoang đều 80ck/p, dày thất trái nhẹ.' },
-        { category: 'XÉT NGHIỆM', name: 'Bộ mỡ máu toàn phần (Cholesterol, Triglyceride)', result: 'Cholesterol: 6.2 mmol/L (Cao), Triglyceride: 2.8 mmol/L.' },
-      ],
-      prescriptions: [
-        { name: 'Amlor (Amlodipine)', strength: '5mg', dosage: '1 viên/ngày (uống vào 8h sáng sau ăn)', quantity: 30, unit: 'Viên' },
-      ],
-      doctorAdvice: 'Uống thuốc đều đặn vào mỗi buổi sáng. Ăn nhạt (<5g muối/ngày), hạn chế mỡ động vật. Đo huyết áp mỗi sáng tại nhà.',
-      followUpDays: 30,
-      isLocked: true,
-      version: 1,
-    },
-    {
-      id: 'REC-02',
-      visitCode: 'EMR-2026-0008',
-      visitDate: '25/01/2026',
-      department: 'Khoa Tiêu Hóa',
-      doctorName: 'Lê Quốc Hưng',
-      doctorTitle: 'BS.CKI',
-      roomName: 'Phòng khám Nội 103',
-      chiefComplaint: 'Ợ chua nóng rát sau xương ức, đầy bụng khó tiêu sau bữa tối.',
-      vitals: {
-        bloodPressure: '135/85 mmHg',
-        heartRate: 78,
-        temperature: 36.8,
-        weight: 70,
-        height: 170,
-        bmi: 24.2,
+      error: () => {
+        this.loadError.set('Không tải được hồ sơ khám bệnh. Vui lòng thử lại sau.');
+        this.isLoading.set(false);
       },
-      diagnoses: [
-        { code: 'K21.0', nameVi: 'Bệnh trào ngược dạ dày - thực quản có viêm thực quản', isPrimary: true },
-      ],
-      services: [
-        { category: 'CHẨN ĐOÁN HÌNH ẢNH', name: 'Siêu âm ổ bụng tổng quát màu Doppler', result: 'Gan nhiễm mỡ độ 1. Không sỏi túi mật.' },
-      ],
-      prescriptions: [
-        { name: 'Nexium (Omeprazole)', strength: '20mg', dosage: '1 viên/ngày (trước ăn sáng 30 phút)', quantity: 14, unit: 'Viên' },
-      ],
-      doctorAdvice: 'Không nằm ngay sau khi ăn tối (chờ ít nhất 2 tiếng). Tránh uống cà phê, nước ngọt có ga và đồ chua cay.',
-      followUpDays: 14,
-      isLocked: true,
-      version: 1,
-    },
-    {
-      id: 'REC-03',
-      visitCode: 'EMR-2026-0002',
-      visitDate: '10/01/2026',
-      department: 'Khoa Nội Tổng Quát',
-      doctorName: 'Nguyễn Thị Mai Lan',
-      doctorTitle: 'ThS.BS',
-      roomName: 'Phòng khám Nội 102',
-      chiefComplaint: 'Ho có đờm trắng đục, rát họng, sốt nhẹ về chiều.',
-      vitals: {
-        bloodPressure: '130/82 mmHg',
-        heartRate: 88,
-        temperature: 37.8,
-        weight: 70,
-        height: 170,
-        bmi: 24.2,
-      },
-      diagnoses: [
-        { code: 'J06.9', nameVi: 'Nhiễm trùng đường hô hấp trên cấp tính', isPrimary: true },
-      ],
-      services: [
-        { category: 'XÉT NGHIỆM', name: 'Tổng phân tích tế bào máu ngoại vi (CBC)', result: 'Bạch cầu tăng nhẹ (10.5 G/L), Neutrophil 72%.' },
-      ],
-      prescriptions: [
-        { name: 'Panadol Extra', strength: '500mg', dosage: '1 viên khi sốt > 38.5°C hoặc đau họng nhiều', quantity: 10, unit: 'Viên' },
-      ],
-      doctorAdvice: 'Súc miệng nước muối sinh lý 3 lần/ngày. Uống nhiều nước ấm (2 lít/ngày). Đeo khẩu trang khi ra ngoài.',
-      followUpDays: 7,
-      isLocked: true,
-      version: 1,
-    },
-  ];
+    });
+  }
 
   private normalizeVi(str: string): string {
     return (str || '')

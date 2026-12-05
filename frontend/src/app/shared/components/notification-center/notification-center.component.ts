@@ -214,7 +214,8 @@ import { ClinicIconComponent, ClinicIconName } from '../clinic-icon/clinic-icon.
         justify-content: center;
         cursor: pointer;
         transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
 
         &:hover,
         &.active {
@@ -358,7 +359,8 @@ import { ClinicIconComponent, ClinicIconName } from '../clinic-icon/clinic-icon.
           .btn-close-panel {
             background: transparent;
             border: none;
-            color: #8C96A2;
+            color: #3D4A59;
+            font-weight: 500;
             width: 26px;
             height: 26px;
             border-radius: 6px;
@@ -387,7 +389,7 @@ import { ClinicIconComponent, ClinicIconName } from '../clinic-icon/clinic-icon.
         .filter-tab {
           background: transparent;
           border: 1px solid transparent;
-          color: #5B6672;
+          color: #2E3A47;
           font-size: 0.76rem;
           font-weight: 600;
           padding: 4px 10px;
@@ -511,7 +513,8 @@ import { ClinicIconComponent, ClinicIconName } from '../clinic-icon/clinic-icon.
           .notif-desc {
             margin: 0;
             font-size: 0.78rem;
-            color: #5B6672;
+            color: #2E3A47;
+            font-weight: 500;
             line-height: 1.45;
           }
 
@@ -523,7 +526,8 @@ import { ClinicIconComponent, ClinicIconName } from '../clinic-icon/clinic-icon.
             font-size: 0.72rem;
 
             .notif-time {
-              color: #8C96A2;
+              color: #3D4A59;
+              font-weight: 500;
               display: inline-flex;
               align-items: center;
               gap: 4px;
@@ -531,7 +535,7 @@ import { ClinicIconComponent, ClinicIconName } from '../clinic-icon/clinic-icon.
 
             .channel-tag {
               background: #F0EAE1;
-              color: #5B6672;
+              color: #2E3A47;
               padding: 1px 6px;
               border-radius: 4px;
               font-size: 0.68rem;
@@ -566,7 +570,8 @@ import { ClinicIconComponent, ClinicIconName } from '../clinic-icon/clinic-icon.
             border: 1px solid #D5CDBD;
             background: #FFFFFF;
             cursor: pointer;
-            color: #5B6672;
+            color: #2E3A47;
+            font-weight: 500;
 
             &:hover {
               background: #FAF8F5;
@@ -609,7 +614,8 @@ import { ClinicIconComponent, ClinicIconName } from '../clinic-icon/clinic-icon.
 
         .empty-sub {
           font-size: 0.8rem;
-          color: #8C96A2;
+          color: #3D4A59;
+          font-weight: 500;
           max-width: 260px;
           margin: 0;
           line-height: 1.4;
@@ -625,7 +631,8 @@ import { ClinicIconComponent, ClinicIconName } from '../clinic-icon/clinic-icon.
         align-items: center;
         justify-content: space-between;
         font-size: 0.72rem;
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
 
         .sync-live-label {
           display: inline-flex;

@@ -1,198 +1,462 @@
-[{
-	"_id": "REC-01",
-	"visitCode": "EMR-2026-0012",
-	"visitId": "vis-001",
-	"patientId": "p-004",
-	"patientCode": "BN-2026-0885",
-	"patientName": "Đặng Kim Chi",
-	"patientGender": "NỮ",
-	"patientDob": "1989-12-05",
-	"department": "Khoa Tim Mạch",
-	"doctorName": "Trần Minh Hoàng",
-	"doctorTitle": "TS.BS",
-	"roomName": "Phòng khám Nội 101",
-	"visitDate": "2026-02-15",
-	"chiefComplaint": "Đau đầu âm ỉ vùng sau gáy, chóng mặt nhẹ khi thay đổi tư thế.",
-	"clinicalSymptoms": "Bệnh nhân có triệu chứng căng thẳng, huyết áp dao động, đau nửa đầu nhẹ.",
-	"allergies": [
-		"Penicillin",
-		"Aspirin"
-	],
-	"vitals": {
-		"bloodPressure": "142/90 mmHg",
-		"heartRate": 84,
-		"temperature": 36.7,
-		"weight": 69.0,
-		"height": 170.0,
-		"bmi": 23.9,
-		"spo2": 98.0
-	},
-	"diagnoses": [
-		{
-			"code": "I10",
-			"nameVi": "Tăng huyết áp vô căn (nguyên phát)",
-			"isPrimary": true
-		},
-		{
-			"code": "E78.2",
-			"nameVi": "Tăng lipid máu hỗn hợp",
-			"isPrimary": false
-		}
-	],
-	"services": [
-		{
-			"category": "CẬN LÂM SÀNG",
-			"name": "Điện tâm đồ vi tính 12 chuyển đạo (ECG)",
-			"result": "Nhịp xoang đều 80ck/p, dày thất trái nhẹ.",
-			"price": 150000.0,
-			"status": "COMPLETED"
-		},
-		{
-			"category": "XÉT NGHIỆM",
-			"name": "Bộ mỡ máu toàn phần (Cholesterol, Triglyceride)",
-			"result": "Cholesterol: 6.2 mmol/L (Cao), Triglyceride: 2.8 mmol/L.",
-			"price": 200000.0,
-			"status": "COMPLETED"
-		}
-	],
-	"prescriptions": [
-		{
-			"name": "Amlor (Amlodipine)",
-			"strength": "5mg",
-			"dosage": "1 viên/ngày (uống vào 8h sáng sau ăn)",
-			"quantity": 30,
-			"unit": "Viên",
-			"instructions": "Uống sau ăn sáng"
-		}
-	],
-	"doctorAdvice": "Uống thuốc đều đặn vào mỗi buổi sáng. Ăn nhạt (<5g muối/ngày), hạn chế mỡ động vật. Đo huyết áp mỗi sáng tại nhà.",
-	"followUpDays": 30,
-	"isLocked": true,
-	"version": 1,
-	"createdAt": "2026-02-15T09:30:00Z",
-	"updatedAt": "2026-02-15T10:15:00Z",
-	"_class": "vn.clinic.model.MedicalRecord"
-},
-{
-	"_id": "REC-02",
-	"visitCode": "EMR-2026-0008",
-	"visitId": "vis-002",
-	"patientId": "p-002",
-	"patientCode": "BN-2026-0892",
-	"patientName": "Lê Thị Thu Thảo",
-	"patientGender": "NỮ",
-	"patientDob": "1995-10-22",
-	"department": "Khoa Tiêu Hóa",
-	"doctorName": "Lê Quốc Hưng",
-	"doctorTitle": "BS.CKI",
-	"roomName": "Phòng khám Nội 103",
-	"visitDate": "2026-01-25",
-	"chiefComplaint": "Ợ chua nóng rát sau xương ức, đầy bụng khó tiêu sau bữa tối.",
-	"clinicalSymptoms": "Ợ nóng, trào ngược thực quản khi nằm ngửa.",
-	"allergies": [],
-	"vitals": {
-		"bloodPressure": "135/85 mmHg",
-		"heartRate": 78,
-		"temperature": 36.8,
-		"weight": 70.0,
-		"height": 170.0,
-		"bmi": 24.2,
-		"spo2": 99.0
-	},
-	"diagnoses": [
-		{
-			"code": "K21.0",
-			"nameVi": "Bệnh trào ngược dạ dày - thực quản có viêm thực quản",
-			"isPrimary": true
-		}
-	],
-	"services": [
-		{
-			"category": "CHẨN ĐOÁN HÌNH ẢNH",
-			"name": "Siêu âm ổ bụng tổng quát màu Doppler",
-			"result": "Gan nhiễm mỡ độ 1. Không sỏi túi mật.",
-			"price": 300000.0,
-			"status": "COMPLETED"
-		}
-	],
-	"prescriptions": [
-		{
-			"name": "Nexium (Omeprazole)",
-			"strength": "20mg",
-			"dosage": "1 viên/ngày (trước ăn sáng 30 phút)",
-			"quantity": 14,
-			"unit": "Viên",
-			"instructions": "Uống trước ăn sáng"
-		}
-	],
-	"doctorAdvice": "Không nằm ngay sau khi ăn tối (chờ ít nhất 2 tiếng). Tránh uống cà phê, nước ngọt có ga và đồ chua cay.",
-	"followUpDays": 14,
-	"isLocked": true,
-	"version": 1,
-	"createdAt": "2026-01-25T08:45:00Z",
-	"updatedAt": "2026-01-25T09:20:00Z",
-	"_class": "vn.clinic.model.MedicalRecord"
-},
-{
-	"_id": "REC-03",
-	"visitCode": "EMR-2026-0002",
-	"visitId": "vis-003",
-	"patientId": "p-001",
-	"patientCode": "BN-2026-0891",
-	"patientName": "Nguyễn Văn Hùng",
-	"patientGender": "NAM",
-	"patientDob": "1982-05-14",
-	"department": "Khoa Nội Tổng Quát",
-	"doctorName": "Nguyễn Thị Mai Lan",
-	"doctorTitle": "ThS.BS",
-	"roomName": "Phòng khám Nội 102",
-	"visitDate": "2026-01-10",
-	"chiefComplaint": "Ho có đờm trắng đục, rát họng, sốt nhẹ về chiều.",
-	"clinicalSymptoms": "Họng đỏ sung huyết, amidan sưng nhẹ, không giả mạc.",
-	"allergies": [
-		"Paracetamol (dị ứng nhẹ)"
-	],
-	"vitals": {
-		"bloodPressure": "130/82 mmHg",
-		"heartRate": 88,
-		"temperature": 37.8,
-		"weight": 70.0,
-		"height": 170.0,
-		"bmi": 24.2,
-		"spo2": 97.0
-	},
-	"diagnoses": [
-		{
-			"code": "J06.9",
-			"nameVi": "Nhiễm trùng đường hô hấp trên cấp tính",
-			"isPrimary": true
-		}
-	],
-	"services": [
-		{
-			"category": "XÉT NGHIỆM",
-			"name": "Tổng phân tích tế bào máu ngoại vi (CBC)",
-			"result": "Bạch cầu tăng nhẹ (10.5 G/L), Neutrophil 72%.",
-			"price": 120000.0,
-			"status": "COMPLETED"
-		}
-	],
-	"prescriptions": [
-		{
-			"name": "Augmentin 1g",
-			"strength": "1000mg",
-			"dosage": "1 viên x 2 lần/ngày sau ăn",
-			"quantity": 14,
-			"unit": "Viên",
-			"instructions": "Kháng sinh uống 7 ngày"
-		}
-	],
-	"doctorAdvice": "Súc miệng nước muối sinh lý 3 lần/ngày. Uống nhiều nước ấm (2 lít/ngày). Đeo khẩu trang khi ra ngoài.",
-	"followUpDays": 7,
-	"isLocked": true,
-	"version": 1,
-	"createdAt": "2026-01-10T14:15:00Z",
-	"updatedAt": "2026-01-10T15:00:00Z",
-	"_class": "vn.clinic.model.MedicalRecord"
-}]
-
+[
+  {
+    "_id": "REC-01",
+    "visitCode": "EMR-2026-1105",
+    "visitId": "VISIT-A-014",
+    "patientId": "usr-pat-01",
+    "patientCode": "BN-2024-0001",
+    "patientName": "Phạm Văn An",
+    "patientGender": "NAM",
+    "patientDob": "1968-05-15",
+    "department": "Khoa Tim Mạch",
+    "doctorName": "Trần Minh Hoàng",
+    "doctorTitle": "TS.BS",
+    "roomName": "Phòng Khám Nội 101",
+    "visitDate": "2026-11-05",
+    "chiefComplaint": "Tái khám tăng huyết áp. Thỉnh thoảng nhức đầu vùng chẩm buổi sáng, không đau ngực, không khó thở.",
+    "clinicalSymptoms": "Tỉnh, tiếp xúc tốt. Tim đều, T1 T2 rõ, không âm thổi. Phổi trong. Không phù chi. Huyết áp tại nhà dao động 135-145/85-92 mmHg.",
+    "allergies": [
+      "Penicillin",
+      "Hải sản (tôm, cua)"
+    ],
+    "vitals": {
+      "bloodPressure": "138/88 mmHg",
+      "heartRate": 80,
+      "temperature": 36.6,
+      "weight": 74.0,
+      "height": 170.0,
+      "spo2": 98.0,
+      "bmi": 25.6
+    },
+    "diagnoses": [
+      {
+        "code": "I10",
+        "nameVi": "Tăng huyết áp vô căn (nguyên phát)",
+        "isPrimary": true
+      },
+      {
+        "code": "E78.5",
+        "nameVi": "Rối loạn lipid máu, không đặc hiệu",
+        "isPrimary": false
+      }
+    ],
+    "services": [
+      {
+        "category": "CẬN LÂM SÀNG",
+        "name": "Điện tâm đồ 12 chuyển đạo (ECG)",
+        "result": "Nhịp xoang đều, tần số 78 l/p. Trục trung gian. Chỉ số Sokolow-Lyon 36 mm: nghi dày thất trái nhẹ. Không thay đổi ST-T.",
+        "price": 120000.0,
+        "status": "COMPLETED"
+      },
+      {
+        "category": "XÉT NGHIỆM",
+        "name": "Bộ mỡ máu (Cholesterol TP, Triglyceride, HDL-C, LDL-C)",
+        "result": "Cholesterol TP 6,1 mmol/L (↑); Triglyceride 2,3 mmol/L (↑); HDL-C 1,0 mmol/L; LDL-C 4,0 mmol/L (↑).",
+        "price": 200000.0,
+        "status": "COMPLETED"
+      },
+      {
+        "category": "XÉT NGHIỆM",
+        "name": "Định lượng Glucose máu lúc đói",
+        "result": "Glucose lúc đói 5,6 mmol/L (bình thường).",
+        "price": 50000.0,
+        "status": "COMPLETED"
+      }
+    ],
+    "prescriptions": [
+      {
+        "drugId": "DRUG-04",
+        "code": "AML05",
+        "name": "Amlor 5mg",
+        "strength": "5mg",
+        "dosage": "1 viên/ngày, uống 7 giờ sáng",
+        "quantity": 30,
+        "unit": "Viên",
+        "instructions": "Uống đều mỗi ngày, không tự ý ngưng thuốc"
+      }
+    ],
+    "doctorAdvice": "Ăn nhạt dưới 5 g muối/ngày, hạn chế mỡ động vật và nội tạng. Đi bộ nhanh 30 phút/ngày, 5 ngày/tuần. Đo huyết áp sáng - tối và ghi sổ. Bổ sung thuốc hạ mỡ máu nếu LDL-C không giảm sau 1 tháng thay đổi lối sống.",
+    "followUpDays": 30,
+    "isLocked": true,
+    "version": 1,
+    "createdAt": "2026-11-05T09:05:00",
+    "updatedAt": "2026-11-05T09:40:00",
+    "_class": "vn.clinic.model.MedicalRecord"
+  },
+  {
+    "_id": "REC-02",
+    "visitCode": "EMR-2026-1120",
+    "visitId": "VISIT-B-015",
+    "patientId": "usr-pat-02",
+    "patientCode": "BN-2024-0002",
+    "patientName": "Trần Thị Lan Hương",
+    "patientGender": "NỮ",
+    "patientDob": "1995-11-20",
+    "department": "Khoa Tai Mũi Họng",
+    "doctorName": "Phạm Đức Trí",
+    "doctorTitle": "TS.BS",
+    "roomName": "Phòng Tai Mũi Họng 104",
+    "visitDate": "2026-11-20",
+    "chiefComplaint": "Đau rát họng, nuốt đau, sốt 38,5°C ngày thứ 2.",
+    "clinicalSymptoms": "Amidan 2 bên sưng to độ II, xung huyết, có chấm mủ trắng. Hạch dưới hàm 2 bên sưng đau. Nội soi mũi: niêm mạc phù nề nhẹ.",
+    "allergies": [],
+    "vitals": {
+      "bloodPressure": "112/70 mmHg",
+      "heartRate": 96,
+      "temperature": 38.4,
+      "weight": 52.0,
+      "height": 158.0,
+      "spo2": 98.0,
+      "bmi": 20.8
+    },
+    "diagnoses": [
+      {
+        "code": "J03.9",
+        "nameVi": "Viêm amidan cấp, không đặc hiệu",
+        "isPrimary": true
+      }
+    ],
+    "services": [
+      {
+        "category": "XÉT NGHIỆM",
+        "name": "Tổng phân tích tế bào máu ngoại vi (CBC 24 thông số)",
+        "result": "Bạch cầu 13,8 G/L (↑), Neutrophil 82% (↑). Hồng cầu, tiểu cầu trong giới hạn bình thường.",
+        "price": 120000.0,
+        "status": "COMPLETED"
+      },
+      {
+        "category": "XÉT NGHIỆM",
+        "name": "Định lượng CRP (protein phản ứng C)",
+        "result": "CRP 38 mg/L (↑).",
+        "price": 100000.0,
+        "status": "COMPLETED"
+      }
+    ],
+    "prescriptions": [
+      {
+        "drugId": "DRUG-01",
+        "code": "AUG1G",
+        "name": "Augmentin 1g",
+        "strength": "875mg/125mg",
+        "dosage": "1 viên x 2 lần/ngày (sáng, tối) sau ăn",
+        "quantity": 14,
+        "unit": "Viên",
+        "instructions": "Uống đủ 7 ngày dù đã hết triệu chứng"
+      },
+      {
+        "drugId": "DRUG-02",
+        "code": "PAN500",
+        "name": "Panadol Extra",
+        "strength": "500mg/65mg",
+        "dosage": "1 viên khi sốt ≥ 38,5°C, cách nhau tối thiểu 6 giờ",
+        "quantity": 10,
+        "unit": "Viên",
+        "instructions": "Không quá 4 viên/ngày"
+      }
+    ],
+    "doctorAdvice": "Súc họng nước muối sinh lý 3-4 lần/ngày. Ăn mềm, uống nhiều nước ấm. Tái khám ngay nếu khó thở, sốt cao không giảm sau 48 giờ.",
+    "followUpDays": 14,
+    "isLocked": true,
+    "version": 1,
+    "createdAt": "2026-11-20T10:10:00",
+    "updatedAt": "2026-11-20T10:35:00",
+    "_class": "vn.clinic.model.MedicalRecord"
+  },
+  {
+    "_id": "REC-03",
+    "visitCode": "EMR-2026-1205",
+    "visitId": "VISIT-A-011",
+    "patientId": "p-003",
+    "patientCode": "BN-2025-0888",
+    "patientName": "Trần Đại Nghĩa",
+    "patientGender": "NAM",
+    "patientDob": "1960-03-08",
+    "department": "Khoa Tim Mạch",
+    "doctorName": "Trần Minh Hoàng",
+    "doctorTitle": "TS.BS",
+    "roomName": "Phòng Khám Nội 101",
+    "visitDate": "2026-12-05",
+    "chiefComplaint": "Tái khám bệnh mạch vành sau đặt stent. Không đau ngực khi gắng sức nhẹ, đôi khi mệt khi leo 2 tầng lầu.",
+    "clinicalSymptoms": "Tim đều 72 l/p, không âm thổi. Phổi không ran. Không phù. Đường huyết mao mạch tại nhà 7,5-8,5 mmol/L.",
+    "allergies": [
+      "Sulfamid"
+    ],
+    "vitals": {
+      "bloodPressure": "132/80 mmHg",
+      "heartRate": 72,
+      "temperature": 36.5,
+      "weight": 68.0,
+      "height": 165.0,
+      "spo2": 97.0,
+      "bmi": 25.0
+    },
+    "diagnoses": [
+      {
+        "code": "I25.1",
+        "nameVi": "Bệnh tim do xơ vữa động mạch vành",
+        "isPrimary": true
+      },
+      {
+        "code": "Z95.5",
+        "nameVi": "Có cấy ghép stent mạch vành",
+        "isPrimary": false
+      },
+      {
+        "code": "E11.9",
+        "nameVi": "Đái tháo đường típ 2 không biến chứng",
+        "isPrimary": false
+      }
+    ],
+    "services": [
+      {
+        "category": "CẬN LÂM SÀNG",
+        "name": "Điện tâm đồ 12 chuyển đạo (ECG)",
+        "result": "Nhịp xoang 70 l/p. Sóng Q nhỏ V1-V3 (di chứng cũ), không có thay đổi ST-T mới.",
+        "price": 120000.0,
+        "status": "COMPLETED"
+      },
+      {
+        "category": "XÉT NGHIỆM",
+        "name": "Định lượng HbA1c",
+        "result": "HbA1c 7,4% (mục tiêu < 7%).",
+        "price": 150000.0,
+        "status": "COMPLETED"
+      },
+      {
+        "category": "XÉT NGHIỆM",
+        "name": "Định lượng Glucose máu lúc đói",
+        "result": "Glucose lúc đói 8,1 mmol/L (↑).",
+        "price": 50000.0,
+        "status": "COMPLETED"
+      }
+    ],
+    "prescriptions": [
+      {
+        "drugId": "DRUG-06",
+        "code": "PLA75",
+        "name": "Plavix 75mg",
+        "strength": "75mg",
+        "dosage": "1 viên/ngày, uống buổi sáng sau ăn",
+        "quantity": 30,
+        "unit": "Viên",
+        "instructions": "Không tự ý ngưng thuốc chống kết tập tiểu cầu"
+      },
+      {
+        "drugId": "DRUG-05",
+        "code": "GLU850",
+        "name": "Glucophage 850mg",
+        "strength": "850mg",
+        "dosage": "1 viên x 2 lần/ngày, uống ngay sau bữa sáng và tối",
+        "quantity": 60,
+        "unit": "Viên",
+        "instructions": "Báo bác sĩ nếu đau bụng, tiêu chảy kéo dài"
+      }
+    ],
+    "doctorAdvice": "Duy trì kháng tiểu cầu liên tục. Ăn giảm tinh bột và đường, chia nhỏ bữa. Kiểm tra đường huyết mao mạch 3 lần/tuần. Đến cấp cứu ngay nếu đau ngực trên 15 phút.",
+    "followUpDays": 30,
+    "isLocked": true,
+    "version": 1,
+    "createdAt": "2026-12-05T07:42:00",
+    "updatedAt": "2026-12-05T08:20:00",
+    "_class": "vn.clinic.model.MedicalRecord"
+  },
+  {
+    "_id": "REC-04",
+    "visitCode": "EMR-2026-1206",
+    "visitId": "VISIT-C-011",
+    "patientId": "p-001",
+    "patientCode": "BN-2025-0891",
+    "patientName": "Nguyễn Văn Hùng",
+    "patientGender": "NAM",
+    "patientDob": "1982-05-14",
+    "department": "Khoa Tiêu Hóa",
+    "doctorName": "Lê Quốc Hưng",
+    "doctorTitle": "BS.CKI",
+    "roomName": "Phòng Khám Tiêu Hóa 202",
+    "visitDate": "2026-12-05",
+    "chiefComplaint": "Ợ nóng, nóng rát sau xương ức về đêm khoảng 2 tuần, ợ chua sau ăn no.",
+    "clinicalSymptoms": "Bụng mềm, ấn đau nhẹ vùng thượng vị, không phản ứng thành bụng. Gan lách không sờ chạm. Không thiếu máu, không sụt cân.",
+    "allergies": [
+      "Penicillin",
+      "Aspirin"
+    ],
+    "vitals": {
+      "bloodPressure": "124/78 mmHg",
+      "heartRate": 76,
+      "temperature": 36.7,
+      "weight": 72.0,
+      "height": 171.0,
+      "spo2": 99.0,
+      "bmi": 24.6
+    },
+    "diagnoses": [
+      {
+        "code": "K21.0",
+        "nameVi": "Bệnh trào ngược dạ dày - thực quản có viêm thực quản",
+        "isPrimary": true
+      },
+      {
+        "code": "K29.5",
+        "nameVi": "Viêm dạ dày mạn, không đặc hiệu",
+        "isPrimary": false
+      }
+    ],
+    "services": [
+      {
+        "category": "CHẨN ĐOÁN HÌNH ẢNH",
+        "name": "Siêu âm ổ bụng tổng quát",
+        "result": "Gan nhiễm mỡ độ I. Túi mật, tụy, lách, 2 thận chưa ghi nhận bất thường.",
+        "price": 250000.0,
+        "status": "COMPLETED"
+      }
+    ],
+    "prescriptions": [
+      {
+        "drugId": "DRUG-03",
+        "code": "NEX40",
+        "name": "Nexium 40mg",
+        "strength": "40mg",
+        "dosage": "1 viên/ngày, uống trước bữa sáng 30 phút",
+        "quantity": 28,
+        "unit": "Viên",
+        "instructions": "Uống nguyên viên, không nhai"
+      }
+    ],
+    "doctorAdvice": "Không ăn trong 3 giờ trước khi ngủ, kê cao đầu giường 15-20 cm. Tránh rượu bia, cà phê, đồ chua cay. Giảm 3-5 kg cân nặng. Hẹn nội soi dạ dày nếu không cải thiện sau 4 tuần.",
+    "followUpDays": 28,
+    "isLocked": true,
+    "version": 1,
+    "createdAt": "2026-12-05T08:06:00",
+    "updatedAt": "2026-12-05T08:50:00",
+    "_class": "vn.clinic.model.MedicalRecord"
+  },
+  {
+    "_id": "REC-05",
+    "visitCode": "EMR-2026-1207",
+    "visitId": "VISIT-A-012",
+    "patientId": "p-004",
+    "patientCode": "BN-2026-0885",
+    "patientName": "Đặng Kim Chi",
+    "patientGender": "NỮ",
+    "patientDob": "1989-12-05",
+    "department": "Khoa Nội Tổng Quát",
+    "doctorName": "Nguyễn Thị Mai Lan",
+    "doctorTitle": "ThS.BS",
+    "roomName": "Phòng Khám Nội 102",
+    "visitDate": "2026-12-05",
+    "chiefComplaint": "Sốt 38°C, ho khan, sổ mũi, đau mỏi người 3 ngày.",
+    "clinicalSymptoms": "Họng đỏ, amidan không sưng. Phổi thông khí đều, không ran. Đang chờ kết quả xét nghiệm máu để loại trừ nhiễm khuẩn.",
+    "allergies": [
+      "Hải sản (tôm, cua)"
+    ],
+    "vitals": {
+      "bloodPressure": "110/70 mmHg",
+      "heartRate": 92,
+      "temperature": 38.1,
+      "weight": 55.0,
+      "height": 160.0,
+      "spo2": 98.0,
+      "bmi": 21.5
+    },
+    "diagnoses": [
+      {
+        "code": "J06.9",
+        "nameVi": "Nhiễm trùng đường hô hấp trên cấp, không đặc hiệu",
+        "isPrimary": true
+      }
+    ],
+    "services": [
+      {
+        "category": "XÉT NGHIỆM",
+        "name": "Tổng phân tích tế bào máu ngoại vi (CBC 24 thông số)",
+        "result": "",
+        "price": 120000.0,
+        "status": "PENDING"
+      },
+      {
+        "category": "XÉT NGHIỆM",
+        "name": "Định lượng CRP (protein phản ứng C)",
+        "result": "",
+        "price": 100000.0,
+        "status": "PENDING"
+      }
+    ],
+    "prescriptions": [],
+    "doctorAdvice": "",
+    "followUpDays": null,
+    "isLocked": false,
+    "version": 1,
+    "createdAt": "2026-12-05T08:32:00",
+    "updatedAt": "2026-12-05T08:45:00",
+    "_class": "vn.clinic.model.MedicalRecord"
+  },
+  {
+    "_id": "REC-06",
+    "visitCode": "EMR-2026-1118",
+    "visitId": "VISIT-C-013",
+    "patientId": "p-006",
+    "patientCode": "BN-2025-0905",
+    "patientName": "Phạm Thị Mỹ Linh",
+    "patientGender": "NỮ",
+    "patientDob": "1975-09-30",
+    "department": "Khoa Tiêu Hóa",
+    "doctorName": "Lê Quốc Hưng",
+    "doctorTitle": "BS.CKI",
+    "roomName": "Phòng Khám Tiêu Hóa 202",
+    "visitDate": "2026-11-18",
+    "chiefComplaint": "Đau âm ỉ vùng thượng vị, đầy bụng sau ăn khoảng 1 tháng.",
+    "clinicalSymptoms": "Ấn đau nhẹ thượng vị. Không sốt, không vàng da. Đã diệt trừ H. pylori năm 2025.",
+    "allergies": [
+      "Cephalosporin"
+    ],
+    "vitals": {
+      "bloodPressure": "118/76 mmHg",
+      "heartRate": 74,
+      "temperature": 36.6,
+      "weight": 58.0,
+      "height": 156.0,
+      "spo2": 99.0,
+      "bmi": 23.8
+    },
+    "diagnoses": [
+      {
+        "code": "K29.5",
+        "nameVi": "Viêm dạ dày mạn, không đặc hiệu",
+        "isPrimary": true
+      },
+      {
+        "code": "K30",
+        "nameVi": "Khó tiêu chức năng",
+        "isPrimary": false
+      }
+    ],
+    "services": [
+      {
+        "category": "CHẨN ĐOÁN HÌNH ẢNH",
+        "name": "Siêu âm ổ bụng tổng quát",
+        "result": "Gan, mật, tụy, lách bình thường. Không thấy dịch ổ bụng.",
+        "price": 250000.0,
+        "status": "COMPLETED"
+      }
+    ],
+    "prescriptions": [
+      {
+        "drugId": "DRUG-03",
+        "code": "NEX40",
+        "name": "Nexium 40mg",
+        "strength": "40mg",
+        "dosage": "1 viên/ngày, uống trước bữa sáng 30 phút",
+        "quantity": 14,
+        "unit": "Viên",
+        "instructions": "Uống nguyên viên"
+      }
+    ],
+    "doctorAdvice": "Ăn đúng giờ, không bỏ bữa sáng. Tránh thuốc giảm đau nhóm NSAID. Tái khám sau 3 tuần.",
+    "followUpDays": 21,
+    "isLocked": true,
+    "version": 1,
+    "createdAt": "2026-11-18T09:15:00",
+    "updatedAt": "2026-11-18T09:50:00",
+    "_class": "vn.clinic.model.MedicalRecord"
+  }
+]

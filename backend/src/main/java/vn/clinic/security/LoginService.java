@@ -83,6 +83,9 @@ public class LoginService {
         if (patient.isPresent() && patient.get().getPassword() != null) {
             PatientProfile p = patient.get();
             checkPasswordWithLockout(p.getId(), request.getPassword(), p.getPassword());
+            if (p.getStatus() == AccountStatus.LOCKED) {
+                throw new BusinessRuleException("Tài khoản đang bị tạm khóa. Vui lòng liên hệ quản trị viên.");
+            }
             return issue(AuthUserDto.builder()
                     .id(p.getId()).username(p.getUsername()).fullName(p.getFullName()).role("PATIENT")
                     .email(p.getEmail()).phone(p.getPhone())

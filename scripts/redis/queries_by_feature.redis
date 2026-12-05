@@ -120,7 +120,7 @@ ZREVRANGE leaderboard:doctors:2099-12 0 2 WITHSCORES
 ZREVRANK leaderboard:doctors:2099-12 "BS.CKI Lê Quốc Hưng"
 ZSCORE leaderboard:doctors:2099-12 "TS.BS Trần Minh Hoàng"
 
-# 4.4 Xem bảng xếp hạng THẬT của ứng dụng (chỉ đọc) – dữ liệu mẫu có tháng 2026-10 và 2026-11
+# 4.4 Xem bảng xếp hạng THẬT của ứng dụng (chỉ đọc) – dữ liệu mẫu có tháng 2026-11 và 2026-12
 ZREVRANGE leaderboard:doctors:2026-11 0 4 WITHSCORES
 
 

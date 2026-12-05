@@ -51,7 +51,8 @@ import { ClinicIconComponent, ClinicIconName } from '../clinic-icon/clinic-icon.
 
       .empty-desc {
         font-size: 0.875rem;
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
         max-width: 400px;
         margin: 0 0 16px 0;
         line-height: 1.5;

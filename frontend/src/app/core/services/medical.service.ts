@@ -151,6 +151,20 @@ export class MedicalService {
     });
   }
 
+  /** Nạp lịch sử bệnh án đã ký của bác sĩ đang đăng nhập từ MongoDB (GET /api/records/doctor/me). */
+  loadDoctorHistory(): Observable<MedicalRecord[]> {
+    return unwrap(this.http.get<ApiResponse<RecordDto[]>>('/api/records/doctor/me')).pipe(
+      map((list) => list.map(fromRecordDto)),
+      tap((records) =>
+        this.recordsArchiveSignal.update((archive) => [
+          ...archive.filter((a) => !records.some((r) => r.id === a.id)),
+          ...records,
+        ])
+      ),
+      catchError(() => of(this.recordsArchiveSignal()))
+    );
+  }
+
   /**
    * Load record for specific patient/ticket
    */
@@ -168,7 +182,8 @@ export class MedicalService {
       return;
     }
 
-    // Initialize new record
+    // Initialize new record (phòng khám lấy theo phiếu hàng đợi, chuyên khoa theo bác sĩ đăng nhập)
+    const ticket = this.queueService.queueTickets().find((t) => t.ticketNumber === ticketNumber);
     const newRecord: MedicalRecord = {
       id: `EMR-${Date.now()}`,
       visitId: `VISIT-${ticketNumber}`,
@@ -180,8 +195,8 @@ export class MedicalService {
       ticketNumber: ticketNumber,
       doctorId: this.auth.currentUser()?.id ?? 'usr-doc-01',
       doctorName: this.auth.currentUser()?.fullName ?? 'Bác sĩ khám',
-      department: 'Nội tổng quát',
-      roomName: 'Phòng khám Nội 101',
+      department: this.auth.currentUser()?.department ?? 'Khoa Khám Bệnh',
+      roomName: ticket?.roomName ?? 'Phòng Khám Nội 101',
       visitDate: new Date().toISOString(),
       chiefComplaint: '',
       clinicalSymptoms: '',
@@ -465,6 +480,9 @@ export class MedicalService {
    */
   completeAndLockRecord(): Observable<MedicalRecord> {
     const current = this.activeRecordSignal();
+    if (!current.patientId) {
+      return throwError(() => new Error('Chưa chọn bệnh nhân trong hàng đợi để khám.'));
+    }
     const v = current.vitals;
     const payload = {
       visitId: current.visitId,
@@ -570,6 +588,7 @@ export class MedicalService {
    * Get vital trends time-series for a patient (Simulates Cassandra query)
    */
   getVitalHistory(patientId: string): Observable<VitalHistoryPoint[]> {
+    if (!patientId) return of([]);
     return unwrap(
       this.http.get<ApiResponse<VitalPointDto[]>>(`/api/records/patient/${patientId}/vitals-history?limit=12`)
     ).pipe(
@@ -593,4 +612,98 @@ export class MedicalService {
       catchError(() => of([]))
     );
   }
+}
+
+/** Bệnh án theo MedicalRecordDto của backend. */
+interface RecordDto {
+  id: string;
+  visitCode?: string;
+  visitId?: string;
+  patientId: string;
+  patientCode?: string;
+  patientName: string;
+  patientGender?: string;
+  patientDob?: string;
+  department?: string;
+  doctorName?: string;
+  doctorTitle?: string;
+  roomName?: string;
+  visitDate?: string;
+  chiefComplaint?: string;
+  clinicalSymptoms?: string;
+  allergies?: string[];
+  vitals?: { bloodPressure?: string; heartRate?: number; temperature?: number; weight?: number; height?: number; bmi?: number; spo2?: number };
+  diagnoses?: { code: string; nameVi: string; isPrimary?: boolean; primary?: boolean }[];
+  services?: { category?: string; name?: string; result?: string; price?: number; status?: string }[];
+  prescriptions?: { drugId?: string; code?: string; name?: string; strength?: string; dosage?: string; quantity?: number; unit?: string; instructions?: string }[];
+  doctorAdvice?: string;
+  followUpDays?: number;
+  isLocked?: boolean;
+  version?: number;
+  updatedAt?: string;
+}
+
+function fromRecordDto(d: RecordDto): MedicalRecord {
+  const [sys, dia] = (d.vitals?.bloodPressure ?? '').split('/').map((x) => parseInt(x, 10));
+  const gender = (d.patientGender ?? '').toUpperCase();
+  return {
+    id: d.visitCode || d.id,
+    visitId: d.visitId ?? '',
+    patientId: d.patientId,
+    patientName: d.patientName,
+    patientDob: d.patientDob ?? '',
+    patientGender: gender === 'NAM' || gender === 'MALE' ? 'MALE' : 'FEMALE',
+    patientCode: d.patientCode ?? '',
+    ticketNumber: (d.visitId ?? '').replace(/^VISIT-/i, '') || d.id,
+    doctorId: '',
+    doctorName: [d.doctorTitle, d.doctorName].filter(Boolean).join(' '),
+    department: d.department ?? '',
+    roomName: d.roomName ?? '',
+    visitDate: d.visitDate ?? '',
+    chiefComplaint: d.chiefComplaint ?? '',
+    clinicalSymptoms: d.clinicalSymptoms ?? '',
+    allergies: d.allergies ?? [],
+    vitals: {
+      temperature: d.vitals?.temperature ?? 0,
+      bloodPressureSystolic: sys || 0,
+      bloodPressureDiastolic: dia || 0,
+      heartRate: d.vitals?.heartRate ?? 0,
+      respiratoryRate: 0,
+      weight: d.vitals?.weight ?? 0,
+      height: d.vitals?.height ?? 0,
+      bmi: d.vitals?.bmi ?? 0,
+      spo2: d.vitals?.spo2,
+      measuredAt: d.visitDate ?? '',
+    },
+    diagnoses: (d.diagnoses ?? []).map((x) => ({ code: x.code, nameVi: x.nameVi, isPrimary: x.isPrimary ?? x.primary })),
+    services: (d.services ?? []).map((x, i) => ({
+      id: `${d.id}-SV${i + 1}`,
+      serviceCode: '',
+      serviceName: x.name ?? '',
+      category: (x.category ?? 'CẬN LÂM SÀNG') as ClinicalServiceOrder['category'],
+      price: x.price ?? 0,
+      status: 'COMPLETED' as const,
+      resultSummary: x.result,
+    })),
+    prescriptions: (d.prescriptions ?? []).map((x, i) => ({
+      id: `${d.id}-RX${i + 1}`,
+      medicineId: x.drugId ?? '',
+      medicineCode: x.code ?? '',
+      medicineName: x.name ?? '',
+      activeIngredient: '',
+      strength: x.strength ?? '',
+      unit: x.unit ?? '',
+      dosage: x.dosage ?? '',
+      durationDays: 0,
+      totalQuantity: x.quantity ?? 0,
+      instructions: x.instructions ?? '',
+    })),
+    doctorAdvice: d.doctorAdvice ?? '',
+    followUpDays: d.followUpDays,
+    isLocked: !!d.isLocked,
+    status: 'COMPLETED',
+    version: d.version ?? 1,
+    amendments: [],
+    completedAt: d.updatedAt,
+  };
 }

@@ -157,7 +157,8 @@ import { VitalHistoryPoint } from '../../../core/models/medical-record.model';
         display: flex;
         gap: 12px;
         font-size: 0.78rem;
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
       }
 
       .legend-item {
@@ -264,7 +265,8 @@ import { VitalHistoryPoint } from '../../../core/models/medical-record.model';
       .empty-chart {
         padding: 30px;
         text-align: center;
-        color: #8C96A2;
+        color: #3D4A59;
+        font-weight: 500;
         font-size: 0.85rem;
       }
     `,

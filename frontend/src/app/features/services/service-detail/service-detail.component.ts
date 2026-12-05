@@ -962,7 +962,7 @@ import { ServiceDetail } from '../../../core/models/service-detail.model';
           .acc-slash {
             font-size: 0.75rem;
             font-weight: 600;
-            color: #8C96A2;
+            color: #3D4A59;
           }
 
           .acc-sub {
@@ -1126,13 +1126,15 @@ import { ServiceDetail } from '../../../core/models/service-detail.model';
         align-items: center;
         gap: 8px;
         font-size: 0.82rem;
-        color: #6B7280;
+        color: #374151;
+        font-weight: 500;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
 
         a {
-          color: #6B7280;
+          color: #374151;
+          font-weight: 500;
           text-decoration: none;
           transition: color 0.2s ease;
           &:hover {
@@ -1205,7 +1207,8 @@ import { ServiceDetail } from '../../../core/models/service-detail.model';
         }
 
         p {
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
           margin: 0 0 24px;
         }
 
@@ -1566,7 +1569,8 @@ import { ServiceDetail } from '../../../core/models/service-detail.model';
           .info-desc {
             font-size: 0.88rem;
             line-height: 1.5;
-            color: #5B6672;
+            color: #2E3A47;
+            font-weight: 500;
             margin: 0;
           }
         }
@@ -1709,7 +1713,8 @@ import { ServiceDetail } from '../../../core/models/service-detail.model';
 
         .widget-subheading {
           font-size: 0.95rem;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
           margin: 0;
         }
       }
@@ -1758,7 +1763,8 @@ import { ServiceDetail } from '../../../core/models/service-detail.model';
 
           .indications-subtitle {
             font-size: 0.88rem;
-            color: #64748B;
+            color: #334155;
+            font-weight: 500;
             margin: 0;
           }
         }
@@ -1869,7 +1875,8 @@ import { ServiceDetail } from '../../../core/models/service-detail.model';
 
         .pillar-desc {
           font-size: 0.825rem;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
           margin: 0;
           line-height: 1.5;
         }
@@ -2008,7 +2015,8 @@ import { ServiceDetail } from '../../../core/models/service-detail.model';
           .eq-lead-desc {
             font-size: 0.92rem;
             line-height: 1.65;
-            color: #475569;
+            color: #263241;
+            font-weight: 500;
             margin: 0 0 18px;
           }
         }
@@ -2047,7 +2055,7 @@ import { ServiceDetail } from '../../../core/models/service-detail.model';
 
             .spec-cell-label {
               font-size: 0.75rem;
-              color: #64748B;
+              color: #334155;
               font-weight: 500;
             }
 
@@ -2196,7 +2204,7 @@ import { ServiceDetail } from '../../../core/models/service-detail.model';
             align-items: center;
             gap: 4px;
             background: #EFEAE2;
-            color: #475569;
+            color: #263241;
             padding: 3px 10px;
             border-radius: 999px;
             font-size: 0.75rem;
@@ -2436,7 +2444,8 @@ import { ServiceDetail } from '../../../core/models/service-detail.model';
 
           .doc-academic-title {
             font-size: 0.85rem;
-            color: #64748B;
+            color: #334155;
+            font-weight: 500;
             margin: 0 0 10px;
           }
 
@@ -2451,7 +2460,8 @@ import { ServiceDetail } from '../../../core/models/service-detail.model';
               align-items: center;
               gap: 6px;
               font-size: 0.825rem;
-              color: #475569;
+              color: #263241;
+              font-weight: 500;
             }
           }
 
@@ -2531,7 +2541,7 @@ import { ServiceDetail } from '../../../core/models/service-detail.model';
           }
 
           .faq-chevron {
-            color: #9CA3AF;
+            color: #4B5563;
             transition: transform 0.2s ease;
           }
         }
@@ -2618,7 +2628,8 @@ import { ServiceDetail } from '../../../core/models/service-detail.model';
 
           .recap-room {
             font-size: 0.775rem;
-            color: #64748B;
+            color: #334155;
+            font-weight: 500;
             display: inline-flex;
             align-items: center;
             gap: 4px;
@@ -2675,6 +2686,7 @@ import { ServiceDetail } from '../../../core/models/service-detail.model';
             gap: 10px;
             font-size: 0.86rem;
             color: #374151;
+            font-weight: 500;
             line-height: 1.45;
 
             .value-check {
@@ -2752,7 +2764,8 @@ import { ServiceDetail } from '../../../core/models/service-detail.model';
 
           .support-label {
             font-size: 0.725rem;
-            color: #64748B;
+            color: #334155;
+            font-weight: 500;
             display: block;
           }
 
@@ -2798,7 +2811,8 @@ import { ServiceDetail } from '../../../core/models/service-detail.model';
         }
 
         p {
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
           margin: 0;
         }
       }
@@ -2860,7 +2874,8 @@ import { ServiceDetail } from '../../../core/models/service-detail.model';
         .rel-service-desc {
           font-size: 0.88rem;
           line-height: 1.55;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
           margin: 0 0 16px;
           flex: 1;
         }
@@ -2874,7 +2889,8 @@ import { ServiceDetail } from '../../../core/models/service-detail.model';
           font-size: 0.82rem;
 
           .rel-room-location {
-            color: #475569;
+            color: #263241;
+            font-weight: 500;
             display: inline-flex;
             align-items: center;
             gap: 4px;

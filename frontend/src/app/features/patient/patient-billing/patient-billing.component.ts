@@ -232,7 +232,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
         .page-subtitle {
           font-size: 0.92rem;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
           max-width: 620px;
           margin: 0 auto;
         }
@@ -268,7 +269,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
         .sc-label {
           font-size: 0.78rem;
           font-weight: 600;
-          color: #5B6672;
+          color: #2E3A47;
         }
 
         .sc-val {
@@ -280,7 +281,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
         .sc-sub {
           font-size: 0.74rem;
-          color: #8C96A2;
+          color: #3D4A59;
+          font-weight: 500;
         }
       }
 
@@ -334,7 +336,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
         .b-date {
           font-size: 0.78rem;
-          color: #8C96A2;
+          color: #3D4A59;
+          font-weight: 500;
         }
 
         .b-status {
@@ -367,7 +370,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
           background: #F4EFEB;
           padding: 8px 12px;
           text-align: left;
-          color: #5B6672;
+          color: #2E3A47;
           font-weight: 600;
           font-size: 0.78rem;
         }
@@ -396,7 +399,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
         .b-insurance-info {
           font-size: 0.82rem;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
         }
 
         .b-actions {
@@ -408,7 +412,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
         .btn-print {
           background: #FFFFFF;
           border: 1px solid #E2DCD0;
-          color: #5B6672;
+          color: #2E3A47;
           padding: 9px 16px;
           border-radius: 10px;
           font-size: 0.84rem;
@@ -486,7 +490,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
         }
 
         .empty-desc {
-          color: #718096;
+          color: #3D4A59;
+          font-weight: 500;
           font-size: 0.9rem;
           max-width: 460px;
           margin: 0;
@@ -571,7 +576,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
           justify-content: center;
           gap: 6px;
           font-size: 0.76rem;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
           margin-top: 8px;
         }
       }
@@ -592,7 +598,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
           justify-content: space-between;
 
           .tl {
-            color: #5B6672;
+            color: #2E3A47;
+            font-weight: 500;
           }
 
           &.highlight-row {

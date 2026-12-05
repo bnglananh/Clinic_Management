@@ -27,6 +27,10 @@ public class PatientDto {
     private String emergencyContactPhone;
     private String createdAt;
     private Integer totalVisits;
+    private String username;          // Tên đăng nhập cổng bệnh nhân (null nếu chỉ có hồ sơ tại quầy)
+    private String membershipTier;    // Hạng thành viên
+    private String medicalNotes;      // Ghi chú tiền sử bệnh
+    private String status;            // ACTIVE / LOCKED
 
     public static PatientDto fromEntity(PatientProfile p) {
         if (p == null) return null;
@@ -47,6 +51,10 @@ public class PatientDto {
                 .emergencyContactPhone(p.getEmergencyContactPhone())
                 .createdAt(p.getCreatedAt())
                 .totalVisits(p.getTotalVisits() != null ? p.getTotalVisits() : 1)
+                .username(p.getUsername())
+                .membershipTier(p.getMembershipTier())
+                .medicalNotes(p.getMedicalNotes())
+                .status(p.getStatus() != null ? p.getStatus().name() : "ACTIVE")
                 .build();
     }
 }

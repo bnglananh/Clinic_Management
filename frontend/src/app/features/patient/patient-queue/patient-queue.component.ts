@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed } from '@angular/core';
+import { DestroyRef, Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -23,6 +23,19 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
       </div>
 
       <!-- Main Live Ticket Big Card -->
+      @if (!myTicket()) {
+        <div class="live-ticket-card clinic-card">
+          <div class="card-status-bar">
+            <div class="live-indicator">
+              <span class="live-text">HÔM NAY QUÝ KHÁCH CHƯA CÓ LƯỢT KHÁM</span>
+            </div>
+          </div>
+          <p class="text-muted" style="padding: 8px 4px 4px;">
+            Số thứ tự sẽ hiển thị tại đây ngay sau khi quầy lễ tân tiếp đón (check-in) lịch hẹn của Quý khách.
+            Các lịch hẹn đã đăng ký nằm ở danh sách bên dưới.
+          </p>
+        </div>
+      } @else {
       <div class="live-ticket-card clinic-card">
         <div class="card-status-bar">
           <div class="live-indicator">
@@ -53,7 +66,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
               </div>
               <div class="stat-box">
                 <span class="st-label">Dự kiến vào khám lúc:</span>
-                <span class="st-val font-bold">{{ myTicket().estimatedTime || '09:30' }}</span>
+                <span class="st-val font-bold">{{ myTicket().estimatedTime || '—' }}</span>
               </div>
             </div>
 
@@ -117,7 +130,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
             </span>
             <div>
               <span class="r-sub">Bác sĩ khám:</span>
-              <strong>{{ myTicket().doctorName || 'TS.BS Trần Minh Hoàng' }}</strong>
+              <strong>{{ myTicket().doctorName || 'Bác sĩ phòng khám' }}</strong>
             </div>
           </div>
           <div class="r-item">
@@ -147,6 +160,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
           }
         </div>
       </div>
+      }
 
       <!-- Upcoming Appointments Section -->
       <div class="appointments-section mt-5">
@@ -266,7 +280,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
         .page-subtitle {
           font-size: 0.92rem;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
           max-width: 620px;
           margin: 0 auto;
         }
@@ -354,7 +369,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
         .tb-time {
           font-size: 0.8rem;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
         }
       }
 
@@ -381,7 +397,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
         .st-label {
           font-size: 0.74rem;
-          color: #8C96A2;
+          color: #3D4A59;
+          font-weight: 500;
         }
 
         .st-val {
@@ -407,7 +424,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
           height: 32px;
           border-radius: 50%;
           background: #EAE6DF;
-          color: #5B6672;
+          color: #2E3A47;
           font-weight: 700;
           font-size: 0.85rem;
           display: flex;
@@ -421,12 +438,14 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
           strong {
             font-size: 0.82rem;
-            color: #5B6672;
+            color: #2E3A47;
+            font-weight: 500;
           }
 
           small {
             font-size: 0.7rem;
-            color: #8C96A2;
+            color: #3D4A59;
+            font-weight: 500;
           }
         }
 
@@ -493,7 +512,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
           .r-sub {
             font-size: 0.75rem;
-            color: #8C96A2;
+            color: #3D4A59;
+            font-weight: 500;
             display: block;
             margin-bottom: 2px;
           }
@@ -628,7 +648,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
           .apt-code {
             font-family: monospace;
             font-size: 0.78rem;
-            color: #8C96A2;
+            color: #3D4A59;
             font-weight: 700;
             letter-spacing: 0.05em;
           }
@@ -642,7 +662,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
           .apt-doc {
             font-size: 0.88rem;
-            color: #5B6672;
+            color: #2E3A47;
+            font-weight: 500;
           }
 
           .apt-reason {
@@ -784,7 +805,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
         .m-desc {
           font-size: 0.82rem;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
           margin-bottom: 14px;
           line-height: 1.4;
         }
@@ -850,26 +872,25 @@ export class PatientQueueComponent {
   private authService = inject(AuthService);
 
   showRescheduleModal = signal(false);
-  newRescheduleDate = '07/10/2026';
+  newRescheduleDate = new Date(Date.now() + 86400000).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
   newRescheduleSlot = '08:30 - 09:00';
 
-  // Active patient ticket (A-015 for demo user Phạm Văn An)
-  myTicket = signal<any>({
-    id: 'q-patient-active',
-    ticketNumber: 'A-015',
-    patientName: 'Phạm Văn An',
-    patientCode: 'BN-2026-0891',
-    status: 'WAITING',
-    priority: 'NORMAL',
-    roomName: 'Phòng khám Nội 101',
-    doctorName: 'TS.BS Trần Minh Hoàng',
-    checkinTime: new Date().toISOString(),
-    estimatedTime: '09:30',
-  });
+  // Lượt khám hôm nay của bệnh nhân, lấy từ GET /api/queue/patient/{id}/active và làm mới mỗi 15 giây
+  myTicket = signal<any>(null);
+  currentCallingNumber = signal('—');
+  peopleAhead = signal(0);
 
-  // Current calling ticket in the room
-  currentCallingNumber = signal('A-012');
-  peopleAhead = signal(2);
+  constructor() {
+    const load = () =>
+      this.queueService.getMyActiveTicket().subscribe((t) => {
+        this.myTicket.set(t);
+        this.currentCallingNumber.set(t?.currentCallingNumber || '—');
+        this.peopleAhead.set(t?.peopleAhead ?? 0);
+      });
+    load();
+    const timer = setInterval(load, 15000);
+    inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  }
 
   // All appointments of current patient
   myAppointments = computed(() => {

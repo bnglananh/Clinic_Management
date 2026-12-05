@@ -396,7 +396,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
       .section-sub {
         font-size: 0.84rem;
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
         margin: 4px 0 0 0;
       }
 
@@ -416,7 +417,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
         border-radius: 999px;
         font-size: 0.8rem;
         font-weight: 600;
-        color: #5B6672;
+        color: #2E3A47;
         cursor: pointer;
         transition: all 0.2s ease;
 
@@ -441,7 +442,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
         th {
           background: #FAF8F5;
-          color: #5B6672;
+          color: #2E3A47;
           font-weight: 600;
           text-align: left;
           padding: 12px 14px;
@@ -488,7 +489,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
       .p-phone, .doc-name {
         font-size: 0.74rem;
-        color: #8C96A2;
+        color: #3D4A59;
+        font-weight: 500;
       }
 
       .room-name {

@@ -1,6 +1,6 @@
 import { Injectable, signal, computed, inject, effect } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, catchError, of } from 'rxjs';
+import { Observable, catchError, map, of } from 'rxjs';
 import {
   StaffAccount,
   PharmacyDrugItem,
@@ -9,13 +9,57 @@ import {
   PatientAccount,
   AccountStatus,
   DrugStatus,
+  MembershipTier,
 } from '../models/admin.model';
-import { MOCK_PATIENT_ACCOUNTS } from '../mock-data/admin-mock-data';
 import { ApiResponse, unwrap } from './api';
 import { AuthService, apiErrorMessage } from './auth.service';
 
 /** Backend dùng "active", giao diện dùng "isActive". */
 type MedicalServiceDto = Omit<MedicalServiceItem, 'isActive'> & { active: boolean };
+
+/** Hồ sơ bệnh nhân từ GET /api/patients (MongoDB patients). */
+interface PatientDto {
+  id: string;
+  patientCode: string;
+  username?: string;
+  fullName: string;
+  email?: string;
+  phone: string;
+  cccd?: string;
+  gender?: string;
+  dateOfBirth?: string;
+  address?: string;
+  membershipTier?: string;
+  totalVisits?: number;
+  createdAt?: string;
+  status?: string;
+}
+
+const toTier = (tier?: string): MembershipTier => {
+  const t = (tier || '').toLowerCase();
+  if (t.includes('vip')) return 'VIP';
+  if (t.includes('vàng') || t.includes('gold')) return 'GOLD';
+  if (t.includes('bạc') || t.includes('thân thiết') || t.includes('silver')) return 'SILVER';
+  return 'STANDARD';
+};
+
+const toPatientAccount = (p: PatientDto): PatientAccount => ({
+  id: p.id,
+  patientCode: p.patientCode,
+  username: p.username || p.phone,
+  fullName: p.fullName,
+  email: p.email || '',
+  phone: p.phone,
+  cccd: p.cccd || '',
+  gender: p.gender === 'NAM' ? 'NAM' : p.gender === 'KHAC' || p.gender === 'KHÁC' ? 'KHAC' : 'NU',
+  dateOfBirth: p.dateOfBirth || '',
+  address: p.address,
+  status: p.status === 'LOCKED' ? 'LOCKED' : 'ACTIVE',
+  membershipTier: toTier(p.membershipTier),
+  totalVisits: p.totalVisits ?? 0,
+  registeredAt: p.createdAt || '',
+  lastLoginAt: p.username ? undefined : 'Chưa có tài khoản trực tuyến',
+});
 
 const toService = (dto: MedicalServiceDto): MedicalServiceItem => {
   const { active, ...rest } = dto;
@@ -38,8 +82,8 @@ export class AdminService {
   private pharmacyDrugsSignal = signal<PharmacyDrugItem[]>([]);
   private medicalServicesSignal = signal<MedicalServiceItem[]>([]);
   private doctorSchedulesSignal = signal<DoctorSchedule[]>([]);
-  // Backend chưa có API quản lý tài khoản bệnh nhân riêng → giữ dữ liệu mẫu trên giao diện
-  private patientAccountsSignal = signal<PatientAccount[]>(MOCK_PATIENT_ACCOUNTS);
+  // Hồ sơ bệnh nhân lấy từ MongoDB qua GET /api/patients
+  private patientAccountsSignal = signal<PatientAccount[]>([]);
 
   readonly staffAccounts = this.staffAccountsSignal.asReadonly();
   readonly pharmacyDrugs = this.pharmacyDrugsSignal.asReadonly();
@@ -70,7 +114,10 @@ export class AdminService {
       this.loadServices(); // bảng giá dịch vụ & lịch trực là dữ liệu công khai
       this.loadSchedules();
       if (role === 'ADMIN' || role === 'DOCTOR') this.loadDrugs();
-      if (role === 'ADMIN') this.loadStaff();
+      if (role === 'ADMIN') {
+        this.loadStaff();
+        this.loadPatients();
+      }
     });
   }
 
@@ -202,17 +249,21 @@ export class AdminService {
     return count;
   }
 
-  // --- Tài khoản bệnh nhân (chưa có API riêng, thao tác trên giao diện) ---
+  // --- Tài khoản bệnh nhân: mọi thao tác ghi MongoDB qua API ---
   togglePatientAccountStatus(id: string): void {
     this.patientAccountsSignal.update((list) =>
       list.map((p) =>
         p.id === id ? { ...p, status: (p.status === 'ACTIVE' ? 'LOCKED' : 'ACTIVE') as AccountStatus } : p
       )
     );
+    this.send(this.http.patch(`/api/admin/patients/${id}/toggle-status`, {}), () => this.loadPatients());
   }
 
-  resetPatientPassword(id: string): string {
-    return 'SmartClinic@' + Math.floor(1000 + Math.random() * 9000);
+  /** Backend sinh mật khẩu tạm, lưu bản băm BCrypt và trả mật khẩu gốc một lần cho quản trị viên. */
+  resetPatientPassword(id: string): Observable<string> {
+    return unwrap(
+      this.http.post<ApiResponse<{ temporaryPassword: string }>>(`/api/admin/patients/${id}/reset-password`, {})
+    ).pipe(map((r) => r.temporaryPassword));
   }
 
   createPatientAccount(data: {
@@ -244,10 +295,34 @@ export class AdminService {
       lastLoginAt: 'Chưa đăng nhập',
     };
     this.patientAccountsSignal.update((list) => [newAccount, ...list]);
+    // Ghi hồ sơ thật vào MongoDB rồi tải lại danh sách để lấy mã bệnh nhân do server cấp
+    this.http
+      .post<ApiResponse<PatientDto>>('/api/patients', {
+        fullName: newAccount.fullName,
+        phone: newAccount.phone,
+        email: newAccount.email,
+        cccd: newAccount.cccd,
+        gender: newAccount.gender,
+        dateOfBirth: newAccount.dateOfBirth,
+        address: newAccount.address,
+      })
+      .subscribe({
+        next: () => this.loadPatients(),
+        error: (err) => {
+          this.lastError.set(apiErrorMessage(err, 'Không lưu được hồ sơ bệnh nhân.'));
+          this.loadPatients();
+        },
+      });
     return newAccount;
   }
 
   // ---------------------------------------------------------------------
+
+  loadPatients(): void {
+    this.load(this.http.get<ApiResponse<PatientDto[]>>('/api/patients'), (l) =>
+      this.patientAccountsSignal.set(l.map(toPatientAccount))
+    );
+  }
 
   private loadStaff(): void {
     this.load(this.http.get<ApiResponse<StaffAccount[]>>('/api/admin/users'), (l) => this.staffAccountsSignal.set(l));

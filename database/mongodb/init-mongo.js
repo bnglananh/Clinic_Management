@@ -31,6 +31,7 @@ const str = { bsonType: 'string' };
 createWithSchema('patients', ['patientCode', 'fullName'], {
   patientCode: str, fullName: str, phone: str, email: str, identityCardNumber: str,
   gender: { enum: ['NAM', 'NỮ', 'NU', 'KHÁC', 'KHAC', null] },
+  status: { enum: ['ACTIVE', 'LOCKED', null] },
 });
 db.patients.createIndex({ patientCode: 1 }, { unique: true });
 db.patients.createIndex({ username: 1 }, { unique: true, sparse: true });

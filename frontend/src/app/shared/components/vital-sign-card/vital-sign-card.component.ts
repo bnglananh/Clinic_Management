@@ -184,7 +184,7 @@ export type VitalType = 'bp' | 'heartRate' | 'temperature' | 'bmi' | 'spo2';
       .vital-label {
         font-size: 0.8rem;
         font-weight: 600;
-        color: #5B6672;
+        color: #2E3A47;
         text-transform: uppercase;
         letter-spacing: 0.04em;
       }
@@ -232,7 +232,7 @@ export type VitalType = 'bp' | 'heartRate' | 'temperature' | 'bmi' | 'spo2';
 
       .unit-text {
         font-size: 0.78rem;
-        color: #8C96A2;
+        color: #3D4A59;
         font-weight: 500;
       }
 
@@ -243,7 +243,7 @@ export type VitalType = 'bp' | 'heartRate' | 'temperature' | 'bmi' | 'spo2';
 
         .slash {
           font-size: 1.25rem;
-          color: #8C96A2;
+          color: #3D4A59;
           font-weight: 600;
           line-height: 1;
         }
@@ -296,7 +296,8 @@ export type VitalType = 'bp' | 'heartRate' | 'temperature' | 'bmi' | 'spo2';
           align-items: center;
           gap: 4px;
           font-size: 0.75rem;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
 
           .sub-input {
             width: 56px;
@@ -329,14 +330,16 @@ export type VitalType = 'bp' | 'heartRate' | 'temperature' | 'bmi' | 'spo2';
           }
 
           .sub-unit {
-            color: #8C96A2;
+            color: #3D4A59;
+            font-weight: 500;
           }
         }
       }
 
       .bmi-sub-text {
         font-size: 0.75rem;
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
         margin-top: 2px;
       }
 
@@ -347,7 +350,8 @@ export type VitalType = 'bp' | 'heartRate' | 'temperature' | 'bmi' | 'spo2';
 
       .ref-range {
         font-size: 0.72rem;
-        color: #8C96A2;
+        color: #3D4A59;
+        font-weight: 500;
       }
     `,
   ],

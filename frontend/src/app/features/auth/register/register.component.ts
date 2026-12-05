@@ -343,7 +343,7 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
         border-radius: 9px;
         font-size: 0.84rem;
         font-weight: 600;
-        color: #5B6672;
+        color: #2E3A47;
         text-decoration: none;
         transition: all 0.2s ease;
 
@@ -492,7 +492,7 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
         }
 
         &::placeholder {
-          color: #8C96A2;
+          color: #3D4A59;
         }
       }
 
@@ -513,7 +513,7 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
         border-radius: 9px;
         font-size: 0.82rem;
         font-weight: 600;
-        color: #5B6672;
+        color: #2E3A47;
         cursor: pointer;
         transition: all 0.2s ease;
         display: flex;
@@ -552,7 +552,8 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
         height: 30px;
         padding: 0;
         border-radius: 8px;
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
         transition: all 0.2s ease;
 
         &:hover {
@@ -585,7 +586,8 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
         align-items: flex-start;
         gap: 8px;
         font-size: 0.79rem;
-        color: #4A5968;
+        color: #2E3A47;
+        font-weight: 500;
         cursor: pointer;
         user-select: none;
         line-height: 1.45;
@@ -681,7 +683,8 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
 
         .prompt-sub {
           font-size: 0.7rem;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
         }
 
         .login-action-btn {
@@ -713,7 +716,8 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
         border-top: 1px solid rgba(228, 222, 210, 0.7);
         text-align: center;
         font-size: 0.75rem;
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
         line-height: 1.4;
 
         strong {

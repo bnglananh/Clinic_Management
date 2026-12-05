@@ -96,7 +96,8 @@ import { CommonModule } from '@angular/common';
 
       .stock-unit-text {
         font-size: 0.72rem;
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
         flex: 1;
       }
 

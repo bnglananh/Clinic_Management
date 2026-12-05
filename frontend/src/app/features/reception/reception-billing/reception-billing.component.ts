@@ -366,11 +366,11 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
                         <td class="text-center font-mono">{{ b.ticketNumber }}</td>
                         <td>
                           <strong>{{ b.patientName }}</strong>
-                          <div style="font-size: 9.5px; color: #555;">{{ b.patientCode }} - {{ b.phone }}</div>
+                          <div style="font-size: 9.5px; color: #333333;">{{ b.patientCode }} - {{ b.phone }}</div>
                         </td>
                         <td>
                           <div>{{ b.roomName }}</div>
-                          <div style="font-size: 9.5px; color: #555;">{{ b.doctorName }}</div>
+                          <div style="font-size: 9.5px; color: #333333;">{{ b.doctorName }}</div>
                         </td>
                         <td class="text-right">{{ b.consultationFee | vndCurrency }}</td>
                         <td class="text-right">{{ b.serviceFee | vndCurrency }}</td>
@@ -494,7 +494,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
       .section-sub {
         font-size: 0.84rem;
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
         margin: 4px 0 0 0;
       }
 
@@ -514,7 +515,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
         border-radius: 999px;
         font-size: 0.8rem;
         font-weight: 600;
-        color: #5B6672;
+        color: #2E3A47;
         cursor: pointer;
         transition: all 0.2s ease;
 
@@ -541,7 +542,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
         th {
           background: #FAF8F5;
-          color: #475569;
+          color: #263241;
           font-weight: 700;
           font-size: 0.77rem;
           text-transform: uppercase;
@@ -617,6 +618,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
           white-space: nowrap;
           font-variant-numeric: tabular-nums;
           color: #334155;
+          font-weight: 500;
         }
 
         .col-total {
@@ -686,7 +688,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
       .p-code {
         font-family: 'JetBrains Mono', 'Roboto Mono', monospace;
         font-size: 0.75rem;
-        color: #64748B;
+        color: #334155;
+        font-weight: 500;
       }
 
       .room-box {
@@ -703,7 +706,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
       .doc-name {
         font-size: 0.75rem;
-        color: #64748B;
+        color: #334155;
+        font-weight: 500;
       }
 
       .total-amount-val {
@@ -767,7 +771,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
         gap: 6px;
         background: #FFFFFF;
         border: 1px solid #D8D1C5;
-        color: #475569;
+        color: #263241;
         padding: 6px 12px;
         border-radius: 8px;
         font-size: 0.82rem;
@@ -797,7 +801,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
       }
 
       .empty-text {
-        color: #64748B;
+        color: #334155;
+        font-weight: 500;
         font-size: 0.9rem;
         margin: 0;
       }
@@ -1082,7 +1087,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
       .main-report-sub {
         font-size: 0.77rem;
-        color: #6B7280;
+        color: #374151;
+        font-weight: 500;
         font-style: italic;
         margin: 0;
       }
@@ -1113,7 +1119,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
       .kpi-title {
         font-size: 0.72rem;
-        color: #6B7280;
+        color: #374151;
+        font-weight: 500;
         display: block;
         margin-bottom: 2px;
       }
@@ -1127,7 +1134,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
       .kpi-desc {
         font-size: 0.68rem;
-        color: #9CA3AF;
+        color: #4B5563;
         margin-top: 2px;
         display: block;
       }
@@ -1191,7 +1198,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
       .sig-instruction {
         font-size: 0.68rem;
         font-style: italic;
-        color: #6B7280;
+        color: #374151;
+        font-weight: 500;
         display: block;
         margin-top: 2px;
       }
@@ -1226,7 +1234,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
         display: flex;
         justify-content: space-between;
         font-size: 0.66rem;
-        color: #9CA3AF;
+        color: #4B5563;
       }
 
       .text-right {
@@ -1491,10 +1499,10 @@ export class ReceptionBillingComponent {
               .status-approved { background: #e0f2fe; color: #0369a1; padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 9.5px; }
               .sheet-title-center { text-align: center; margin: 14px 0 16px 0; }
               .main-report-heading { font-size: 16px; font-weight: bold; color: #0E4A55; margin: 0 0 4px 0; text-transform: uppercase; }
-              .main-report-sub { font-size: 11px; color: #666; font-style: italic; margin: 0; }
+              .main-report-sub { font-size: 11px; color: #333333; font-style: italic; margin: 0; }
               .sheet-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
               .sheet-kpi-item { border: 1px solid #ddd; padding: 6px 10px; border-radius: 4px; background: #fafafa; }
-              .kpi-title { font-size: 10px; color: #555; display: block; margin-bottom: 2px; }
+              .kpi-title { font-size: 10px; color: #333333; display: block; margin-bottom: 2px; }
               .kpi-number { font-size: 13px; font-weight: bold; color: #111; display: block; }
               .text-teal { color: #0E4A55; }
               .text-gold { color: #B8955A; }
@@ -1512,11 +1520,11 @@ export class ReceptionBillingComponent {
               .sheet-signatures { display: flex; justify-content: space-between; margin-top: 24px; page-break-inside: avoid; }
               .sig-column { width: 30%; text-align: center; }
               .sig-title { font-weight: bold; font-size: 11px; display: block; text-transform: uppercase; }
-              .sig-instruction { font-size: 9.5px; font-style: italic; color: #666; display: block; margin-top: 2px; }
+              .sig-instruction { font-size: 9.5px; font-style: italic; color: #333333; display: block; margin-top: 2px; }
               .sig-placeholder { height: 45px; display: flex; align-items: center; justify-content: center; }
               .stamp-box { border: 2px dashed #0E4A55; color: #0E4A55; padding: 3px 6px; font-size: 9px; font-weight: bold; border-radius: 4px; }
               .sig-name { font-weight: bold; font-size: 11px; display: block; }
-              .sheet-footer { margin-top: 20px; border-top: 1px solid #ddd; padding-top: 6px; display: flex; justify-content: space-between; font-size: 9px; color: #777; }
+              .sheet-footer { margin-top: 20px; border-top: 1px solid #ddd; padding-top: 6px; display: flex; justify-content: space-between; font-size: 9px; color: #3A3A3A; }
             </style>
           </head>
           <body>
@@ -1572,7 +1580,7 @@ export class ReceptionBillingComponent {
               body { font-family: 'Times New Roman', Times, serif; font-size: 13px; color: #111; margin: 0; padding: 18px; line-height: 1.4; background: #fff; }
               .header { text-align: center; border-bottom: 1px dashed #444; padding-bottom: 10px; margin-bottom: 10px; }
               .clinic-name { font-weight: bold; font-size: 14px; text-transform: uppercase; color: #0E4A55; margin: 0 0 3px; }
-              .clinic-info { font-size: 11px; color: #555; margin: 2px 0; }
+              .clinic-info { font-size: 11px; color: #333333; margin: 2px 0; }
               .title { font-size: 16px; font-weight: bold; text-align: center; margin: 12px 0 4px; text-transform: uppercase; color: #0E4A55; }
               .sub-title { font-size: 11px; text-align: center; font-style: italic; margin-bottom: 12px; }
               .meta-box { margin-bottom: 12px; font-size: 12px; background: #fafafa; padding: 8px 10px; border-radius: 4px; border: 1px solid #eee; }

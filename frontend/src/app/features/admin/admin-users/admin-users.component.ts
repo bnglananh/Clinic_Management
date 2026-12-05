@@ -300,7 +300,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
         .search-icon {
           position: absolute;
           left: 12px;
-          color: #8C96A2;
+          color: #3D4A59;
           font-size: 0.9rem;
         }
 
@@ -323,7 +323,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
         border-radius: 999px;
         font-size: 0.8125rem;
         font-weight: 500;
-        color: #5B6672;
+        color: #2E3A47;
         cursor: pointer;
         transition: all 0.2s ease;
 
@@ -351,7 +351,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
         th {
           background: #F8F6F0;
-          color: #5B6672;
+          color: #2E3A47;
           font-size: 0.75rem;
           font-weight: 700;
           letter-spacing: 0.05em;
@@ -402,7 +402,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
       .staff-title {
         font-size: 0.75rem;
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
       }
 
       .staff-username {
@@ -448,7 +449,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
         flex-direction: column;
         gap: 2px;
         font-size: 0.78rem;
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
       }
 
       .status-pill {
@@ -556,7 +558,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
       .empty-state {
         text-align: center;
         padding: 48px 16px;
-        color: #8C96A2;
+        color: #3D4A59;
+        font-weight: 500;
 
         .empty-icon {
           font-size: 2.2rem;
@@ -618,7 +621,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
           border: none;
           font-size: 1.1rem;
           cursor: pointer;
-          color: #8C96A2;
+          color: #3D4A59;
+          font-weight: 500;
           &:hover {
             color: #1C2733;
           }

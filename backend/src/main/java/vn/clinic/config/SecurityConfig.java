@@ -45,7 +45,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/forgot-password",
                                 "/api/auth/verify-otp", "/api/auth/reset-password", "/api/auth/register").permitAll()
                         // Sảnh chờ chỉ cần số liệu tổng hợp; danh sách hàng đợi có họ tên, SĐT nên không công khai
-                        .requestMatchers(HttpMethod.GET, "/api/queue/summary", "/api/admin/services/**",
+                        .requestMatchers(HttpMethod.GET, "/api/queue/summary", "/api/queue/board", "/api/admin/services/**",
                                 "/api/admin/schedules/**", "/api/appointments/leaderboard/**").permitAll()
 
                         // Quản trị

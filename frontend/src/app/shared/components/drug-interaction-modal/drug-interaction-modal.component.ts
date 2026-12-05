@@ -276,7 +276,7 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
 
             .dt-label {
               min-width: 140px;
-              color: #5B6672;
+              color: #2E3A47;
               font-weight: 600;
             }
 
@@ -364,7 +364,8 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
 
           &:disabled {
             background: #D5CDBD;
-            color: #8C96A2;
+            color: #3D4A59;
+            font-weight: 500;
             cursor: not-allowed;
             box-shadow: none;
           }

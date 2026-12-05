@@ -223,10 +223,10 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
                     <div class="form-group">
                       <label class="form-label">Chọn Chuyên khoa / Buồng khám *</label>
                       <select formControlName="roomName" class="clinic-select">
-                        <option value="Phòng Khám Nội 101">Phòng Khám Nội 101 (TS.BS Trần Minh Hoàng)</option>
-                        <option value="Phòng Tai Mũi Họng 104">Phòng Tai Mũi Họng 104 (ThS.BS Vũ Hải Đăng)</option>
-                        <option value="Phòng Khám Tiêu Hóa 202">Phòng Khám Tiêu Hóa 202 (BSCKII Nguyễn Hoàng Long)</option>
-                        <option value="Phòng Khám Nhi 105">Phòng Khám Nhi 105 (BS. Nguyễn Mai Trang)</option>
+                        <option value="Phòng Khám Nội 101">Phòng Khám Nội 101 – Tim mạch (TS.BS Trần Minh Hoàng)</option>
+                        <option value="Phòng Khám Nội 102">Phòng Khám Nội 102 – Nội tổng quát (ThS.BS Nguyễn Thị Mai Lan)</option>
+                        <option value="Phòng Khám Tiêu Hóa 202">Phòng Khám Tiêu Hóa 202 (BS.CKI Lê Quốc Hưng)</option>
+                        <option value="Phòng Tai Mũi Họng 104">Phòng Tai Mũi Họng 104 (TS.BS Phạm Đức Trí)</option>
                       </select>
                     </div>
 
@@ -430,7 +430,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
         padding: 10px 20px;
         font-size: 0.95rem;
         font-weight: 600;
-        color: #5B6672;
+        color: #2E3A47;
         cursor: pointer;
         position: relative;
         transition: all 0.2s ease;
@@ -478,7 +478,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
       .s-icon {
         position: absolute;
         left: 12px;
-        color: #8C96A2;
+        color: #3D4A59;
       }
 
       .s-input {
@@ -497,7 +497,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
       .filter-count {
         font-size: 0.84rem;
-        color: #8C96A2;
+        color: #3D4A59;
+        font-weight: 500;
       }
 
       .table-responsive {
@@ -608,7 +609,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
       .p-code {
         font-size: 0.72rem;
-        color: #718096;
+        color: #3D4A59;
+        font-weight: 500;
         font-family: monospace;
       }
 
@@ -708,7 +710,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
         align-items: center;
         justify-content: center;
         background: #EDF2F7;
-        color: #4A5568;
+        color: #2D3748;
         border: 1px solid #CBD5E0;
         font-weight: 600;
         padding: 3px 8px;
@@ -829,12 +831,14 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
         border: 1px solid #E4DED2;
         padding: 2px 6px;
         border-radius: 4px;
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
       }
 
       .p-sub-line {
         font-size: 0.76rem;
-        color: #8C96A2;
+        color: #3D4A59;
+        font-weight: 500;
         display: flex;
         gap: 6px;
       }
@@ -845,7 +849,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
         border: 1px dashed #E4DED2;
         border-radius: 10px;
         font-size: 0.84rem;
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
         text-align: center;
       }
 
@@ -872,7 +877,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
       .sel-meta {
         font-size: 0.8rem;
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
       }
 
       .badge-walkin {
@@ -971,7 +977,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
         padding: 60px 20px;
         border: 1.5px dashed #E4DED2;
         border-radius: 12px;
-        color: #8C96A2;
+        color: #3D4A59;
+        font-weight: 500;
         text-align: center;
         gap: 10px;
 
@@ -1021,7 +1028,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
         background: transparent;
         border: none;
         font-size: 1.2rem;
-        color: #8C96A2;
+        color: #3D4A59;
+        font-weight: 500;
         cursor: pointer;
       }
 
@@ -1041,7 +1049,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
       .btn-cancel {
         background: transparent;
         border: 1px solid #E4DED2;
-        color: #5B6672;
+        color: #2E3A47;
         padding: 9px 18px;
         border-radius: 10px;
         font-weight: 500;

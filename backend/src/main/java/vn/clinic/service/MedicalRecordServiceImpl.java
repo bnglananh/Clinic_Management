@@ -77,6 +77,21 @@ public class MedicalRecordServiceImpl implements MedicalRecordService {
     }
 
     @Override
+    public List<MedicalRecordDto> getLockedRecordsByDoctor(String doctorFullName) {
+        if (doctorFullName == null || doctorFullName.isBlank()) return List.of();
+        String me = doctorFullName.trim().toLowerCase();
+        return medicalRecordRepository.findAll().stream()
+                .filter(MedicalRecord::isLocked)
+                .filter(r -> r.getDoctorName() != null && !r.getDoctorName().isBlank()
+                        && (me.equals(r.getDoctorName().trim().toLowerCase())
+                            || me.endsWith(" " + r.getDoctorName().trim().toLowerCase())))
+                .sorted(java.util.Comparator.comparing(
+                        (MedicalRecord r) -> r.getVisitDate() == null ? "" : r.getVisitDate()).reversed())
+                .map(this::mapToDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public MedicalRecordDto getRecordById(String id) {
         MedicalRecord record = medicalRecordRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ bệnh án với mã: " + id));

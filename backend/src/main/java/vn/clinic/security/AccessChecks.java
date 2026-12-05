@@ -18,6 +18,12 @@ public final class AccessChecks {
                 && "PATIENT".equalsIgnoreCase(jwt.getClaimAsString("role"));
     }
 
+    /** Mã người dùng (claim uid) của người gọi API; null nếu chưa xác thực bằng JWT. */
+    public static String currentUserId() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth != null && auth.getPrincipal() instanceof Jwt jwt ? jwt.getClaimAsString("uid") : null;
+    }
+
     public static void requirePatientSelfOrStaff(String targetPatientId) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !(auth.getPrincipal() instanceof Jwt jwt)) {
