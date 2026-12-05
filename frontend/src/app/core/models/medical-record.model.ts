@@ -52,6 +52,9 @@ export interface MedicineItem {
   unit: string;
   defaultDosage?: string;
   defaultUsage?: string;
+  /** Tồn kho hiện tại (theo đơn vị của kho, ví dụ "Hộp 30 viên"). */
+  stockQuantity?: number;
+  salePrice?: number;
 }
 
 export interface PrescriptionItem {

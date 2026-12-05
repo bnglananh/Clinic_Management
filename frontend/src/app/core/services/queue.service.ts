@@ -15,6 +15,8 @@ const REFRESH_INTERVAL_MS = 10_000;
  * Hàng đợi khám và lịch hẹn – dữ liệu lấy từ backend (MongoDB; số thứ tự cấp qua Redis INCR).
  * Danh sách tự làm mới mỗi 10 giây để màn hình sảnh chờ và bàn bác sĩ luôn đồng bộ.
  */
+const STAFF_ROLES: string[] = ['RECEPTIONIST', 'DOCTOR', 'ADMIN'];
+
 @Injectable({
   providedIn: 'root',
 })
@@ -65,7 +67,7 @@ export class QueueService {
     setInterval(() => this.refresh(), REFRESH_INTERVAL_MS);
   }
 
-  /** Tải lại hàng đợi (công khai) và lịch hẹn (theo vai trò người dùng). */
+  /** Tải lại hàng đợi (chỉ nhân viên) và lịch hẹn (theo vai trò người dùng). */
   refresh(): void {
     this.loadQueue().subscribe();
     this.loadAppointments().subscribe();
@@ -225,6 +227,12 @@ export class QueueService {
   // ---------------------------------------------------------------------
 
   private loadQueue(): Observable<QueueTicket[]> {
+    // Danh sách hàng đợi chứa thông tin cá nhân → backend chỉ cho nhân viên xem
+    const role = this.auth.currentUser()?.role;
+    if (!this.auth.isAuthenticated() || !role || !STAFF_ROLES.includes(role)) {
+      this.queueTicketsSignal.set([]);
+      return of([]);
+    }
     return unwrap(this.http.get<ApiResponse<QueueTicket[]>>('/api/queue')).pipe(
       map((list) => list.map((t) => ({ ...t, ...this.overlay.get(t.id) }))),
       tap((list) => {

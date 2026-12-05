@@ -16,6 +16,7 @@ public class Bill {
     private String id;                     // Ví dụ: bill-001
     private String billCode;               // Ví dụ: HD-2026-0041
     private String visitId;                // Lượt khám liên kết
+    private String recordId;               // Bệnh án sinh ra hóa đơn (null nếu lập tay)
     private String ticketNumber;           // STT khám (vd: A-011)
     private String patientId;              // Mã bệnh nhân (vd: p-004)
     private String patientCode;            // Mã BN hiển thị (vd: BN-2026-0885)

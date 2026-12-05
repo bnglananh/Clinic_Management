@@ -632,7 +632,7 @@ import {
                         <option value="">-- Chọn thuốc từ danh mục --</option>
                         @for (med of medicineCatalog(); track med.id) {
                           <option [value]="med.id">
-                            {{ med.name }} ({{ med.activeIngredient }} {{ med.strength }})
+                            {{ med.name }} ({{ med.activeIngredient }} {{ med.strength }}) – còn {{ med.stockQuantity }} {{ unitLabel(med.unit) }}
                           </option>
                         }
                       </select>
@@ -657,8 +657,8 @@ import {
                     </div>
 
                     <div class="rx-field qty-field">
-                      <label>Số lượng:</label>
-                      <input type="number" [(ngModel)]="newRxQty" />
+                      <label>Số lượng ({{ selectedRxUnit() }}):</label>
+                      <input type="number" min="1" [(ngModel)]="newRxQty" />
                     </div>
 
                     <div class="rx-action">
@@ -2653,7 +2653,7 @@ export class DoctorWorkspaceComponent implements OnInit {
   newRxMedicineId = '';
   newRxDosage = '1 viên/ngày (sau ăn)';
   newRxDays = 14;
-  newRxQty = 14;
+  newRxQty = 1;
 
   ngOnInit(): void {
     this.loadVitalTrends();
@@ -2839,13 +2839,41 @@ export class DoctorWorkspaceComponent implements OnInit {
     }
   }
 
+  /** Kho tính theo đơn vị đóng gói (vd "Hộp 30 viên"): số lượng kê = số hộp đủ dùng cho số ngày (1 viên/ngày). */
   recalcQuantity(): void {
-    this.newRxQty = this.newRxDays * 1;
+    const med = this.medicineCatalog().find((m) => m.id === this.newRxMedicineId);
+    const perPack = Number(med?.unit.match(/(\d+)/)?.[1] ?? 0);
+    const days = Math.max(1, Number(this.newRxDays) || 1);
+    this.newRxQty = perPack > 0 ? Math.max(1, Math.ceil(days / perPack)) : days;
+  }
+
+  /** Đơn vị xuất kho: "Hộp 30 viên" -> "Hộp". */
+  unitLabel(unit: string | undefined): string {
+    return (unit ?? '').split(' ')[0] || 'đơn vị';
+  }
+
+  selectedRxUnit(): string {
+    return this.unitLabel(this.medicineCatalog().find((m) => m.id === this.newRxMedicineId)?.unit);
   }
 
   addPrescriptionItem(): void {
     const med = this.medicineCatalog().find((m) => m.id === this.newRxMedicineId);
     if (!med) return;
+    const qty = Math.floor(Number(this.newRxQty) || 0);
+    if (qty < 1) {
+      this.message.warning('Số lượng thuốc phải lớn hơn 0.');
+      return;
+    }
+    const alreadyPrescribed = this.medicalService
+      .activeRecord()
+      .prescriptions.filter((p) => p.medicineId === med.id)
+      .reduce((sum, p) => sum + p.totalQuantity, 0);
+    if (med.stockQuantity !== undefined && qty + alreadyPrescribed > med.stockQuantity) {
+      this.message.error(
+        `Kho chỉ còn ${med.stockQuantity} ${this.unitLabel(med.unit)} ${med.name}, không đủ để kê ${qty + alreadyPrescribed}.`
+      );
+      return;
+    }
 
     this.medicalService.addPrescription({
       medicineId: med.id,
@@ -2856,7 +2884,7 @@ export class DoctorWorkspaceComponent implements OnInit {
       unit: med.unit,
       dosage: this.newRxDosage,
       durationDays: this.newRxDays,
-      totalQuantity: this.newRxQty,
+      totalQuantity: qty,
       instructions: `Uống theo chỉ dẫn, liệu trình ${this.newRxDays} ngày.`,
     });
 

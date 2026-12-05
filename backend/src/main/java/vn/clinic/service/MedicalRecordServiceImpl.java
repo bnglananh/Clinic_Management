@@ -8,18 +8,30 @@ import java.time.Instant;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import vn.clinic.dto.BillDto;
+import vn.clinic.dto.CreateBillRequest;
 import vn.clinic.dto.CreateMedicalRecordRequest;
 import vn.clinic.dto.MedicalRecordDto;
 import vn.clinic.exception.ResourceNotFoundException;
+import vn.clinic.model.BillItemType;
+import vn.clinic.model.ClinicalServiceOrder;
 import vn.clinic.model.MedicalRecord;
+import vn.clinic.model.MedicalService;
 import vn.clinic.model.PatientProfile;
+import vn.clinic.model.PharmacyDrug;
+import vn.clinic.model.PrescriptionItem;
+import vn.clinic.repository.BillRepository;
 import vn.clinic.repository.MedicalRecordRepository;
+import vn.clinic.repository.MedicalServiceRepository;
 import vn.clinic.repository.PatientProfileRepository;
+import vn.clinic.repository.PharmacyDrugRepository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -32,14 +44,30 @@ public class MedicalRecordServiceImpl implements MedicalRecordService {
     private final MedicalRecordRepository medicalRecordRepository;
     private final PatientProfileRepository patientProfileRepository;
     private final VitalSignsHistoryStore vitalSignsHistoryStore;
+    private final BillingService billingService;
+    private final BillRepository billRepository;
+    private final MedicalServiceRepository medicalServiceRepository;
+    private final PharmacyDrugRepository pharmacyDrugRepository;
+
+    /** Phí khám dùng khi bảng giá chưa có dịch vụ nhóm "KHÁM BỆNH" nào đang hoạt động. */
+    static final double DEFAULT_CONSULTATION_FEE = 150_000;
+    private static final String CONSULTATION_CATEGORY = "KHÁM BỆNH";
 
     public MedicalRecordServiceImpl(
             MedicalRecordRepository medicalRecordRepository,
             PatientProfileRepository patientProfileRepository,
-            VitalSignsHistoryStore vitalSignsHistoryStore) {
+            VitalSignsHistoryStore vitalSignsHistoryStore,
+            BillingService billingService,
+            BillRepository billRepository,
+            MedicalServiceRepository medicalServiceRepository,
+            PharmacyDrugRepository pharmacyDrugRepository) {
         this.medicalRecordRepository = medicalRecordRepository;
         this.patientProfileRepository = patientProfileRepository;
         this.vitalSignsHistoryStore = vitalSignsHistoryStore;
+        this.billingService = billingService;
+        this.billRepository = billRepository;
+        this.medicalServiceRepository = medicalServiceRepository;
+        this.pharmacyDrugRepository = pharmacyDrugRepository;
     }
 
     @Override
@@ -161,11 +189,122 @@ public class MedicalRecordServiceImpl implements MedicalRecordService {
         MedicalRecord record = medicalRecordRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ bệnh án ID: " + id));
 
-        record.setLocked(true);
-        record.setUpdatedAt(LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
-        MedicalRecord saved = medicalRecordRepository.save(record);
-        log.info("Locked medical record: id={}, visitCode={}", saved.getId(), saved.getVisitCode());
+        MedicalRecord saved = record;
+        if (!record.isLocked()) {
+            record.setLocked(true);
+            record.setUpdatedAt(LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+            saved = medicalRecordRepository.save(record);
+            log.info("Locked medical record: id={}, visitCode={}", saved.getId(), saved.getVisitCode());
+        }
+
+        // Khám xong -> chuyển sang thu ngân: lập hóa đơn từ phí khám, dịch vụ đã chỉ định và đơn thuốc.
+        // Gọi lại /lock (vd. lần trước lỗi khi lập hóa đơn) chỉ lập hóa đơn nếu bệnh án chưa có.
+        createBillForRecordIfMissing(saved);
         return mapToDto(saved);
+    }
+
+    private void createBillForRecordIfMissing(MedicalRecord record) {
+        boolean exists = record.getVisitId() != null && billRepository.findByVisitId(record.getVisitId()).stream()
+                .anyMatch(b -> record.getId().equals(b.getRecordId()));
+        if (exists) {
+            return;
+        }
+
+        List<CreateBillRequest.CreateBillItemRequest> items = new ArrayList<>();
+        MedicalService consultation = findConsultationService(record.getRoomName());
+        items.add(CreateBillRequest.CreateBillItemRequest.builder()
+                .type(BillItemType.CONSULTATION)
+                .name(consultation != null ? consultation.getServiceName() : "Phí khám bệnh")
+                .unit("Lượt")
+                .quantity(1)
+                .unitPrice(consultation != null && consultation.getPrice() != null
+                        ? consultation.getPrice().doubleValue() : DEFAULT_CONSULTATION_FEE)
+                .build());
+
+        if (record.getServices() != null) {
+            for (ClinicalServiceOrder service : record.getServices()) {
+                items.add(CreateBillRequest.CreateBillItemRequest.builder()
+                        .type(BillItemType.SERVICE)
+                        .name(service.getName())
+                        .unit("Lần")
+                        .quantity(1)
+                        .unitPrice(service.getPrice() != null ? service.getPrice() : 0)
+                        .build());
+            }
+        }
+
+        List<String> notInStock = new ArrayList<>();
+        if (record.getPrescriptions() != null) {
+            for (PrescriptionItem rx : record.getPrescriptions()) {
+                if (rx.getQuantity() <= 0) continue;
+                Optional<PharmacyDrug> drug = resolveDrug(rx);
+                if (drug.isEmpty()) {
+                    // Thuốc ngoài kho: bệnh nhân tự mua theo đơn, không thu tiền tại quầy
+                    notInStock.add(rx.getName());
+                    continue;
+                }
+                PharmacyDrug d = drug.get();
+                items.add(CreateBillRequest.CreateBillItemRequest.builder()
+                        .type(BillItemType.MEDICINE)
+                        .name(d.getName())
+                        .unit(d.getUnit())
+                        .quantity(rx.getQuantity())
+                        .unitPrice(d.getSalePrice() != null ? d.getSalePrice().doubleValue() : 0)
+                        .drugId(d.getId())
+                        .build());
+            }
+        }
+
+        String notes = "Lập tự động khi khóa bệnh án " + record.getVisitCode();
+        if (!notInStock.isEmpty()) {
+            notes += " | Thuốc không có trong kho (bệnh nhân tự mua): " + String.join(", ", notInStock);
+        }
+
+        String visitId = record.getVisitId();
+        String ticketNumber = visitId != null && visitId.startsWith("VISIT-") ? visitId.substring(6) : null;
+        BillDto bill = billingService.createBill(CreateBillRequest.builder()
+                .visitId(visitId)
+                .recordId(record.getId())
+                .ticketNumber(ticketNumber)
+                .patientId(record.getPatientId())
+                .roomName(record.getRoomName())
+                .doctorName(record.getDoctorName())
+                .items(items)
+                .notes(notes)
+                .build());
+        log.info("Lập hóa đơn {} cho bệnh án {} (tổng {} đ)", bill.getBillCode(), record.getVisitCode(), bill.getTotalAmount());
+    }
+
+    /** Phí khám theo phòng khám của bệnh án; không khớp phòng thì lấy dịch vụ khám rẻ nhất đang hoạt động. */
+    private MedicalService findConsultationService(String roomName) {
+        List<MedicalService> consultations = medicalServiceRepository.findAll().stream()
+                .filter(s -> s.isActive() && CONSULTATION_CATEGORY.equalsIgnoreCase(s.getCategory()))
+                .collect(Collectors.toList());
+        return consultations.stream()
+                .filter(s -> roomName != null && roomName.equalsIgnoreCase(s.getRoomName()))
+                .findFirst()
+                .orElseGet(() -> consultations.stream()
+                        .filter(s -> s.getPrice() != null)
+                        .min(Comparator.comparing(MedicalService::getPrice))
+                        .orElse(null));
+    }
+
+    /** Tìm thuốc trong kho theo ID, rồi mã thuốc, rồi đúng tên. */
+    private Optional<PharmacyDrug> resolveDrug(PrescriptionItem rx) {
+        if (rx.getDrugId() != null && !rx.getDrugId().isBlank()) {
+            Optional<PharmacyDrug> byId = pharmacyDrugRepository.findById(rx.getDrugId());
+            if (byId.isPresent()) return byId;
+        }
+        if (rx.getCode() != null && !rx.getCode().isBlank()) {
+            Optional<PharmacyDrug> byCode = pharmacyDrugRepository.findByCode(rx.getCode());
+            if (byCode.isPresent()) return byCode;
+        }
+        if (rx.getName() != null) {
+            return pharmacyDrugRepository.findAll().stream()
+                    .filter(d -> d.getName() != null && d.getName().equalsIgnoreCase(rx.getName().trim()))
+                    .findFirst();
+        }
+        return Optional.empty();
     }
 
     private MedicalRecordDto mapToDto(MedicalRecord r) {
