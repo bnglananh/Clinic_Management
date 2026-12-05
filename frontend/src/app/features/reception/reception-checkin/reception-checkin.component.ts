@@ -1,3 +1,4 @@
+import { cccdValidator, birthDateValidator } from '../../../shared/validators/patient.validators';
 import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
@@ -1094,7 +1095,15 @@ export class ReceptionCheckinComponent {
   private fb = inject(FormBuilder);
 
   activeTab = signal<'APPOINTMENTS' | 'WALKIN'>('APPOINTMENTS');
-  appointments = this.queueService.appointments;
+  /** Lịch hẹn của ngày hôm nay, chưa hủy (backend chỉ cho check-in lịch hẹn trong ngày). */
+  appointments = computed(() => {
+    const d = new Date();
+    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    return this.queueService
+      .appointments()
+      .filter((a) => (a.appointmentDate || '').startsWith(today) && a.status !== 'CANCELLED')
+      .sort((a, b) => (a.timeSlot || '').localeCompare(b.timeSlot || ''));
+  });
 
   aptSearchQuery = '';
   walkinSearchQuery = '';
@@ -1114,9 +1123,9 @@ export class ReceptionCheckinComponent {
   });
 
   patientForm = this.fb.group({
-    cccd: ['', [Validators.required, Validators.minLength(9), Validators.maxLength(12)]],
+    cccd: ['', [Validators.required, cccdValidator]],
     fullName: ['', [Validators.required]],
-    dateOfBirth: ['1990-01-01', [Validators.required]],
+    dateOfBirth: ['1990-01-01', [Validators.required, birthDateValidator]],
     gender: ['NAM' as 'NAM' | 'NU' | 'KHAC', [Validators.required]],
     phone: ['', [Validators.required]],
     address: ['TP. Hồ Chí Minh', [Validators.required]],

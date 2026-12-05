@@ -12,12 +12,14 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class CreatePatientRequest {
     @NotBlank(message = "Số CCCD/Định danh cá nhân không được để trống")
+    @jakarta.validation.constraints.Pattern(regexp = "^$|[0-9]{9}|[0-9]{12}", message = "Số CCCD/CMND phải gồm 12 chữ số (hoặc CMND cũ 9 chữ số)")
     private String cccd;
 
     @NotBlank(message = "Họ và tên bệnh nhân không được để trống")
     private String fullName;
 
     @NotBlank(message = "Ngày sinh không được để trống")
+    @vn.clinic.validation.BirthDate
     private String dateOfBirth;
 
     @NotBlank(message = "Giới tính không được để trống")

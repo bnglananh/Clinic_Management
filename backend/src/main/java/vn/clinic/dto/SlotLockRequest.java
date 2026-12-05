@@ -20,6 +20,7 @@ public class SlotLockRequest {
     private String appointmentDate;
 
     @NotBlank(message = "Khung giờ khám không được để trống")
+    @jakarta.validation.constraints.Pattern(regexp = "^([01][0-9]|2[0-3]):[0-5][0-9]( - ([01][0-9]|2[0-3]):[0-5][0-9])?$", message = "Khung giờ phải có dạng HH:mm hoặc HH:mm - HH:mm")
     private String timeSlot;
 
     /** Người giữ chỗ: mã bệnh nhân, hoặc số điện thoại nếu đặt hộ tại quầy. */

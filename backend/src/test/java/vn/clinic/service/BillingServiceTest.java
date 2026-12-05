@@ -173,6 +173,20 @@ class BillingServiceTest {
     }
 
     @Test
+    @DisplayName("UC021: Kho không đủ thuốc -> từ chối thu tiền, hóa đơn vẫn chưa thanh toán")
+    void testPaymentRejectedWhenStockInsufficient() {
+        doThrow(new BusinessRuleException("Không đủ thuốc 'Sintrom (Warfarin)' trong kho"))
+                .when(pharmacyService).batchDeductStock(any());
+
+        assertThrows(BusinessRuleException.class, () ->
+                billingService.confirmVietQrPayment("bill-001", ConfirmVietQrRequest.builder().cashierName("Mai").build()));
+
+        Bill bill = billRepository.findById("bill-001").orElseThrow();
+        assertNotEquals(PaymentStatus.PAID, bill.getPaymentStatus());
+        assertFalse(bill.isStockDeducted());
+    }
+
+    @Test
     @DisplayName("UC021: Tránh trừ kho hai lần nếu hóa đơn đã được trừ kho trước đó")
     void testAvoidsDoubleDeduction() {
         // bill-002 đã là PAID và stockDeducted = true

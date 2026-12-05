@@ -26,8 +26,10 @@ public class RegisterPatientRequest {
     @Email(message = "Email không hợp lệ")
     private String email;
 
+    @vn.clinic.validation.BirthDate
     private String dateOfBirth;
     private String gender;
+    @jakarta.validation.constraints.Pattern(regexp = "^$|[0-9]{9}|[0-9]{12}", message = "Số CCCD/CMND phải gồm 12 chữ số (hoặc CMND cũ 9 chữ số)")
     private String identityCardNumber;
 
     @NotBlank(message = "Mật khẩu không được để trống")

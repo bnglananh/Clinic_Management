@@ -1,3 +1,5 @@
+import { AbstractControl } from '@angular/forms';
+import { birthDateValidator } from '../../../shared/validators/patient.validators';
 import { apiErrorMessage } from '../../../core/services/auth.service';
 import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -1317,6 +1319,19 @@ export class AdminPatientsComponent {
   submitCreatePatient(): void {
     if (!this.newFullName.trim() || !this.newPhone.trim() || !this.newCccd.trim() || !this.newEmail.trim()) {
       this.createError.set('Vui lòng điền đầy đủ Họ tên, Số điện thoại, Email và CCCD.');
+      return;
+    }
+
+    if (!/^0[0-9]{9}$/.test(this.newPhone.replace(/\s+/g, ''))) {
+      this.createError.set('Số điện thoại phải gồm 10 chữ số, bắt đầu bằng 0.');
+      return;
+    }
+    if (!/^([0-9]{9}|[0-9]{12})$/.test(this.newCccd.trim())) {
+      this.createError.set('Số CCCD phải gồm 12 chữ số (hoặc CMND cũ 9 chữ số).');
+      return;
+    }
+    if (this.newDob && birthDateValidator({ value: this.newDob } as AbstractControl)) {
+      this.createError.set('Ngày sinh không hợp lệ (không được ở tương lai).');
       return;
     }
 

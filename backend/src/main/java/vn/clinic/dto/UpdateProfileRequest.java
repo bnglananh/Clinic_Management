@@ -19,6 +19,7 @@ public class UpdateProfileRequest {
     @Size(min = 2, max = 100, message = "Họ và tên phải từ 2 đến 100 ký tự")
     private String fullName;
 
+    @vn.clinic.validation.BirthDate
     private String dateOfBirth;
 
     private String gender;
@@ -33,7 +34,7 @@ public class UpdateProfileRequest {
 
     private String address;
 
-    @Pattern(regexp = "^$|[0-9]{9,12}", message = "Số CCCD/CMND phải gồm 9 hoặc 12 chữ số")
+    @Pattern(regexp = "^$|[0-9]{9}|[0-9]{12}", message = "Số CCCD/CMND phải gồm 12 chữ số (hoặc CMND cũ 9 chữ số)")
     private String identityCardNumber;
 
     private String healthInsuranceNumber;

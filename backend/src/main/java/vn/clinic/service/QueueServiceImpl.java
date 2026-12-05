@@ -62,6 +62,14 @@ public class QueueServiceImpl implements QueueService {
             if (appointment.getStatus() == AppointmentStatus.CANCELLED) {
                 throw new BusinessRuleException("Lịch hẹn này đã bị hủy, không thể tiếp nhận khám.");
             }
+            if (appointment.getStatus() == AppointmentStatus.CHECKED_IN) {
+                throw new BusinessRuleException("Lịch hẹn này đã được tiếp nhận, không cấp thêm số thứ tự.");
+            }
+            String today = java.time.LocalDate.now().toString();
+            if (appointment.getAppointmentDate() != null && !appointment.getAppointmentDate().startsWith(today)) {
+                throw new BusinessRuleException("Chỉ tiếp nhận lịch hẹn của ngày hôm nay (lịch hẹn ngày "
+                        + appointment.getAppointmentDate() + ").");
+            }
 
             appointment.setStatus(AppointmentStatus.CHECKED_IN);
             appointmentRepository.save(appointment);

@@ -217,6 +217,10 @@ public class BillingServiceImpl implements BillingService {
                     request.getCashReceived() != null ? request.getCashReceived() : 0.0, bill.getTotalAmount()));
         }
 
+        // Trừ kho trước khi ghi nhận thu tiền: thiếu thuốc thì từ chối, hóa đơn vẫn chưa thanh toán (all-or-nothing)
+        if (request.getCashierName() != null) bill.setCashierName(request.getCashierName());
+        deductMedicineStockIfEligible(bill);
+
         double cashChange = request.getCashReceived() - bill.getTotalAmount();
         String nowStr = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
 
@@ -230,9 +234,6 @@ public class BillingServiceImpl implements BillingService {
         if (request.getNotes() != null) {
             bill.setNotes(request.getNotes());
         }
-
-        // Kích hoạt tự động trừ kho thuốc và bảo vệ không trừ hai lần
-        deductMedicineStockIfEligible(bill);
 
         Bill saved = billRepository.save(bill);
         notifyPatientOnPaymentSuccess(saved);
@@ -251,6 +252,10 @@ public class BillingServiceImpl implements BillingService {
             throw new BusinessRuleException("Hóa đơn " + bill.getBillCode() + " đã được xác nhận thanh toán trước đó.");
         }
 
+        // Trừ kho trước khi xác nhận đã thu: thiếu thuốc thì từ chối, hóa đơn vẫn chưa thanh toán
+        if (request != null && request.getCashierName() != null) bill.setCashierName(request.getCashierName());
+        deductMedicineStockIfEligible(bill);
+
         String nowStr = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
         String ref = (request != null && request.getVietQrReference() != null && !request.getVietQrReference().isBlank())
                 ? request.getVietQrReference()
@@ -265,9 +270,6 @@ public class BillingServiceImpl implements BillingService {
         if (request != null && request.getNotes() != null) {
             bill.setNotes(request.getNotes());
         }
-
-        // Kích hoạt tự động trừ kho thuốc và bảo vệ không trừ hai lần
-        deductMedicineStockIfEligible(bill);
 
         Bill saved = billRepository.save(bill);
         notifyPatientOnPaymentSuccess(saved);
@@ -375,6 +377,7 @@ public class BillingServiceImpl implements BillingService {
 
         if (!deductionItems.isEmpty()) {
             try {
+                // batchDeductStock kiểm tra đủ tồn kho cho TẤT CẢ thuốc trước khi trừ (all-or-nothing)
                 pharmacyService.batchDeductStock(BatchDeductStockRequest.builder()
                         .invoiceId(bill.getBillCode())
                         .items(deductionItems)
@@ -382,10 +385,9 @@ public class BillingServiceImpl implements BillingService {
                         .build());
                 log.info("Đã trừ tồn kho tự động {} mặt hàng thuốc cho hóa đơn {}",
                         deductionItems.size(), bill.getBillCode());
-            } catch (Exception ex) {
-                log.error("Lỗi khi trừ kho thuốc cho hóa đơn {}: {}", bill.getBillCode(), ex.getMessage(), ex);
-                // Vẫn ghi nhận thanh toán nhưng ghi chú lại
-                bill.setNotes((bill.getNotes() != null ? bill.getNotes() + " | " : "") + "Lỗi trừ kho: " + ex.getMessage());
+            } catch (BusinessRuleException ex) {
+                throw new BusinessRuleException(ex.getMessage()
+                        + ". Hóa đơn " + bill.getBillCode() + " chưa được thu tiền – cần nhập bổ sung kho hoặc bác sĩ điều chỉnh đơn thuốc.");
             }
         }
 
