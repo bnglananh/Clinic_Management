@@ -21,6 +21,9 @@ public class CreateBillRequest {
 
     private String ticketNumber;
 
+    /** Bệnh án sinh ra hóa đơn (lập tự động khi khóa bệnh án). */
+    private String recordId;
+
     @NotBlank(message = "Mã bệnh nhân không được để trống")
     private String patientId;
 

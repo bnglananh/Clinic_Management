@@ -17,6 +17,7 @@ import vn.clinic.service.AppointmentService;
 import vn.clinic.service.AppointmentServiceImpl;
 import vn.clinic.service.NotificationServiceImpl;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -45,13 +46,14 @@ class AppointmentServiceTest {
     @Test
     @DisplayName("UC02: Đặt lịch hẹn mới thành công")
     void testCreateAppointment_Success() {
+        String date = LocalDate.now().plusDays(7).toString();
         CreateAppointmentRequest request = CreateAppointmentRequest.builder()
                 .patientName("Hoàng Minh Tuấn")
                 .phone("0912345678")
                 .department("Khoa Tim Mạch")
                 .doctorId("usr-doc-01")
                 .doctorName("TS.BS Trần Minh Hoàng")
-                .appointmentDate("2026-10-10")
+                .appointmentDate(date)
                 .timeSlot("14:00 - 14:30")
                 .reasonForVisit("Khám sàng lọc tim mạch")
                 .build();
@@ -63,20 +65,32 @@ class AppointmentServiceTest {
         assertTrue(created.getAppointmentCode().startsWith("LH-2026-"));
         assertEquals(AppointmentStatus.CONFIRMED, created.getStatus());
         assertEquals("Hoàng Minh Tuấn", created.getPatientName());
-        assertEquals("2026-10-10", created.getAppointmentDate());
+        assertEquals(date, created.getAppointmentDate());
     }
 
     @Test
     @DisplayName("UC02 (BR-05): Từ chối đặt trùng khung giờ bác sĩ đã có lịch hẹn")
     void testCreateAppointment_DuplicateSlot_ThrowsBusinessRuleException() {
+        String date = LocalDate.now().plusDays(7).toString();
+        appointmentService.createAppointment(CreateAppointmentRequest.builder()
+                .patientName("Trần Thị Hạnh")
+                .phone("0911223344")
+                .department("Khoa Tim Mạch")
+                .doctorId("usr-doc-01")
+                .doctorName("TS.BS Trần Minh Hoàng")
+                .appointmentDate(date)
+                .timeSlot("09:00 - 09:30")
+                .reasonForVisit("Tái khám")
+                .build());
+
         CreateAppointmentRequest request = CreateAppointmentRequest.builder()
                 .patientName("Lê Văn Nam")
                 .phone("0933445566")
                 .department("Khoa Tim Mạch")
                 .doctorId("usr-doc-01")
                 .doctorName("TS.BS Trần Minh Hoàng")
-                .appointmentDate("2026-10-05")
-                .timeSlot("09:00 - 09:30") // Trùng với apt-03
+                .appointmentDate(date)
+                .timeSlot("09:00 - 09:30") // Trùng với lịch vừa đặt ở trên
                 .reasonForVisit("Đau ngực")
                 .build();
 

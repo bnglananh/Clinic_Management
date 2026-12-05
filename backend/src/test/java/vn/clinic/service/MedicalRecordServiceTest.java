@@ -6,17 +6,29 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.ArgumentCaptor;
+import vn.clinic.dto.BillDto;
+import vn.clinic.dto.CreateBillRequest;
 import vn.clinic.dto.CreateMedicalRecordRequest;
 import vn.clinic.dto.MedicalRecordDto;
+import vn.clinic.model.Bill;
+import vn.clinic.model.BillItemType;
+import vn.clinic.model.ClinicalServiceOrder;
 import vn.clinic.model.DiagnosisItem;
+import vn.clinic.model.PrescriptionItem;
 import vn.clinic.model.VitalSigns;
+import vn.clinic.repository.InMemoryBillRepository;
 import vn.clinic.repository.InMemoryMedicalRecordRepository;
+import vn.clinic.repository.InMemoryMedicalServiceRepository;
+import vn.clinic.repository.InMemoryPharmacyDrugRepository;
 import vn.clinic.repository.MedicalRecordRepository;
 import vn.clinic.repository.PatientProfileRepository;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class MedicalRecordServiceTest {
@@ -26,6 +38,10 @@ class MedicalRecordServiceTest {
     @Mock
     private PatientProfileRepository patientProfileRepository;
 
+    @Mock
+    private BillingService billingService;
+
+    private InMemoryBillRepository billRepository;
     private MedicalRecordService medicalRecordService;
 
     @BeforeEach
@@ -33,10 +49,24 @@ class MedicalRecordServiceTest {
         medicalRecordRepository = new InMemoryMedicalRecordRepository();
         ((InMemoryMedicalRecordRepository) medicalRecordRepository).init();
 
+        billRepository = new InMemoryBillRepository();
+        billRepository.init();
+        InMemoryMedicalServiceRepository serviceRepository = new InMemoryMedicalServiceRepository();
+        serviceRepository.init();
+        InMemoryPharmacyDrugRepository drugRepository = new InMemoryPharmacyDrugRepository();
+        drugRepository.init();
+
+        lenient().when(billingService.createBill(any()))
+                .thenReturn(BillDto.builder().id("bill-stub").billCode("HD-STUB").build());
+
         medicalRecordService = new MedicalRecordServiceImpl(
                 medicalRecordRepository,
                 patientProfileRepository,
-                new vn.clinic.store.memory.InMemoryTimeSeriesStores.InMemoryVitalSignsHistoryStore()
+                new vn.clinic.store.memory.InMemoryTimeSeriesStores.InMemoryVitalSignsHistoryStore(),
+                billingService,
+                billRepository,
+                serviceRepository,
+                drugRepository
         );
     }
 
@@ -112,5 +142,53 @@ class MedicalRecordServiceTest {
         // Khóa hồ sơ
         MedicalRecordDto locked = medicalRecordService.lockRecord(created.getId());
         assertTrue(locked.isLocked());
+    }
+
+    @Test
+    @DisplayName("Khóa bệnh án lập hóa đơn: phí khám + dịch vụ + thuốc trong kho (giá bán, có drugId)")
+    void testLockRecord_CreatesBillFromRecord() {
+        when(billingService.createBill(any())).thenAnswer(inv -> {
+            CreateBillRequest r = inv.getArgument(0);
+            billRepository.save(Bill.builder().id("bill-new").billCode("HD-TEST")
+                    .visitId(r.getVisitId()).recordId(r.getRecordId()).patientId(r.getPatientId()).build());
+            return BillDto.builder().id("bill-new").billCode("HD-TEST").totalAmount(0).build();
+        });
+
+        MedicalRecordDto created = medicalRecordService.createRecord(CreateMedicalRecordRequest.builder()
+                .visitId("VISIT-A-021")
+                .patientId("p-001")
+                .roomName("Phòng khám Nội 101")
+                .services(List.of(ClinicalServiceOrder.builder().name("ECG").price(100000.0).status("ORDERED").build()))
+                .prescriptions(List.of(
+                        PrescriptionItem.builder().drugId("DRUG-06").code("PLA75").name("Plavix 75mg").quantity(2).build(),
+                        PrescriptionItem.builder().code("NEX40").name("Nexium 40mg").quantity(1).build(),
+                        PrescriptionItem.builder().name("Thuốc ngoài danh mục").quantity(1).build()))
+                .build());
+
+        medicalRecordService.lockRecord(created.getId());
+
+        ArgumentCaptor<CreateBillRequest> captor = ArgumentCaptor.forClass(CreateBillRequest.class);
+        verify(billingService).createBill(captor.capture());
+        CreateBillRequest bill = captor.getValue();
+        assertEquals(created.getId(), bill.getRecordId());
+        assertEquals("A-021", bill.getTicketNumber());
+
+        var items = bill.getItems();
+        assertEquals(BillItemType.CONSULTATION, items.get(0).getType());
+        assertEquals(200000, items.get(0).getUnitPrice(), 0.01); // KB-TIMMACH – Phòng khám Nội 101
+        assertEquals(BillItemType.SERVICE, items.get(1).getType());
+        assertEquals(100000, items.get(1).getUnitPrice(), 0.01);
+
+        var medicines = items.stream().filter(i -> i.getType() == BillItemType.MEDICINE).toList();
+        assertEquals(2, medicines.size(), "Thuốc không có trong kho không được tính tiền");
+        assertEquals("DRUG-06", medicines.get(0).getDrugId());
+        assertEquals(530000, medicines.get(0).getUnitPrice(), 0.01);
+        assertEquals(2, medicines.get(0).getQuantity());
+        assertEquals("DRUG-03", medicines.get(1).getDrugId());
+        assertTrue(bill.getNotes().contains("Thuốc ngoài danh mục"));
+
+        // Gọi khóa lại không lập hóa đơn thứ hai
+        medicalRecordService.lockRecord(created.getId());
+        verify(billingService, times(1)).createBill(any());
     }
 }

@@ -2,6 +2,8 @@ import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import * as XLSX from 'xlsx';
+import { interval, startWith } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BillingService } from '../../../core/services/billing.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Bill, PaymentStatus } from '../../../core/models/billing.model';
@@ -1238,6 +1240,13 @@ export class ReceptionBillingComponent {
   private authService = inject(AuthService);
 
   bills = this.billingService.bills;
+
+  constructor() {
+    // Hóa đơn được backend lập tự động khi bác sĩ khóa bệnh án → tải lại khi mở trang và định kỳ 15 giây
+    interval(15_000)
+      .pipe(startWith(0), takeUntilDestroyed())
+      .subscribe(() => this.billingService.getBills().subscribe());
+  }
   pendingCount = this.billingService.pendingCount;
   paidTodayTotal = this.billingService.paidTodayTotal;
 

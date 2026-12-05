@@ -9,6 +9,7 @@ import vn.clinic.dto.QueueTicketDto;
 import vn.clinic.dto.UpdateQueueStatusRequest;
 import vn.clinic.model.PriorityLevel;
 import vn.clinic.model.QueueStatus;
+import vn.clinic.security.AccessChecks;
 import vn.clinic.service.QueueService;
 
 import java.util.List;
@@ -90,6 +91,7 @@ public class QueueController {
     @GetMapping("/patient/{patientId}/active")
     public ResponseEntity<ApiResponse<vn.clinic.dto.PatientQueueTrackingDto>> getPatientActiveQueue(
             @PathVariable String patientId) {
+        AccessChecks.requirePatientSelfOrStaff(patientId);
         vn.clinic.dto.PatientQueueTrackingDto tracking = queueService.getPatientActiveQueue(patientId);
         return ResponseEntity.ok(ApiResponse.success(tracking, "Lấy tiến trình số thứ tự khám thành công"));
     }
@@ -98,6 +100,7 @@ public class QueueController {
     public ResponseEntity<ApiResponse<vn.clinic.dto.PatientQueueTrackingDto>> trackTicketByNumber(
             @PathVariable String ticketNumber) {
         vn.clinic.dto.PatientQueueTrackingDto tracking = queueService.trackTicketByNumber(ticketNumber);
+        AccessChecks.requirePatientSelfOrStaff(tracking.getPatientId());
         return ResponseEntity.ok(ApiResponse.success(tracking, "Tra cứu tiến trình lượt khám thành công"));
     }
 }

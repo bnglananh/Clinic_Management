@@ -12,15 +12,11 @@ import {
   VitalHistoryPoint,
   MedicineItem,
 } from '../models/medical-record.model';
-import {
-  MOCK_ICD10_LIST,
-  MOCK_MEDICINES,
-  MOCK_AVAILABLE_SERVICES,
-  INITIAL_ACTIVE_RECORD,
-} from '../mock-data/doctor-mock-data';
+import { MOCK_ICD10_LIST, INITIAL_ACTIVE_RECORD } from '../mock-data/doctor-mock-data';
 import { QueueService } from './queue.service';
 import { NotificationService } from './notification.service';
 import { AuthService, apiErrorMessage } from './auth.service';
+import { AdminService } from './admin.service';
 import { ApiResponse, unwrap } from './api';
 import { Patient } from '../models/patient.model';
 
@@ -46,6 +42,7 @@ export class MedicalService {
   private notifService = inject(NotificationService);
   private http = inject(HttpClient);
   private auth = inject(AuthService);
+  private admin = inject(AdminService);
 
   /** Kết quả kiểm tra an toàn đơn thuốc gần nhất (Neo4j). */
   private safetyReport = signal<SafetyReport | null>(null);
@@ -61,8 +58,41 @@ export class MedicalService {
 
   // Catalogs
   readonly icd10List = signal<Icd10Item[]>(MOCK_ICD10_LIST);
-  readonly medicines = signal<MedicineItem[]>(MOCK_MEDICINES);
-  readonly availableServices = signal<ClinicalServiceOrder[]>(MOCK_AVAILABLE_SERVICES);
+  /**
+   * Danh mục kê đơn = thuốc trong kho (MongoDB pharmacy_drugs) còn kinh doanh và còn hàng.
+   * Mã thuốc trùng với nút :Drug trên Neo4j nên kiểm tra tương tác dùng được ngay,
+   * và id thuốc được gửi kèm đơn để thu ngân trừ đúng tồn kho.
+   */
+  readonly medicines = computed<MedicineItem[]>(() =>
+    this.admin
+      .pharmacyDrugs()
+      .filter((d) => d.status === 'ACTIVE' && d.stockQuantity > 0)
+      .map((d) => ({
+        id: d.id,
+        code: d.code,
+        name: d.name,
+        activeIngredient: d.activeIngredient,
+        strength: d.strength,
+        unit: d.unit,
+        stockQuantity: d.stockQuantity,
+        salePrice: d.salePrice,
+      }))
+  );
+
+  /** Dịch vụ cận lâm sàng đang hoạt động trong bảng giá (MongoDB medical_services). */
+  readonly availableServices = computed<ClinicalServiceOrder[]>(() =>
+    this.admin
+      .medicalServices()
+      .filter((s) => s.isActive && s.category !== 'KHÁM BỆNH')
+      .map((s) => ({
+        id: s.id,
+        serviceCode: s.serviceCode,
+        serviceName: s.serviceName,
+        category: s.category as ClinicalServiceOrder['category'],
+        price: s.price,
+        status: 'ORDERED' as const,
+      }))
+  );
 
   /** Tương tác thuốc - thuốc trong đơn hiện tại (truy vấn đồ thị Neo4j qua backend). */
   readonly currentInteractions = computed<DrugInteractionWarning[]>(() => {
@@ -462,6 +492,8 @@ export class MedicalService {
         status: sv.status,
       })),
       prescriptions: current.prescriptions.map((rx) => ({
+        drugId: rx.medicineId,
+        code: rx.medicineCode,
         name: rx.medicineName,
         strength: rx.strength,
         dosage: rx.dosage,

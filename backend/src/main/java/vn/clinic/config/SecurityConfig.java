@@ -44,7 +44,8 @@ public class SecurityConfig {
                         // Công khai: đăng nhập, quên mật khẩu, màn hình sảnh chờ, bảng giá dịch vụ
                         .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/forgot-password",
                                 "/api/auth/verify-otp", "/api/auth/reset-password", "/api/auth/register").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/queue/**", "/api/admin/services/**",
+                        // Sảnh chờ chỉ cần số liệu tổng hợp; danh sách hàng đợi có họ tên, SĐT nên không công khai
+                        .requestMatchers(HttpMethod.GET, "/api/queue/summary", "/api/admin/services/**",
                                 "/api/admin/schedules/**", "/api/appointments/leaderboard/**").permitAll()
 
                         // Quản trị
@@ -54,6 +55,9 @@ public class SecurityConfig {
 
                         // Tiếp đón, hàng đợi, viện phí
                         .requestMatchers("/api/reception/**").hasAnyRole(RECEPTIONIST, ADMIN)
+                        // Bệnh nhân theo dõi lượt của mình (controller chặn xem lượt của người khác)
+                        .requestMatchers(HttpMethod.GET, "/api/queue/patient/*/active",
+                                "/api/queue/ticket/*/track").authenticated()
                         .requestMatchers("/api/queue/**").hasAnyRole(RECEPTIONIST, DOCTOR, ADMIN)
                         .requestMatchers(HttpMethod.GET, "/api/billing/**").authenticated()
                         // Bệnh nhân được tạo mã VietQR để tự chuyển khoản; xác nhận đã thu vẫn do thu ngân

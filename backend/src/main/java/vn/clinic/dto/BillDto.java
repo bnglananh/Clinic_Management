@@ -17,6 +17,7 @@ public class BillDto {
     private String id;
     private String billCode;
     private String visitId;
+    private String recordId;
     private String ticketNumber;
     private String patientId;
     private String patientCode;

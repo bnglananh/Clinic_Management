@@ -62,7 +62,7 @@ class ReceptionAndAppointmentControllerTest {
                 .phone("0988771122")
                 .department("Khoa Tim Mạch")
                 .doctorId("usr-doc-01")
-                .appointmentDate("2026-10-15")
+                .appointmentDate(java.time.LocalDate.now().plusDays(7).toString())
                 .timeSlot("10:00 - 10:30")
                 .reasonForVisit("Khám tim")
                 .build();
