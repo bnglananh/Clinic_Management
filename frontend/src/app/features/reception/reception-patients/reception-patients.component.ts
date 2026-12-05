@@ -1,3 +1,4 @@
+import { cccdValidator, birthDateValidator } from '../../../shared/validators/patient.validators';
 import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
@@ -926,9 +927,9 @@ export class ReceptionPatientsComponent {
   isSubmitting = signal<boolean>(false);
 
   patientForm = this.fb.group({
-    cccd: ['', [Validators.required, Validators.minLength(9), Validators.maxLength(12)]],
+    cccd: ['', [Validators.required, cccdValidator]],
     fullName: ['', [Validators.required]],
-    dateOfBirth: ['1990-01-01', [Validators.required]],
+    dateOfBirth: ['1990-01-01', [Validators.required, birthDateValidator]],
     gender: ['NAM' as 'NAM' | 'NU' | 'KHAC', [Validators.required]],
     phone: ['', [Validators.required]],
     address: ['TP. Hồ Chí Minh', [Validators.required]],

@@ -3,7 +3,7 @@ import { loginViaUi, expectRedirectedToLogin } from '../fixtures/auth.fixture';
 
 test.describe('E2E UC01, UC02, UC03: Cổng Bệnh nhân (Đăng ký, Đăng nhập, Đặt lịch & Quản lý lịch)', () => {
   test('TC-UC01-034: Truy cập trang bảo vệ khi chưa đăng nhập bị chuyển hướng về /auth/login', async ({ page }) => {
-    await expectRedirectedToLogin(page, '/patient/appointments');
+    await expectRedirectedToLogin(page, '/patient/booking');
   });
 
   test('TC-UC01-038 & TC-UC01-040: Form đăng ký/đăng nhập hiển thị đúng và điều hướng quên mật khẩu', async ({ page }) => {
@@ -25,7 +25,9 @@ test.describe('E2E UC01, UC02, UC03: Cổng Bệnh nhân (Đăng ký, Đăng nh�
     await page.locator('input[formcontrolname="phone"]').fill(phone);
     await page.locator('input[formcontrolname="email"]').fill(`ui.${rand}@smartclinic.test`);
     await page.locator('input[formcontrolname="password"]').fill('Abc@1234');
+    await page.locator('input[formcontrolname="confirmPassword"]').fill('Abc@1234');
     await page.locator('button[type="submit"]').click();
+    await page.waitForURL(/\/patient/, { timeout: 15000 });
 
     await page.waitForLoadState('networkidle');
     // Kiểm tra đã đăng nhập thành công (có token trong localStorage)
@@ -45,11 +47,14 @@ test.describe('E2E UC01, UC02, UC03: Cổng Bệnh nhân (Đăng ký, Đăng nh�
     await page.locator('input[formcontrolname="phone"]').fill(`0976${rand}`);
     await page.locator('input[formcontrolname="email"]').fill(`appt.${rand}@smartclinic.test`);
     await page.locator('input[formcontrolname="password"]').fill('Abc@1234');
+    await page.locator('input[formcontrolname="confirmPassword"]').fill('Abc@1234');
     await page.locator('button[type="submit"]').click();
-    await page.waitForLoadState('networkidle');
+    await page.waitForURL(/\/patient/, { timeout: 15000 });
 
-    await page.goto('/patient/appointments');
+    // Lịch hẹn của bệnh nhân hiển thị ở trang Hàng đợi & lịch hẹn
+    await page.goto('/patient/queue');
     await page.waitForLoadState('networkidle');
-    await expect(page.locator('body')).toBeVisible();
+    await expect(page).toHaveURL(/\/patient\/queue/);
+    await expect(page.locator('body')).not.toContainText('500 Internal Server Error');
   });
 });

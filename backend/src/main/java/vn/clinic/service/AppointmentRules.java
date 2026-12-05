@@ -46,4 +46,14 @@ public final class AppointmentRules {
                     + "Vui lòng liên hệ quầy lễ tân để được hỗ trợ.");
         }
     }
+
+    /** Không đặt / dời lịch vào ngày đã qua hoặc khung giờ hôm nay đã bắt đầu. */
+    public static void requireNotStarted(String appointmentDate, String timeSlot, LocalDateTime now) {
+        LocalDateTime start = startOf(appointmentDate, timeSlot);
+        if (!start.isAfter(now)) {
+            throw new BusinessRuleException(start.toLocalDate().isBefore(now.toLocalDate())
+                    ? "Không thể đặt lịch hẹn cho ngày trong quá khứ."
+                    : "Khung giờ " + timeSlot + " hôm nay đã qua. Vui lòng chọn khung giờ muộn hơn.");
+        }
+    }
 }

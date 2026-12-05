@@ -103,17 +103,28 @@ class AppointmentServiceTest {
     @Test
     @DisplayName("UC03 & UC010: Dời lịch hẹn thành công")
     void testRescheduleAppointment_Success() {
+        String newDate = java.time.LocalDate.now().plusDays(7).toString();
         RescheduleAppointmentRequest request = RescheduleAppointmentRequest.builder()
-                .newAppointmentDate("2026-10-12")
+                .newAppointmentDate(newDate)
                 .newTimeSlot("15:00 - 15:30")
                 .reason("Bận công tác đột xuất")
                 .build();
 
         AppointmentDto updated = appointmentService.rescheduleAppointment("apt-03", request);
 
-        assertEquals("2026-10-12", updated.getAppointmentDate());
+        assertEquals(newDate, updated.getAppointmentDate());
         assertEquals("15:00 - 15:30", updated.getTimeSlot());
         assertTrue(updated.getNotes().contains("Dời lịch: Bận công tác đột xuất"));
+    }
+
+    @Test
+    @DisplayName("UC03: Không cho dời lịch về ngày đã qua")
+    void testRescheduleAppointment_PastDate_ThrowsException() {
+        RescheduleAppointmentRequest request = RescheduleAppointmentRequest.builder()
+                .newAppointmentDate(java.time.LocalDate.now().minusDays(1).toString())
+                .newTimeSlot("15:00 - 15:30")
+                .build();
+        assertThrows(BusinessRuleException.class, () -> appointmentService.rescheduleAppointment("apt-03", request));
     }
 
     @Test

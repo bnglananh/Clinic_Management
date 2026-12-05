@@ -1,3 +1,4 @@
+import { birthDateValidator } from '../../../shared/validators/patient.validators';
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
@@ -111,7 +112,7 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
               />
             </div>
             @if (registerForm.get('phone')?.touched && registerForm.get('phone')?.invalid) {
-              <span class="error-msg">Số điện thoại không hợp lệ (10 số).</span>
+              <span class="error-msg">Số điện thoại không hợp lệ (10 số, bắt đầu bằng 0).</span>
             }
           </div>
 
@@ -149,9 +150,14 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
                 id="dob"
                 type="date"
                 formControlName="dateOfBirth"
+                [max]="todayIso"
+                min="1900-01-01"
                 class="clinic-input date-picker"
               />
             </div>
+            @if (registerForm.get('dateOfBirth')?.invalid) {
+              <span class="error-msg">Ngày sinh không hợp lệ (không được ở tương lai).</span>
+            }
           </div>
 
           <div class="form-group">
@@ -742,6 +748,7 @@ export class RegisterComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
 
+  readonly todayIso = new Date().toISOString().slice(0, 10);
   isLoading = signal<boolean>(false);
   showPassword = signal<boolean>(false);
   showConfirmPassword = signal<boolean>(false);
@@ -749,9 +756,9 @@ export class RegisterComponent {
   registerForm = this.fb.group(
     {
       fullName: ['', [Validators.required, Validators.minLength(3)]],
-      phone: ['', [Validators.required, Validators.pattern(/^[0-9]{10}$/)]],
+      phone: ['', [Validators.required, Validators.pattern(/^0[0-9]{9}$/)]],
       email: ['', [Validators.required, Validators.email]],
-      dateOfBirth: ['1995-05-15'],
+      dateOfBirth: ['1995-05-15', [birthDateValidator]],
       gender: ['Nam'],
       password: ['', [Validators.required, Validators.minLength(6)]],
       confirmPassword: ['', [Validators.required]],

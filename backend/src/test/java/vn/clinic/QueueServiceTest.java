@@ -51,6 +51,10 @@ class QueueServiceTest {
     @Test
     @DisplayName("UC09: Tiếp nhận bệnh nhân có hẹn trước -> Chuyển lịch hẹn sang CHECKED_IN và cấp vé WAITING")
     void testCheckin_WithAppointment() {
+        Appointment todayApt = appointmentRepo.findById("apt-03").orElseThrow();
+        todayApt.setAppointmentDate(java.time.LocalDate.now().toString());
+        appointmentRepo.save(todayApt);
+
         CheckinReceptionRequest request = CheckinReceptionRequest.builder()
                 .appointmentId("apt-03")
                 .patientName("Đặng Kim Chi")
@@ -68,6 +72,23 @@ class QueueServiceTest {
         // Kiểm tra lịch hẹn apt-03 đã đổi sang CHECKED_IN
         Appointment apt = appointmentRepo.findById("apt-03").orElseThrow();
         assertEquals(AppointmentStatus.CHECKED_IN, apt.getStatus());
+    }
+
+    @Test
+    @DisplayName("UC09: Không check-in lại lịch hẹn đã tiếp nhận và không check-in lịch hẹn khác ngày")
+    void testCheckin_RejectsDuplicateAndOtherDay() {
+        Appointment apt = appointmentRepo.findById("apt-03").orElseThrow();
+        apt.setAppointmentDate(java.time.LocalDate.now().plusDays(3).toString());
+        appointmentRepo.save(apt);
+        CheckinReceptionRequest request = CheckinReceptionRequest.builder()
+                .appointmentId("apt-03").patientName("Đặng Kim Chi").phone("0977445678")
+                .roomName("Phòng Khám Nội 101").priority(PriorityLevel.NORMAL).build();
+        assertThrows(vn.clinic.exception.BusinessRuleException.class, () -> queueService.checkinAndIssueTicket(request));
+
+        apt.setAppointmentDate(java.time.LocalDate.now().toString());
+        appointmentRepo.save(apt);
+        queueService.checkinAndIssueTicket(request);
+        assertThrows(vn.clinic.exception.BusinessRuleException.class, () -> queueService.checkinAndIssueTicket(request));
     }
 
     @Test

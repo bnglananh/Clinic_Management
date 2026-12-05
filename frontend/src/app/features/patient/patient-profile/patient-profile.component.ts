@@ -1,3 +1,4 @@
+import { cccdValidator, birthDateValidator } from '../../../shared/validators/patient.validators';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -1719,11 +1720,11 @@ export class PatientProfileComponent implements OnInit {
   private initForms(): void {
     this.generalForm = this.fb.group({
       fullName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
-      dateOfBirth: ['', Validators.required],
+      dateOfBirth: ['', [Validators.required, birthDateValidator]],
       gender: ['NAM', Validators.required],
       phone: ['', [Validators.required, Validators.pattern(/^(0|84)(3|5|7|8|9)[0-9]{8}$/)]],
       email: ['', [Validators.required, Validators.email]],
-      identityCardNumber: ['', [Validators.required, Validators.pattern(/^[0-9]{9,12}$/)]],
+      identityCardNumber: ['', [Validators.required, cccdValidator]],
       healthInsuranceNumber: [''],
       address: ['', Validators.required],
     });

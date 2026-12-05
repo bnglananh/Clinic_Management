@@ -32,6 +32,7 @@ public class CreateAppointmentRequest {
     private String appointmentDate;
 
     @NotBlank(message = "Khung giờ khám không được để trống")
+    @jakarta.validation.constraints.Pattern(regexp = "^([01][0-9]|2[0-3]):[0-5][0-9]( - ([01][0-9]|2[0-3]):[0-5][0-9])?$", message = "Khung giờ phải có dạng HH:mm hoặc HH:mm - HH:mm")
     private String timeSlot;
 
     @NotBlank(message = "Lý do khám không được để trống")

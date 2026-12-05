@@ -15,6 +15,7 @@ public class RescheduleAppointmentRequest {
     private String newAppointmentDate;
 
     @NotBlank(message = "Khung giờ mới không được để trống")
+    @jakarta.validation.constraints.Pattern(regexp = "^([01][0-9]|2[0-3]):[0-5][0-9]( - ([01][0-9]|2[0-3]):[0-5][0-9])?$", message = "Khung giờ phải có dạng HH:mm hoặc HH:mm - HH:mm")
     private String newTimeSlot;
 
     private String reason;

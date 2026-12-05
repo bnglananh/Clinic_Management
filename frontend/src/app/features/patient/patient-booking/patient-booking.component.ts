@@ -227,7 +227,7 @@ const AVAILABLE_DAYS = buildAvailableDays();
                 <div
                   class="day-btn"
                   [class.active]="selectedDate() === day.date"
-                  (click)="selectedDate.set(day.date)"
+                  (click)="selectDay(day.date)"
                 >
                   <span class="day-name">{{ day.dayOfWeek }}</span>
                   <span class="day-num">{{ day.dateDisplay }}</span>
@@ -246,12 +246,12 @@ const AVAILABLE_DAYS = buildAvailableDays();
                     type="button"
                     class="slot-btn"
                     [class.selected]="selectedSlot()?.id === slot.id"
-                    [disabled]="slot.availableSeats === 0"
+                    [disabled]="slot.availableSeats === 0 || isPastSlot(slot)"
                     (click)="selectSlot(slot)"
                   >
                     <span class="slot-time">{{ slot.time }}</span>
-                    <span class="slot-seats" [class.full]="slot.availableSeats === 0">
-                      {{ slot.availableSeats > 0 ? 'Còn ' + slot.availableSeats + ' chỗ' : 'Kín lịch' }}
+                    <span class="slot-seats" [class.full]="slot.availableSeats === 0 || isPastSlot(slot)">
+                      {{ isPastSlot(slot) ? 'Đã qua giờ' : slot.availableSeats > 0 ? 'Còn ' + slot.availableSeats + ' chỗ' : 'Kín lịch' }}
                     </span>
                   </button>
                 }
@@ -266,12 +266,12 @@ const AVAILABLE_DAYS = buildAvailableDays();
                     type="button"
                     class="slot-btn"
                     [class.selected]="selectedSlot()?.id === slot.id"
-                    [disabled]="slot.availableSeats === 0"
+                    [disabled]="slot.availableSeats === 0 || isPastSlot(slot)"
                     (click)="selectSlot(slot)"
                   >
                     <span class="slot-time">{{ slot.time }}</span>
-                    <span class="slot-seats" [class.full]="slot.availableSeats === 0">
-                      {{ slot.availableSeats > 0 ? 'Còn ' + slot.availableSeats + ' chỗ' : 'Kín lịch' }}
+                    <span class="slot-seats" [class.full]="slot.availableSeats === 0 || isPastSlot(slot)">
+                      {{ isPastSlot(slot) ? 'Đã qua giờ' : slot.availableSeats > 0 ? 'Còn ' + slot.availableSeats + ' chỗ' : 'Kín lịch' }}
                     </span>
                   </button>
                 }
@@ -1363,6 +1363,20 @@ export class PatientBookingComponent implements OnInit {
   selectedDept = signal<DepartmentOption | null>(this.departments[0]);
   selectedDoctor = signal<DoctorOption | null>(this.doctors[0]);
   selectedDate = signal<string>(AVAILABLE_DAYS[0].date);
+
+  selectDay(date: string): void {
+    this.selectedDate.set(date);
+    const slot = this.selectedSlot();
+    if (slot && this.isPastSlot(slot)) this.selectedSlot.set(null);
+  }
+
+  /** Khung giờ của hôm nay đã bắt đầu thì không cho chọn (backend cũng từ chối). */
+  isPastSlot(slot: TimeSlotOption): boolean {
+    if (this.selectedDate() !== AVAILABLE_DAYS[0].date) return false;
+    const [h, m] = slot.time.slice(0, 5).split(':').map(Number);
+    const now = new Date();
+    return h * 60 + m <= now.getHours() * 60 + now.getMinutes();
+  }
   selectedSlot = signal<TimeSlotOption | null>(null);
 
   // Patient inputs

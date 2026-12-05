@@ -86,6 +86,7 @@ public class AppointmentServiceImpl implements AppointmentService {
         } catch (java.time.format.DateTimeParseException e) {
             throw new BusinessRuleException("Định dạng ngày khám không hợp lệ (YYYY-MM-DD).");
         }
+        AppointmentRules.requireNotStarted(request.getAppointmentDate(), request.getTimeSlot(), java.time.LocalDateTime.now());
 
         // Kiểm tra xung đột lịch làm việc và chống đặt trùng khung giờ
         boolean slotBusy = appointmentRepository.existsByDoctorIdAndAppointmentDateAndTimeSlotAndStatusNot(
@@ -184,6 +185,8 @@ public class AppointmentServiceImpl implements AppointmentService {
         if (apt.getStatus() == AppointmentStatus.CANCELLED) {
             throw new BusinessRuleException("Không thể dời lịch hẹn đã bị hủy trước đó.");
         }
+
+        AppointmentRules.requireNotStarted(request.getNewAppointmentDate(), request.getNewTimeSlot(), java.time.LocalDateTime.now());
 
         // Kiểm tra xung đột khung giờ mới
         boolean slotBusy = appointmentRepository.existsByDoctorIdAndAppointmentDateAndTimeSlotAndStatusNot(
