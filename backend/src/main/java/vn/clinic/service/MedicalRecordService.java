@@ -11,6 +11,9 @@ public interface MedicalRecordService {
 
     MedicalRecordDto getRecordById(String id);
 
+    /** Bệnh án đã ký của một bác sĩ (so khớp họ tên, bỏ qua học hàm), mới nhất trước. */
+    List<MedicalRecordDto> getLockedRecordsByDoctor(String doctorFullName);
+
     MedicalRecordDto getRecordByVisitCode(String visitCode);
 
     MedicalRecordDto getRecordByVisitId(String visitId);

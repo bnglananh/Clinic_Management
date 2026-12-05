@@ -360,7 +360,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
           left: 12px;
           top: 50%;
           transform: translateY(-50%);
-          color: #8C96A2;
+          color: #3D4A59;
         }
 
         .search-input {
@@ -382,7 +382,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
         border-radius: 999px;
         font-size: 0.8125rem;
         font-weight: 500;
-        color: #5B6672;
+        color: #2E3A47;
         cursor: pointer;
         transition: all 0.2s ease;
 
@@ -410,7 +410,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
         th {
           background: #F8F6F0;
-          color: #5B6672;
+          color: #2E3A47;
           font-size: 0.75rem;
           font-weight: 700;
           letter-spacing: 0.05em;
@@ -480,7 +480,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
       .room-name {
         font-size: 0.82rem;
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
       }
 
       .unit-duration-box {
@@ -494,7 +495,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
         }
 
         .duration-text {
-          color: #8C96A2;
+          color: #3D4A59;
+          font-weight: 500;
         }
       }
 
@@ -628,7 +630,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
       .empty-state {
         text-align: center;
         padding: 48px 16px;
-        color: #8C96A2;
+        color: #3D4A59;
+        font-weight: 500;
         .empty-icon {
           font-size: 2.2rem;
           display: block;
@@ -681,7 +684,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
           border: none;
           font-size: 1.1rem;
           cursor: pointer;
-          color: #8C96A2;
+          color: #3D4A59;
+          font-weight: 500;
         }
       }
 

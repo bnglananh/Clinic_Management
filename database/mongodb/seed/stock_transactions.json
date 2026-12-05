@@ -1,46 +1,167 @@
-[{
-	"_id": "TX-002",
-	"drugId": "DRUG-01",
-	"drugName": "Augmentin 1g",
-	"type": "PRESCRIPTION_DISPENSE",
-	"quantityChange": -46,
-	"balanceAfter": 4,
-	"reason": "Xuất bán theo đơn thuốc phòng khám (Tồn nguy cấp <= 10)",
-	"batchNumber": "AG-2025-09",
-	"performedBy": "cashier",
-	"timestamp": {
-		"$date": "2026-10-29T01:08:49.777Z"
-	},
-	"_class": "vn.clinic.model.StockTransaction"
-},
-{
-	"_id": "TX-003",
-	"drugId": "DRUG-02",
-	"drugName": "Panadol Extra",
-	"type": "IMPORT",
-	"quantityChange": 100,
-	"balanceAfter": 100,
-	"reason": "Nhập kho bổ sung từ Sanofi",
-	"batchNumber": "PD-2026-01",
-	"performedBy": "admin",
-	"timestamp": {
-		"$date": "2026-10-11T01:08:49.777Z"
-	},
-	"_class": "vn.clinic.model.StockTransaction"
-},
-{
-	"_id": "TX-001",
-	"drugId": "DRUG-01",
-	"drugName": "Augmentin 1g",
-	"type": "IMPORT",
-	"quantityChange": 50,
-	"balanceAfter": 50,
-	"reason": "Nhập hàng định kỳ Quý III từ GSK Pháp",
-	"batchNumber": "AG-2025-09",
-	"performedBy": "admin",
-	"timestamp": {
-		"$date": "2026-10-01T01:08:49.777Z"
-	},
-	"_class": "vn.clinic.model.StockTransaction"
-}]
-
+[
+  {
+    "_id": "TX-001",
+    "drugId": "DRUG-04",
+    "drugName": "Amlor 5mg",
+    "type": "IMPORT",
+    "quantityChange": 240,
+    "balanceAfter": 240,
+    "reason": "Nhập hàng định kỳ tháng 11 - NPP Zuellig Pharma",
+    "batchNumber": "AM-2026-04",
+    "performedBy": "admin",
+    "timestamp": {
+      "$date": "2026-11-02T01:30:00.000Z"
+    },
+    "_class": "vn.clinic.model.StockTransaction"
+  },
+  {
+    "_id": "TX-002",
+    "drugId": "DRUG-06",
+    "drugName": "Plavix 75mg",
+    "type": "IMPORT",
+    "quantityChange": 90,
+    "balanceAfter": 90,
+    "reason": "Nhập hàng định kỳ tháng 11 - NPP Zuellig Pharma",
+    "batchNumber": "PL-2026-03",
+    "performedBy": "admin",
+    "timestamp": {
+      "$date": "2026-11-02T01:40:00.000Z"
+    },
+    "_class": "vn.clinic.model.StockTransaction"
+  },
+  {
+    "_id": "TX-003",
+    "drugId": "DRUG-04",
+    "drugName": "Amlor 5mg",
+    "type": "PRESCRIPTION_DISPENSE",
+    "quantityChange": -30,
+    "balanceAfter": 210,
+    "reason": "Trừ kho tự động theo hóa đơn HD-2026-0101",
+    "batchNumber": "AM-2026-04",
+    "performedBy": "letan",
+    "timestamp": {
+      "$date": "2026-11-05T02:48:00.000Z"
+    },
+    "_class": "vn.clinic.model.StockTransaction"
+  },
+  {
+    "_id": "TX-004",
+    "drugId": "DRUG-03",
+    "drugName": "Nexium 40mg",
+    "type": "IMPORT",
+    "quantityChange": 120,
+    "balanceAfter": 120,
+    "reason": "Nhập bổ sung Nexium do tồn thấp",
+    "batchNumber": "NX-2026-08",
+    "performedBy": "admin",
+    "timestamp": {
+      "$date": "2026-11-10T07:00:00.000Z"
+    },
+    "_class": "vn.clinic.model.StockTransaction"
+  },
+  {
+    "_id": "TX-005",
+    "drugId": "DRUG-01",
+    "drugName": "Augmentin 1g",
+    "type": "IMPORT",
+    "quantityChange": 20,
+    "balanceAfter": 22,
+    "reason": "Nhập bổ sung Augmentin - NPP DKSH (lô nhỏ, chờ hàng về tháng 12)",
+    "batchNumber": "AG-2026-07",
+    "performedBy": "quan.do",
+    "timestamp": {
+      "$date": "2026-11-12T02:15:00.000Z"
+    },
+    "_class": "vn.clinic.model.StockTransaction"
+  },
+  {
+    "_id": "TX-006",
+    "drugId": "DRUG-03",
+    "drugName": "Nexium 40mg",
+    "type": "PRESCRIPTION_DISPENSE",
+    "quantityChange": -14,
+    "balanceAfter": 106,
+    "reason": "Trừ kho tự động theo hóa đơn HD-2026-0108",
+    "batchNumber": "NX-2026-08",
+    "performedBy": "letan",
+    "timestamp": {
+      "$date": "2026-11-18T03:02:00.000Z"
+    },
+    "_class": "vn.clinic.model.StockTransaction"
+  },
+  {
+    "_id": "TX-007",
+    "drugId": "DRUG-01",
+    "drugName": "Augmentin 1g",
+    "type": "PRESCRIPTION_DISPENSE",
+    "quantityChange": -14,
+    "balanceAfter": 8,
+    "reason": "Trừ kho tự động theo hóa đơn HD-2026-0112",
+    "batchNumber": "AG-2026-07",
+    "performedBy": "letan",
+    "timestamp": {
+      "$date": "2026-11-20T03:44:00.000Z"
+    },
+    "_class": "vn.clinic.model.StockTransaction"
+  },
+  {
+    "_id": "TX-008",
+    "drugId": "DRUG-02",
+    "drugName": "Panadol Extra",
+    "type": "PRESCRIPTION_DISPENSE",
+    "quantityChange": -10,
+    "balanceAfter": 410,
+    "reason": "Trừ kho tự động theo hóa đơn HD-2026-0112",
+    "batchNumber": "PE-2026-05",
+    "performedBy": "letan",
+    "timestamp": {
+      "$date": "2026-11-20T03:44:00.000Z"
+    },
+    "_class": "vn.clinic.model.StockTransaction"
+  },
+  {
+    "_id": "TX-009",
+    "drugId": "DRUG-08",
+    "drugName": "Zocor 10mg",
+    "type": "EXPORT",
+    "quantityChange": -12,
+    "balanceAfter": 0,
+    "reason": "Xuất hủy Zocor 10mg cận hạn dùng (HSD 30/11/2026), ngừng kinh doanh",
+    "batchNumber": "ZC-2024-11",
+    "performedBy": "admin",
+    "timestamp": {
+      "$date": "2026-11-25T09:20:00.000Z"
+    },
+    "_class": "vn.clinic.model.StockTransaction"
+  },
+  {
+    "_id": "TX-010",
+    "drugId": "DRUG-05",
+    "drugName": "Glucophage 850mg",
+    "type": "PRESCRIPTION_DISPENSE",
+    "quantityChange": -60,
+    "balanceAfter": 240,
+    "reason": "Trừ kho tự động theo hóa đơn HD-2026-0125",
+    "batchNumber": "GL-2026-06",
+    "performedBy": "letan",
+    "timestamp": {
+      "$date": "2026-12-05T01:31:00.000Z"
+    },
+    "_class": "vn.clinic.model.StockTransaction"
+  },
+  {
+    "_id": "TX-011",
+    "drugId": "DRUG-06",
+    "drugName": "Plavix 75mg",
+    "type": "PRESCRIPTION_DISPENSE",
+    "quantityChange": -30,
+    "balanceAfter": 60,
+    "reason": "Trừ kho tự động theo hóa đơn HD-2026-0125",
+    "batchNumber": "PL-2026-03",
+    "performedBy": "letan",
+    "timestamp": {
+      "$date": "2026-12-05T01:31:00.000Z"
+    },
+    "_class": "vn.clinic.model.StockTransaction"
+  }
+]

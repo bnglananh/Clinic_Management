@@ -1,9 +1,16 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { StatCardComponent } from '../../../shared/components/stat-card/stat-card.component';
 import { StatusTagComponent } from '../../../shared/components/status-tag/status-tag.component';
 import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clinic-icon.component';
+import { QueueService } from '../../../core/services/queue.service';
+import { QueueTicket } from '../../../core/models/queue.model';
+
+type QueueFilter = 'ALL' | 'WAITING' | 'IN_PROGRESS' | 'COMPLETED';
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
 
 @Component({
   selector: 'app-reception-home',
@@ -16,8 +23,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
       subtitle="Quản lý tiếp nhận bệnh nhân, cấp phát số thứ tự khám, điều hướng buồng khám và thu ngân viện phí."
     >
       <div actions>
-        <button class="action-btn-secondary">In danh sách chờ</button>
-        <button class="action-btn-primary">+ Tiếp nhận bệnh nhân mới</button>
+        <button class="action-btn-secondary" (click)="printList()">In danh sách chờ</button>
+        <button class="action-btn-primary" (click)="goCheckin()">+ Tiếp nhận bệnh nhân mới</button>
       </div>
     </app-page-header>
 
@@ -25,11 +32,9 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
     <div class="stats-grid">
       <app-stat-card
         title="Tổng bệnh nhân hôm nay"
-        value="48"
+        [value]="todayTickets().length.toString()"
         unit="người"
-        subText="Tăng 12% so với hôm qua"
-        trendText="12%"
-        [trendPositive]="true"
+        [subText]="'Phiếu khám cấp ngày ' + todayLabel"
         iconName="users"
         iconBg="rgba(14, 74, 85, 0.1)"
         iconColor="#0E4A55"
@@ -37,9 +42,9 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
       <app-stat-card
         title="Đang chờ khám (Waiting)"
-        value="14"
+        [value]="waiting().length.toString()"
         unit="ca"
-        subText="Thời gian chờ TB: 18 phút"
+        [subText]="priorityWaiting() + ' ca ưu tiên / cấp cứu đang chờ'"
         iconName="clock"
         iconBg="rgba(184, 149, 90, 0.15)"
         iconColor="#B8955A"
@@ -48,9 +53,9 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
       <app-stat-card
         title="Đang khám (In-Progress)"
-        value="6"
-        unit="phòng"
-        subText="6/8 buồng khám đang hoạt động"
+        [value]="inProgress().length.toString()"
+        unit="ca"
+        [subText]="activeRooms() + ' buồng khám đang có bệnh nhân'"
         iconName="stethoscope"
         iconBg="rgba(14, 74, 85, 0.15)"
         iconColor="#0E4A55"
@@ -58,11 +63,9 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
       <app-stat-card
         title="Đã hoàn tất khám"
-        value="28"
+        [value]="completed().length.toString()"
         unit="lượt"
-        subText="Tỷ lệ hài lòng 98%"
-        trendText="4%"
-        [trendPositive]="true"
+        subText="Đã khám xong trong ngày"
         iconName="check"
         iconBg="rgba(94, 139, 126, 0.15)"
         iconColor="#5E8B7E"
@@ -77,10 +80,10 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
           <p class="section-sub">Dữ liệu thời gian thực được đồng bộ từ quầy tiếp đón và các phòng khám chuyên khoa.</p>
         </div>
         <div class="filter-pills">
-          <span class="f-pill active">Tất cả (48)</span>
-          <span class="f-pill">Chờ khám (14)</span>
-          <span class="f-pill">Đang khám (6)</span>
-          <span class="f-pill">Đã khám (28)</span>
+          <span class="f-pill" [class.active]="filter() === 'ALL'" (click)="filter.set('ALL')">Tất cả ({{ todayTickets().length }})</span>
+          <span class="f-pill" [class.active]="filter() === 'WAITING'" (click)="filter.set('WAITING')">Chờ khám ({{ waiting().length }})</span>
+          <span class="f-pill" [class.active]="filter() === 'IN_PROGRESS'" (click)="filter.set('IN_PROGRESS')">Đang khám ({{ inProgress().length }})</span>
+          <span class="f-pill" [class.active]="filter() === 'COMPLETED'" (click)="filter.set('COMPLETED')">Đã khám ({{ completed().length }})</span>
         </div>
       </div>
 
@@ -100,7 +103,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
             </tr>
           </thead>
           <tbody>
-            @for (item of sampleQueue; track item.id) {
+            @for (item of visibleTickets(); track item.id) {
               <tr [class.row-highlight]="item.status === 'IN_PROGRESS'">
                 <td>
                   <span class="ticket-badge font-serif" [class.pulse-gold]="item.status === 'IN_PROGRESS'">
@@ -121,7 +124,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
                     <span class="doctor-sub">{{ item.doctorName }}</span>
                   </div>
                 </td>
-                <td>{{ item.checkinTime }}</td>
+                <td>{{ timeOf(item.checkinTime) }}</td>
                 <td>
                   <app-status-tag [status]="item.priority"></app-status-tag>
                 </td>
@@ -130,17 +133,21 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
                 </td>
                 <td class="text-right">
                   <div class="action-buttons-cell">
-                    <button class="btn-table-action" title="Xem chi tiết">
+                    <button class="btn-table-action" title="Xem hàng đợi" (click)="goQueue()">
                       <app-clinic-icon name="file-text" [size]="14"></app-clinic-icon>
                     </button>
-                    <button class="btn-table-action" title="In phiếu K80">
+                    <button class="btn-table-action" title="In phiếu K80" (click)="goQueue()">
                       <app-clinic-icon name="ticket" [size]="14"></app-clinic-icon>
                     </button>
                     @if (item.status === 'WAITING') {
-                      <button class="btn-table-call" title="Gọi vào khám">Gọi số</button>
+                      <button class="btn-table-call" title="Mời vào buồng khám" (click)="callIn(item)">Gọi số</button>
                     }
                   </div>
                 </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="9" class="text-center" style="padding: 20px;">Chưa có phiếu khám nào trong mục này hôm nay.</td>
               </tr>
             }
           </tbody>
@@ -211,7 +218,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
       .section-sub {
         font-size: 0.84rem;
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
         margin: 4px 0 0 0;
       }
 
@@ -229,7 +237,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
         border-radius: 999px;
         font-size: 0.78rem;
         font-weight: 600;
-        color: #5B6672;
+        color: #2E3A47;
         cursor: pointer;
         transition: all 0.2s ease;
 
@@ -250,7 +258,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
         th {
           background: #FAF7F2;
-          color: #5B6672;
+          color: #2E3A47;
           font-weight: 600;
           text-align: left;
           padding: 12px 14px;
@@ -297,7 +305,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
       .p-phone {
         font-size: 0.75rem;
-        color: #8C96A2;
+        color: #3D4A59;
+        font-weight: 500;
       }
 
       .room-cell {
@@ -312,7 +321,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
       .doctor-sub {
         font-size: 0.75rem;
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
       }
 
       .action-buttons-cell {
@@ -333,7 +343,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
         align-items: center;
         justify-content: center;
         font-size: 0.875rem;
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
         transition: all 0.2s ease;
 
         &:hover {
@@ -366,62 +377,60 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
   ],
 })
 export class ReceptionHomeComponent {
-  sampleQueue = [
-    {
-      id: 'q-01',
-      ticketNumber: 'A-012',
-      patientCode: 'BN-2026-0891',
-      patientName: 'Nguyễn Văn Hùng',
-      phone: '0903 881 234',
-      gender: 'NAM',
-      yearOfBirth: 1982,
-      roomName: 'Phòng khám Nội 101',
-      doctorName: 'TS.BS Trần Minh Hoàng',
-      checkinTime: '08:15',
-      priority: 'PRIORITY' as const,
-      status: 'IN_PROGRESS' as const,
-    },
-    {
-      id: 'q-02',
-      ticketNumber: 'A-013',
-      patientCode: 'BN-2026-0892',
-      patientName: 'Lê Thị Thu Thảo',
-      phone: '0918 334 556',
-      gender: 'NU',
-      yearOfBirth: 1995,
-      roomName: 'Phòng khám Nội 101',
-      doctorName: 'TS.BS Trần Minh Hoàng',
-      checkinTime: '08:25',
-      priority: 'NORMAL' as const,
-      status: 'WAITING' as const,
-    },
-    {
-      id: 'q-03',
-      ticketNumber: 'B-005',
-      patientCode: 'BN-2026-0888',
-      patientName: 'Trần Đại Nghĩa',
-      phone: '0988 122 345',
-      gender: 'NAM',
-      yearOfBirth: 1960,
-      roomName: 'Phòng khám Tai Mũi Họng 104',
-      doctorName: 'ThS.BS Vũ Hải Đăng',
-      checkinTime: '08:05',
-      priority: 'EMERGENCY' as const,
-      status: 'WAITING' as const,
-    },
-    {
-      id: 'q-04',
-      ticketNumber: 'A-011',
-      patientCode: 'BN-2026-0885',
-      patientName: 'Đặng Kim Chi',
-      phone: '0977 445 678',
-      gender: 'NU',
-      yearOfBirth: 1989,
-      roomName: 'Phòng khám Nội 101',
-      doctorName: 'TS.BS Trần Minh Hoàng',
-      checkinTime: '07:55',
-      priority: 'NORMAL' as const,
-      status: 'COMPLETED' as const,
-    },
-  ];
+  private queueService = inject(QueueService);
+  private router = inject(Router);
+
+  private readonly today = (() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  })();
+  readonly todayLabel = new Date().toLocaleDateString('vi-VN');
+
+  filter = signal<QueueFilter>('ALL');
+
+  /** Phiếu khám cấp trong ngày, lấy từ MongoDB qua GET /api/queue. */
+  todayTickets = computed(() =>
+    this.queueService.queueTickets().filter((t) => (t.checkinTime || '').startsWith(this.today))
+  );
+  waiting = computed(() => this.todayTickets().filter((t) => t.status === 'WAITING'));
+  completed = computed(() => this.todayTickets().filter((t) => t.status === 'COMPLETED'));
+  inProgress = computed(() =>
+    this.todayTickets().filter((t) => t.status !== 'WAITING' && t.status !== 'COMPLETED' && t.status !== 'SKIPPED')
+  );
+  priorityWaiting = computed(() => this.waiting().filter((t) => t.priority !== 'NORMAL').length);
+  activeRooms = computed(() => new Set(this.inProgress().map((t) => t.roomName)).size);
+
+  visibleTickets = computed(() => {
+    switch (this.filter()) {
+      case 'WAITING':
+        return this.waiting();
+      case 'IN_PROGRESS':
+        return this.inProgress();
+      case 'COMPLETED':
+        return this.completed();
+      default:
+        return this.todayTickets();
+    }
+  });
+
+  timeOf(iso: string): string {
+    const m = /T(\d{2}:\d{2})/.exec(iso || '');
+    return m ? m[1] : iso;
+  }
+
+  callIn(ticket: QueueTicket): void {
+    this.queueService.updateTicketStatus(ticket.id, 'IN_PROGRESS');
+  }
+
+  goCheckin(): void {
+    this.router.navigate(['/reception/checkin']);
+  }
+
+  goQueue(): void {
+    this.router.navigate(['/reception/queue']);
+  }
+
+  printList(): void {
+    window.print();
+  }
 }

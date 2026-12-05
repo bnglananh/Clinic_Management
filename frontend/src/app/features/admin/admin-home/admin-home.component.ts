@@ -1,4 +1,5 @@
-import { Component, inject, signal, computed } from '@angular/core';
+import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -8,6 +9,29 @@ import { StockBadgeComponent } from '../../../shared/components/stock-badge/stoc
 import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clinic-icon.component';
 import { AdminService } from '../../../core/services/admin.service';
 import { PharmacyDrugItem } from '../../../core/models/admin.model';
+
+interface DepartmentStat {
+  department: string;
+  visitCount: number;
+  revenue: number;
+  percentage: number;
+}
+
+/** Số liệu từ GET /api/reports/dashboard (tính từ dữ liệu thật trong CSDL). */
+interface DashboardStats {
+  revenueToday: number;
+  revenueTotal: number;
+  visitsToday: number;
+  visitsCompleted: number;
+  visitsInProgress: number;
+  visitsWaiting: number;
+  criticalStockCount: number;
+  activeDoctorsCount: number;
+  totalStaffCount: number;
+  departments: DepartmentStat[];
+}
+
+const DEPT_COLORS = ['#0E4A55', '#5E8B7E', '#B8955A', '#1C2733', '#9B3D45'];
 
 @Component({
   selector: 'app-admin-home',
@@ -51,11 +75,9 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
     <div class="admin-stats-grid">
       <app-stat-card
         title="Doanh thu hôm nay"
-        value="42.850.000"
+        [value]="money(stats()?.revenueToday ?? 0)"
         unit="VND"
-        subText="Đạt 115% kế hoạch chỉ tiêu ngày"
-        trendText="15.2%"
-        [trendPositive]="true"
+        [subText]="'Lũy kế đã thu: ' + money(stats()?.revenueTotal ?? 0) + ' đ'"
         iconName="wallet"
         iconBg="rgba(94, 139, 126, 0.15)"
         iconColor="#5E8B7E"
@@ -63,9 +85,9 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
 
       <app-stat-card
         title="Lượt khám trong ngày"
-        value="48"
+        [value]="(stats()?.visitsToday ?? 0).toString()"
         unit="lượt"
-        subText="28 ca hoàn tất, 6 ca đang khám"
+        [subText]="(stats()?.visitsCompleted ?? 0) + ' ca hoàn tất, ' + (stats()?.visitsInProgress ?? 0) + ' ca đang khám, ' + (stats()?.visitsWaiting ?? 0) + ' ca chờ'"
         iconName="users"
       ></app-stat-card>
 
@@ -73,7 +95,7 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
         title="Cảnh báo tồn kho thuốc"
         [value]="criticalStockDrugs().length.toString()"
         unit="mặt hàng"
-        subText="Tồn kho dưới ngưỡng tối thiểu (≤ 10 đơn vị)"
+        subText="Tồn kho dưới ngưỡng cảnh báo tối thiểu của từng thuốc"
         iconName="alert-triangle"
         iconBg="rgba(155, 61, 69, 0.15)"
         iconColor="#9B3D45"
@@ -82,9 +104,9 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
 
       <app-stat-card
         title="Bác sĩ đang trực"
-        [value]="activeDoctorsCount() + ' / ' + totalStaffCount()"
+        [value]="(stats()?.activeDoctorsCount ?? 0) + ' / ' + activeDoctorsCount()"
         unit="bác sĩ"
-        subText="4 phòng khám chuyên khoa"
+        subText="Có ca trực đã xác nhận hôm nay / tổng bác sĩ"
         iconName="stethoscope"
       ></app-stat-card>
     </div>
@@ -97,53 +119,24 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
         <div class="clinic-card card-section">
           <div class="section-header">
             <h3 class="section-title font-serif">Hiệu Suất Tiếp Nhận & Doanh Thu Theo Chuyên Khoa</h3>
-            <span class="section-sub">Dữ liệu tổng hợp thời gian thực hôm nay</span>
+            <span class="section-sub">Tổng hợp lũy kế từ hóa đơn trong MongoDB (doanh thu tính trên hóa đơn đã thu)</span>
           </div>
 
           <div class="dept-stats-list">
-            <div class="dept-stat-row">
-              <div class="dept-info">
-                <span class="dept-name font-bold">Khoa Tim Mạch</span>
-                <span class="dept-meta">18 lượt khám • 15.600.000 đ</span>
+            @for (d of departments(); track d.department; let i = $index) {
+              <div class="dept-stat-row">
+                <div class="dept-info">
+                  <span class="dept-name font-bold">{{ d.department }}</span>
+                  <span class="dept-meta">{{ d.visitCount }} lượt khám • {{ money(d.revenue) }} đ</span>
+                </div>
+                <div class="dept-progress-track">
+                  <div class="dept-progress-fill" [style.width.%]="d.percentage" [style.background]="deptColor(i)"></div>
+                </div>
+                <span class="dept-pct">{{ d.percentage }}%</span>
               </div>
-              <div class="dept-progress-track">
-                <div class="dept-progress-fill" style="width: 38%; background: #0E4A55;"></div>
-              </div>
-              <span class="dept-pct">38%</span>
-            </div>
-
-            <div class="dept-stat-row">
-              <div class="dept-info">
-                <span class="dept-name font-bold">Khoa Nội Tổng Quát</span>
-                <span class="dept-meta">16 lượt khám • 12.450.000 đ</span>
-              </div>
-              <div class="dept-progress-track">
-                <div class="dept-progress-fill" style="width: 29%; background: #5E8B7E;"></div>
-              </div>
-              <span class="dept-pct">29%</span>
-            </div>
-
-            <div class="dept-stat-row">
-              <div class="dept-info">
-                <span class="dept-name font-bold">Khoa Tiêu Hóa - Gan Mật</span>
-                <span class="dept-meta">8 lượt khám • 7.800.000 đ</span>
-              </div>
-              <div class="dept-progress-track">
-                <div class="dept-progress-fill" style="width: 18%; background: #B8955A;"></div>
-              </div>
-              <span class="dept-pct">18%</span>
-            </div>
-
-            <div class="dept-stat-row">
-              <div class="dept-info">
-                <span class="dept-name font-bold">Cận Lâm Sàng (XN & CĐHA)</span>
-                <span class="dept-meta">24 chỉ định • 7.000.000 đ</span>
-              </div>
-              <div class="dept-progress-track">
-                <div class="dept-progress-fill" style="width: 15%; background: #1C2733;"></div>
-              </div>
-              <span class="dept-pct">15%</span>
-            </div>
+            } @empty {
+              <p class="dept-meta">Chưa có hóa đơn nào để tổng hợp.</p>
+            }
           </div>
         </div>
 
@@ -249,7 +242,7 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
             <div class="modal-title-wrap">
               <div class="modal-tags">
                 <span class="report-type-badge">TÀI LIỆU BÁO CÁO VIỆN PHÍ CHUẨN A4 / PDF</span>
-                <span class="report-ref">Mã: BC-DH-20261006</span>
+                <span class="report-ref">Mã: {{ reportCode }}</span>
               </div>
               <h2 class="modal-top-title font-serif">Bản Xem Trước Báo Cáo Hoạt Động & Doanh Thu Viện Phí</h2>
             </div>
@@ -280,9 +273,9 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
                   </div>
                 </div>
                 <div class="sheet-audit-box">
-                  <div class="audit-row"><span>MÃ BÁO CÁO:</span> <strong>BC-DH-20261006</strong></div>
-                  <div class="audit-row"><span>NGÀY TRÍCH XUẤT:</span> <strong>06/10/2026 17:30</strong></div>
-                  <div class="audit-row"><span>KỲ BÁO CÁO:</span> <strong>Ca ngày 06/10/2026</strong></div>
+                  <div class="audit-row"><span>MÃ BÁO CÁO:</span> <strong>{{ reportCode }}</strong></div>
+                  <div class="audit-row"><span>NGÀY TRÍCH XUẤT:</span> <strong>{{ exportedAt() }}</strong></div>
+                  <div class="audit-row"><span>KỲ BÁO CÁO:</span> <strong>Ngày {{ todayLabel }}</strong></div>
                   <div class="audit-row"><span>TRẠNG THÁI:</span> <span class="status-approved">CHÍNH THỨC</span></div>
                 </div>
               </div>
@@ -301,23 +294,23 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
                 <div class="sheet-kpi-grid">
                   <div class="sheet-kpi-item">
                     <span class="kpi-title">Tổng doanh thu viện phí</span>
-                    <span class="kpi-number text-teal">42.850.000 VNĐ</span>
-                    <span class="kpi-desc">↑ 15.2% (Đạt 115% kế hoạch ngày)</span>
+                    <span class="kpi-number text-teal">{{ money(stats()?.revenueToday ?? 0) }} VNĐ</span>
+                    <span class="kpi-desc">Lũy kế: {{ money(stats()?.revenueTotal ?? 0) }} VNĐ</span>
                   </div>
                   <div class="sheet-kpi-item">
                     <span class="kpi-title">Lượt tiếp nhận khám</span>
-                    <span class="kpi-number">48 lượt bệnh</span>
-                    <span class="kpi-desc">28 ca hoàn tất • 6 ca đang khám</span>
+                    <span class="kpi-number">{{ stats()?.visitsToday ?? 0 }} lượt khám</span>
+                    <span class="kpi-desc">{{ stats()?.visitsCompleted ?? 0 }} ca hoàn tất • {{ stats()?.visitsInProgress ?? 0 }} ca đang khám</span>
                   </div>
                   <div class="sheet-kpi-item">
                     <span class="kpi-title">Bác sĩ & Nhân sự trực</span>
-                    <span class="kpi-number">{{ activeDoctorsCount() }} / {{ totalStaffCount() }} nhân sự</span>
-                    <span class="kpi-desc">4 phòng khám chuyên khoa vận hành</span>
+                    <span class="kpi-number">{{ stats()?.activeDoctorsCount ?? 0 }} / {{ activeDoctorsCount() }} bác sĩ</span>
+                    <span class="kpi-desc">{{ stats()?.totalStaffCount ?? 0 }} nhân sự đang hoạt động</span>
                   </div>
                   <div class="sheet-kpi-item">
                     <span class="kpi-title">Cảnh báo dược phẩm tồn thấp</span>
                     <span class="kpi-number text-burgundy">{{ criticalStockDrugs().length }} mặt hàng</span>
-                    <span class="kpi-desc">Tồn kho ≤ 10 đơn vị cần bổ sung</span>
+                    <span class="kpi-desc">Dưới ngưỡng cảnh báo, cần bổ sung</span>
                   </div>
                 </div>
               </div>
@@ -337,46 +330,24 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
                     </tr>
                   </thead>
                   <tbody>
-                    <tr>
-                      <td class="text-center">01</td>
-                      <td><strong>Khoa Tim Mạch</strong></td>
-                      <td class="text-center">18 lượt</td>
-                      <td class="text-right font-bold">15.600.000</td>
-                      <td class="text-center">38%</td>
-                      <td class="text-center"><span class="table-tag-success">Vượt chỉ tiêu</span></td>
-                    </tr>
-                    <tr>
-                      <td class="text-center">02</td>
-                      <td><strong>Khoa Nội Tổng Quát</strong></td>
-                      <td class="text-center">16 lượt</td>
-                      <td class="text-right font-bold">12.450.000</td>
-                      <td class="text-center">29%</td>
-                      <td class="text-center"><span class="table-tag-normal">Ổn định</span></td>
-                    </tr>
-                    <tr>
-                      <td class="text-center">03</td>
-                      <td><strong>Khoa Tiêu Hóa - Gan Mật</strong></td>
-                      <td class="text-center">8 lượt</td>
-                      <td class="text-right font-bold">7.800.000</td>
-                      <td class="text-center">18%</td>
-                      <td class="text-center"><span class="table-tag-normal">Ổn định</span></td>
-                    </tr>
-                    <tr>
-                      <td class="text-center">04</td>
-                      <td><strong>Cận Lâm Sàng (Xét nghiệm & CĐHA)</strong></td>
-                      <td class="text-center">24 chỉ định</td>
-                      <td class="text-right font-bold">7.000.000</td>
-                      <td class="text-center">15%</td>
-                      <td class="text-center"><span class="table-tag-normal">Ổn định</span></td>
-                    </tr>
+                    @for (d of departments(); track d.department; let i = $index) {
+                      <tr>
+                        <td class="text-center">{{ (i + 1).toString().padStart(2, '0') }}</td>
+                        <td><strong>{{ d.department }}</strong></td>
+                        <td class="text-center">{{ d.visitCount }} lượt</td>
+                        <td class="text-right font-bold">{{ money(d.revenue) }}</td>
+                        <td class="text-center">{{ d.percentage }}%</td>
+                        <td class="text-center"><span class="table-tag-normal">{{ d.revenue > 0 ? 'Đã có doanh thu' : 'Chờ thanh toán' }}</span></td>
+                      </tr>
+                    }
                   </tbody>
                   <tfoot>
                     <tr class="table-total-row">
-                      <td colspan="2" class="text-center font-bold">TỔNG DOANH THU VIỆN PHÍ NGÀY</td>
-                      <td class="text-center font-bold">48 lượt khám</td>
-                      <td class="text-right font-bold text-teal" style="font-size: 1rem;">42.850.000 VNĐ</td>
+                      <td colspan="2" class="text-center font-bold">TỔNG DOANH THU LŨY KẾ</td>
+                      <td class="text-center font-bold">{{ totalDeptVisits() }} lượt khám</td>
+                      <td class="text-right font-bold text-teal" style="font-size: 1rem;">{{ money(stats()?.revenueTotal ?? 0) }} VNĐ</td>
                       <td class="text-center font-bold">100%</td>
-                      <td class="text-center font-bold text-teal">ĐẠT 115%</td>
+                      <td class="text-center font-bold text-teal">—</td>
                     </tr>
                   </tfoot>
                 </table>
@@ -384,7 +355,7 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
 
               <!-- Section 3: Critical Drug Stock List -->
               <div class="sheet-section">
-                <h3 class="sheet-sec-heading">III. DANH MỤC THUỐC CẢNH BÁO TỒN KHO NGUY CẤP (≤ 10 ĐƠN VỊ)</h3>
+                <h3 class="sheet-sec-heading">III. DANH MỤC THUỐC DƯỚI NGƯỠNG CẢNH BÁO TỒN KHO</h3>
                 <table class="sheet-table">
                   <thead>
                     <tr>
@@ -411,7 +382,7 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
                     } @empty {
                       <tr>
                         <td colspan="7" class="text-center text-teal" style="padding: 16px;">
-                          Tất cả mặt hàng trong kho dược hiện ở mức an toàn trên 10 đơn vị.
+                          Tất cả mặt hàng trong kho dược hiện ở trên ngưỡng cảnh báo.
                         </td>
                       </tr>
                     }
@@ -447,7 +418,7 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
 
               <!-- Footer -->
               <div class="sheet-footer">
-                <span>Hệ thống Quản lý Y tế Smart Clinic • Báo cáo xuất tự động lúc 06/10/2026 17:30</span>
+                <span>Hệ thống Quản lý Y tế Smart Clinic • Báo cáo xuất tự động lúc {{ exportedAt() }}</span>
                 <span>Trang 1 / 1 • Lưu trữ nội bộ</span>
               </div>
             </div>
@@ -538,7 +509,8 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
 
         .section-sub {
           font-size: 0.8rem;
-          color: #8C96A2;
+          color: #3D4A59;
+          font-weight: 500;
         }
       }
 
@@ -567,7 +539,8 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
 
         .dept-meta {
           font-size: 0.75rem;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
         }
 
         .dept-progress-track {
@@ -646,12 +619,14 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
 
         .quick-desc {
           font-size: 0.75rem;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
         }
 
         .quick-arrow {
           font-size: 1.1rem;
-          color: #8C96A2;
+          color: #3D4A59;
+          font-weight: 500;
           transition: transform 0.2s ease;
         }
       }
@@ -745,12 +720,14 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
 
       .med-desc {
         font-size: 0.78rem;
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
       }
 
       .med-mfr {
         font-size: 0.72rem;
-        color: #8C96A2;
+        color: #3D4A59;
+        font-weight: 500;
       }
 
       .stock-action-box {
@@ -952,7 +929,8 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
 
       .clinic-address, .clinic-sub-meta {
         font-size: 0.76rem;
-        color: #555555;
+        color: #333333;
+        font-weight: 500;
         margin: 2px 0;
         font-family: sans-serif;
       }
@@ -971,7 +949,7 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
       .audit-row {
         margin-bottom: 3px;
         &:last-child { margin-bottom: 0; }
-        span { color: #666; margin-right: 4px; }
+        span { color: #333333; margin-right: 4px; }
       }
 
       .status-approved {
@@ -1004,7 +982,8 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
 
       .main-report-sub {
         font-size: 0.82rem;
-        color: #666666;
+        color: #333333;
+        font-weight: 500;
         font-style: italic;
         margin: 0;
         font-family: sans-serif;
@@ -1042,7 +1021,8 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
       .kpi-title {
         display: block;
         font-size: 0.74rem;
-        color: #666666;
+        color: #333333;
+        font-weight: 500;
         margin-bottom: 4px;
       }
 
@@ -1056,7 +1036,8 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
       .kpi-desc {
         display: block;
         font-size: 0.68rem;
-        color: #888888;
+        color: #3D3D3D;
+        font-weight: 500;
         margin-top: 3px;
       }
 
@@ -1093,7 +1074,8 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
         }
 
         .table-tag-normal {
-          color: #475569;
+          color: #263241;
+          font-weight: 500;
           font-size: 0.76rem;
         }
 
@@ -1128,7 +1110,8 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
         display: block;
         font-size: 0.7rem;
         font-style: italic;
-        color: #777;
+        color: #3A3A3A;
+        font-weight: 500;
         margin-top: 2px;
       }
 
@@ -1168,15 +1151,24 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
         margin-top: 25px;
         padding-top: 8px;
         font-size: 0.7rem;
-        color: #888888;
+        color: #3D3D3D;
+        font-weight: 500;
         font-family: sans-serif;
       }
     `,
   ],
 })
-export class AdminHomeComponent {
+export class AdminHomeComponent implements OnInit {
   private adminService = inject(AdminService);
   private router = inject(Router);
+  private http = inject(HttpClient);
+
+  stats = signal<DashboardStats | null>(null);
+  departments = computed(() => this.stats()?.departments ?? []);
+  totalDeptVisits = computed(() => this.departments().reduce((sum, d) => sum + d.visitCount, 0));
+  exportedAt = signal<string>('');
+  readonly todayLabel = new Date().toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  readonly reportCode = 'BC-DH-' + new Date().toISOString().slice(0, 10).replace(/-/g, '');
 
   criticalStockDrugs = this.adminService.criticalStockDrugs;
   totalStaffCount = this.adminService.totalStaffCount;
@@ -1187,6 +1179,25 @@ export class AdminHomeComponent {
   exportSuccessMessage = signal<string>('');
   isReportModalOpen = signal<boolean>(false);
 
+  ngOnInit(): void {
+    this.loadStats();
+  }
+
+  loadStats(): void {
+    this.http.get<{ data: DashboardStats }>('/api/reports/dashboard').subscribe({
+      next: (res) => this.stats.set(res.data),
+      error: () => this.stats.set(null),
+    });
+  }
+
+  money(value: number): string {
+    return Math.round(value).toLocaleString('vi-VN');
+  }
+
+  deptColor(index: number): string {
+    return DEPT_COLORS[index % DEPT_COLORS.length];
+  }
+
   quickRestock(drug: PharmacyDrugItem): void {
     this.adminService.restockDrug(drug.id, 20);
     this.exportSuccessMessage.set(
@@ -1195,9 +1206,11 @@ export class AdminHomeComponent {
   }
 
   exportExecutiveReport(): void {
+    this.loadStats();
+    this.exportedAt.set(new Date().toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }));
     this.isReportModalOpen.set(true);
     this.exportSuccessMessage.set(
-      'Báo cáo điều hành & viện phí ngày 06/10/2026 đã sẵn sàng. Quý vị có thể xem và in/lưu dưới định dạng PDF.'
+      `Báo cáo điều hành & viện phí ngày ${this.todayLabel} đã sẵn sàng. Quý vị có thể xem và in/lưu dưới định dạng PDF.`
     );
   }
 
@@ -1230,13 +1243,13 @@ export class AdminHomeComponent {
               .status-approved { background: #e0f2fe; color: #0369a1; padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 10px; }
               .sheet-title-center { text-align: center; margin: 18px 0 20px 0; }
               .main-report-heading { font-size: 18px; font-weight: bold; color: #0E4A55; margin: 0 0 4px 0; text-transform: uppercase; }
-              .main-report-sub { font-size: 12px; color: #666; font-style: italic; margin: 0; }
+              .main-report-sub { font-size: 12px; color: #333333; font-style: italic; margin: 0; }
               .sheet-sec-heading { font-size: 12px; font-weight: bold; color: #0E4A55; margin: 16px 0 8px 0; text-transform: uppercase; border-bottom: 1px solid #ccc; padding-bottom: 3px; }
               .sheet-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
               .sheet-kpi-item { border: 1px solid #ddd; padding: 8px 10px; border-radius: 4px; background: #fafafa; }
-              .kpi-title { font-size: 10.5px; color: #555; display: block; margin-bottom: 2px; }
+              .kpi-title { font-size: 10.5px; color: #333333; display: block; margin-bottom: 2px; }
               .kpi-number { font-size: 14px; font-weight: bold; color: #111; display: block; }
-              .kpi-desc { font-size: 9.5px; color: #777; margin-top: 2px; display: block; }
+              .kpi-desc { font-size: 9.5px; color: #3A3A3A; margin-top: 2px; display: block; }
               .text-teal { color: #0E4A55; }
               .text-burgundy { color: #9B3D45; }
               table.sheet-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 11.5px; }
@@ -1248,16 +1261,16 @@ export class AdminHomeComponent {
               .font-mono { font-family: monospace; }
               .table-total-row { background: #e9f2f4; }
               .table-tag-success { color: #15803d; font-weight: bold; }
-              .table-tag-normal { color: #475569; }
+              .table-tag-normal { color: #263241; }
               .table-tag-warn { color: #b91c1c; font-weight: bold; }
               .sheet-signatures { display: flex; justify-content: space-between; margin-top: 30px; page-break-inside: avoid; }
               .sig-column { width: 30%; text-align: center; }
               .sig-title { font-weight: bold; font-size: 11px; display: block; text-transform: uppercase; }
-              .sig-instruction { font-size: 10px; font-style: italic; color: #666; display: block; margin-top: 2px; }
+              .sig-instruction { font-size: 10px; font-style: italic; color: #333333; display: block; margin-top: 2px; }
               .sig-placeholder { height: 55px; display: flex; align-items: center; justify-content: center; }
               .stamp-box { border: 2px dashed #9B3D45; color: #9B3D45; padding: 4px 8px; font-size: 9.5px; font-weight: bold; border-radius: 4px; transform: rotate(-5deg); }
               .sig-name { font-weight: bold; font-size: 11.5px; display: block; }
-              .sheet-footer { margin-top: 24px; border-top: 1px solid #ddd; padding-top: 8px; display: flex; justify-content: space-between; font-size: 9.5px; color: #777; }
+              .sheet-footer { margin-top: 24px; border-top: 1px solid #ddd; padding-top: 8px; display: flex; justify-content: space-between; font-size: 9.5px; color: #3A3A3A; }
             </style>
           </head>
           <body>

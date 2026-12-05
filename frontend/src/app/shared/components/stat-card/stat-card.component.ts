@@ -67,8 +67,8 @@ import { ClinicIconComponent, ClinicIconName } from '../clinic-icon/clinic-icon.
 
       .stat-title {
         font-size: 0.875rem;
-        font-weight: 500;
-        color: #5B6672;
+        font-weight: 600;
+        color: #2E3A47;
       }
 
       .stat-icon-wrapper {
@@ -95,8 +95,8 @@ import { ClinicIconComponent, ClinicIconName } from '../clinic-icon/clinic-icon.
 
       .stat-unit {
         font-size: 0.875rem;
-        font-weight: 500;
-        color: #8C96A2;
+        font-weight: 600;
+        color: #2E3A47;
       }
 
       .stat-footer {
@@ -124,7 +124,8 @@ import { ClinicIconComponent, ClinicIconName } from '../clinic-icon/clinic-icon.
       }
 
       .stat-subtext {
-        color: #8C96A2;
+        color: #2E3A47;
+        font-weight: 500;
       }
     `,
   ],

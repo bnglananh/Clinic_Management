@@ -1,3 +1,4 @@
+import { apiErrorMessage } from '../../../core/services/auth.service';
 import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -582,7 +583,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
         .kpi-label {
           font-size: 0.72rem;
-          color: #718096;
+          color: #3D4A59;
           text-transform: uppercase;
           letter-spacing: 0.05em;
           font-weight: 600;
@@ -626,7 +627,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
           left: 14px;
           top: 50%;
           transform: translateY(-50%);
-          color: #8C96A2;
+          color: #3D4A59;
         }
 
         .search-input {
@@ -651,7 +652,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
         border-radius: 999px;
         font-size: 0.8125rem;
         font-weight: 500;
-        color: #5B6672;
+        color: #2E3A47;
         cursor: pointer;
         transition: all 0.2s ease;
 
@@ -685,7 +686,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
         th {
           background: #FAF8F5;
-          color: #5B6672;
+          color: #2E3A47;
           font-weight: 600;
           font-size: 0.78rem;
           text-transform: uppercase;
@@ -756,7 +757,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
         .patient-submeta {
           font-size: 0.75rem;
-          color: #718096;
+          color: #3D4A59;
+          font-weight: 500;
         }
       }
 
@@ -772,13 +774,15 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
         .email-sub {
           font-size: 0.75rem;
-          color: #718096;
+          color: #3D4A59;
+          font-weight: 500;
         }
       }
 
       .cccd-text {
         font-size: 0.84rem;
-        color: #4A5568;
+        color: #2D3748;
+        font-weight: 500;
       }
 
       .tier-pill {
@@ -802,13 +806,15 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
         &.silver {
           background: #EDF2F7;
-          color: #4A5568;
+          color: #2D3748;
+          font-weight: 500;
           border: 1px solid #CBD5E0;
         }
 
         &.standard {
           background: #F7FAFC;
-          color: #718096;
+          color: #3D4A59;
+          font-weight: 500;
           border: 1px solid #E2E8F0;
         }
       }
@@ -826,7 +832,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
         .reg-date {
           font-size: 0.72rem;
-          color: #8C96A2;
+          color: #3D4A59;
+          font-weight: 500;
         }
       }
 
@@ -879,7 +886,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
         border: 1px solid #E4DED2;
         background: #FFFFFF;
         cursor: pointer;
-        color: #5B6672;
+        color: #2E3A47;
         transition: all 0.15s ease;
 
         &:hover {
@@ -945,7 +952,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
           .text-muted {
             font-size: 0.8125rem;
-            color: #718096;
+            color: #3D4A59;
+            font-weight: 500;
           }
         }
       }
@@ -1019,7 +1027,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
           align-items: center;
           justify-content: center;
           cursor: pointer;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
 
           &:hover {
             background: #EAE6DE;
@@ -1104,7 +1113,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
           gap: 8px;
           background: #FAF8F5;
           border: 1.5px solid #D8D0C3;
-          color: #4A5568;
+          color: #2D3748;
           padding: 10px 20px;
           border-radius: 9px;
           font-weight: 600;
@@ -1174,7 +1183,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
           .detail-label {
             font-size: 0.72rem;
-            color: #718096;
+            color: #3D4A59;
             text-transform: uppercase;
             font-weight: 600;
             letter-spacing: 0.04em;
@@ -1259,10 +1268,13 @@ export class AdminPatientsComponent {
   }
 
   resetPassword(pat: PatientAccount): void {
-    const tempPass = this.adminService.resetPatientPassword(pat.id);
-    this.showToast(
-      `Đã tạo lại mật khẩu mới cho ${pat.fullName}! Mật khẩu tạm: ${tempPass} (Đã gửi SMS tới ${pat.phone}).`
-    );
+    this.adminService.resetPatientPassword(pat.id).subscribe({
+      next: (tempPass) =>
+        this.showToast(
+          `Đã cấp lại mật khẩu cho ${pat.fullName}. Mật khẩu tạm: ${tempPass} – hãy chuyển cho bệnh nhân (SĐT ${pat.phone}) và đề nghị đổi sau khi đăng nhập.`
+        ),
+      error: (err) => this.showToast(apiErrorMessage(err, 'Không cấp lại được mật khẩu.')),
+    });
   }
 
   // Details Modal

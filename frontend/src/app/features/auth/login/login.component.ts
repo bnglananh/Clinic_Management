@@ -228,7 +228,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
         border-radius: 9px;
         font-size: 0.84rem;
         font-weight: 600;
-        color: #5B6672;
+        color: #2E3A47;
         text-decoration: none;
         transition: all 0.2s ease;
 
@@ -379,7 +379,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
       .role-sub {
         font-size: 0.6875rem;
-        color: #4A5968;
+        color: #2E3A47;
         font-weight: 500;
         white-space: nowrap;
         text-overflow: ellipsis;
@@ -454,7 +454,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
         }
 
         &::placeholder {
-          color: #8C96A2;
+          color: #3D4A59;
         }
       }
 
@@ -473,7 +473,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
         height: 30px;
         padding: 0;
         border-radius: 8px;
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
         transition: all 0.2s ease;
 
         &:hover {
@@ -503,7 +504,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
         align-items: center;
         gap: 8px;
         font-size: 0.8rem;
-        color: #4A5968;
+        color: #2E3A47;
+        font-weight: 500;
         cursor: pointer;
         user-select: none;
 
@@ -599,7 +601,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
         .prompt-sub {
           font-size: 0.7rem;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
         }
 
         .register-action-btn {
@@ -631,7 +634,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
         border-top: 1px solid rgba(228, 222, 210, 0.7);
         text-align: center;
         font-size: 0.75rem;
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
         line-height: 1.4;
 
         strong {

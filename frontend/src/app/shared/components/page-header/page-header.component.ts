@@ -56,7 +56,8 @@ import { CommonModule } from '@angular/common';
       }
 
       .header-subtitle {
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
         font-size: 0.9375rem;
         margin: 6px 0 0 0;
         max-width: 650px;

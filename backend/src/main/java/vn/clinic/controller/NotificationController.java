@@ -9,6 +9,7 @@ import vn.clinic.dto.NotificationDto;
 import vn.clinic.dto.NotificationSummaryDto;
 import vn.clinic.dto.SendNotificationRequest;
 import vn.clinic.model.NotificationType;
+import vn.clinic.security.AccessChecks;
 import vn.clinic.service.NotificationService;
 
 import java.util.List;
@@ -29,10 +30,10 @@ public class NotificationController {
      */
     @GetMapping
     public ResponseEntity<ApiResponse<List<NotificationDto>>> getNotifications(
-            @RequestParam(required = false, defaultValue = "usr-pat-01") String userId,
+            @RequestParam(required = false) String userId,
             @RequestParam(required = false) Boolean isRead,
             @RequestParam(required = false) NotificationType type) {
-        List<NotificationDto> notifications = notificationService.getNotifications(userId, isRead, type);
+        List<NotificationDto> notifications = notificationService.getNotifications(resolveUserId(userId), isRead, type);
         return ResponseEntity.ok(ApiResponse.success(notifications, "Lấy danh sách thông báo thành công"));
     }
 
@@ -41,8 +42,8 @@ public class NotificationController {
      */
     @GetMapping("/summary")
     public ResponseEntity<ApiResponse<NotificationSummaryDto>> getNotificationSummary(
-            @RequestParam(required = false, defaultValue = "usr-pat-01") String userId) {
-        NotificationSummaryDto summary = notificationService.getNotificationSummary(userId);
+            @RequestParam(required = false) String userId) {
+        NotificationSummaryDto summary = notificationService.getNotificationSummary(resolveUserId(userId));
         return ResponseEntity.ok(ApiResponse.success(summary, "Lấy tóm tắt thông báo thành công"));
     }
 
@@ -51,8 +52,8 @@ public class NotificationController {
      */
     @GetMapping("/unread-count")
     public ResponseEntity<ApiResponse<Map<String, Long>>> getUnreadCount(
-            @RequestParam(required = false, defaultValue = "usr-pat-01") String userId) {
-        NotificationSummaryDto summary = notificationService.getNotificationSummary(userId);
+            @RequestParam(required = false) String userId) {
+        NotificationSummaryDto summary = notificationService.getNotificationSummary(resolveUserId(userId));
         return ResponseEntity.ok(ApiResponse.success(Map.of("unreadCount", summary.getUnreadCount()), "Lấy số lượng thông báo chưa đọc"));
     }
 
@@ -62,8 +63,8 @@ public class NotificationController {
     @PatchMapping("/{id}/read")
     public ResponseEntity<ApiResponse<NotificationDto>> markAsRead(
             @PathVariable String id,
-            @RequestParam(required = false, defaultValue = "usr-pat-01") String userId) {
-        NotificationDto updated = notificationService.markAsRead(id, userId);
+            @RequestParam(required = false) String userId) {
+        NotificationDto updated = notificationService.markAsRead(id, resolveUserId(userId));
         return ResponseEntity.ok(ApiResponse.success(updated, "Đánh dấu thông báo đã đọc thành công"));
     }
 
@@ -72,8 +73,8 @@ public class NotificationController {
      */
     @PatchMapping("/mark-all-read")
     public ResponseEntity<ApiResponse<Void>> markAllAsRead(
-            @RequestParam(required = false, defaultValue = "usr-pat-01") String userId) {
-        notificationService.markAllAsRead(userId);
+            @RequestParam(required = false) String userId) {
+        notificationService.markAllAsRead(resolveUserId(userId));
         return ResponseEntity.ok(ApiResponse.success(null, "Đã đánh dấu tất cả thông báo là đã đọc"));
     }
 
@@ -94,8 +95,21 @@ public class NotificationController {
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteNotification(
             @PathVariable String id,
-            @RequestParam(required = false, defaultValue = "usr-pat-01") String userId) {
-        notificationService.deleteNotification(id, userId);
+            @RequestParam(required = false) String userId) {
+        notificationService.deleteNotification(id, resolveUserId(userId));
         return ResponseEntity.ok(ApiResponse.success(null, "Xóa thông báo thành công"));
+    }
+
+    /** Thông báo của chính người đăng nhập (uid trong JWT); bệnh nhân không đọc/sửa được thông báo của người khác. */
+    private static String resolveUserId(String requested) {
+        String caller = AccessChecks.currentUserId();
+        if (requested == null || requested.isBlank()) {
+            if (caller == null) {
+                throw new vn.clinic.exception.BusinessRuleException("Thiếu mã người dùng.");
+            }
+            return caller;
+        }
+        AccessChecks.requirePatientSelfOrStaff(requested);
+        return requested;
     }
 }

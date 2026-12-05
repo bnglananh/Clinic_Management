@@ -208,7 +208,7 @@ import { NotificationCenterComponent } from '../../shared/components/notificatio
         border-radius: 999px;
         font-size: 0.875rem;
         font-weight: 500;
-        color: #5B6672;
+        color: #2E3A47;
         text-decoration: none;
         transition: all 0.2s ease;
 
@@ -334,7 +334,8 @@ import { NotificationCenterComponent } from '../../shared/components/notificatio
           border-radius: 50%;
           background: #FFFFFF;
           border: 1px solid rgba(228, 222, 210, 0.9);
-          color: #718096;
+          color: #3D4A59;
+          font-weight: 500;
           display: flex;
           align-items: center;
           justify-content: center;

@@ -1,6 +1,7 @@
 package vn.clinic.security;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
@@ -18,8 +19,11 @@ import java.util.stream.Collectors;
 /**
  * Khi khởi động:
  * <ol>
- *   <li>Bảo đảm có 3 tài khoản nhân viên demo khớp với trang đăng nhập (letan / bacsi / admin);
- *       mã bác sĩ usr-doc-01 trùng với dữ liệu lịch hẹn và hàng đợi mẫu.</li>
+ *   <li>Chế độ {@code clinic.storage=nosql}: 4 tài khoản vai trò (admin / bacsi / letan / benhnhan) là bản ghi thật
+ *       trong MongoDB ({@code staff_accounts}, {@code patients}) với mật khẩu đã băm BCrypt sẵn trong dữ liệu mẫu
+ *       {@code database/mongodb/seed}; lớp này không tạo tài khoản, chỉ cảnh báo nếu thiếu.</li>
+ *   <li>Chế độ {@code clinic.storage=memory} (dự phòng, không có CSDL): tạo 3 tài khoản nhân viên demo
+ *       để trang đăng nhập dùng được.</li>
  *   <li>Băm BCrypt mọi mật khẩu còn lưu dạng chữ thường / hash giả, mặc định là "123456" (chỉ dùng cho demo).</li>
  * </ol>
  */
@@ -32,20 +36,27 @@ public class DemoAccountInitializer implements ApplicationRunner {
 
     private final StaffAccountRepository staffRepository;
     private final PatientProfileRepository patientRepository;
+    private final boolean inMemory;
 
-    public DemoAccountInitializer(StaffAccountRepository staffRepository, PatientProfileRepository patientRepository) {
+    public DemoAccountInitializer(StaffAccountRepository staffRepository, PatientProfileRepository patientRepository,
+                                  @Value("${clinic.storage:nosql}") String storage) {
         this.staffRepository = staffRepository;
         this.patientRepository = patientRepository;
+        this.inMemory = "memory".equalsIgnoreCase(storage);
     }
 
     @Override
     public void run(ApplicationArguments args) {
-        ensureStaff("usr-rec-01", "letan", "Nguyễn Thị Mai", UserRole.RECEPTIONIST,
-                "letan@smartclinic.vn", "0903123456", "Trưởng nhóm Tiếp đón & Thu ngân", "Khoa Khám Bệnh");
-        ensureStaff("usr-doc-01", "bacsi", "TS.BS Trần Minh Hoàng", UserRole.DOCTOR,
-                "bacsi@smartclinic.vn", "0912345678", "Bác sĩ Chuyên khoa II - Tim mạch", "Phòng Khám Nội 101");
-        ensureStaff("usr-adm-01", "admin", "Lê Hoàng Sơn", UserRole.ADMIN,
-                "admin@smartclinic.vn", "0988777666", "Quản trị viên Hệ thống Y tế", "Ban Giám Đốc & CNTT");
+        if (inMemory) {
+            createMemoryDemoStaff();
+        } else {
+            for (String username : new String[]{"admin", "bacsi", "letan"}) {
+                if (!staffRepository.existsByUsername(username)) {
+                    log.warn("[Auth] Không có tài khoản '{}' trong MongoDB staff_accounts – hãy nạp lại dữ liệu mẫu database/mongodb/seed",
+                            username);
+                }
+            }
+        }
 
         int upgraded = 0;
         for (StaffAccount s : staffRepository.findAll()) {
@@ -67,6 +78,16 @@ public class DemoAccountInitializer implements ApplicationRunner {
         }
     }
 
+    /** Chỉ dùng ở chế độ bộ nhớ: dữ liệu mẫu trong RAM không có sẵn 3 tài khoản vai trò của trang đăng nhập. */
+    private void createMemoryDemoStaff() {
+        ensureStaff("usr-rec-01", "letan", "Nguyễn Thị Mai", UserRole.RECEPTIONIST,
+                "letan@smartclinic.vn", "0903123456", "Trưởng nhóm Tiếp đón & Thu ngân", "Quầy Tiếp Đón & Thu Ngân");
+        ensureStaff("usr-doc-01", "bacsi", "TS.BS Trần Minh Hoàng", UserRole.DOCTOR,
+                "bacsi@smartclinic.vn", "0912345678", "Bác sĩ Chuyên khoa II - Trưởng khoa Tim mạch", "Khoa Tim Mạch");
+        ensureStaff("usr-adm-01", "admin", "Lê Hoàng Sơn", UserRole.ADMIN,
+                "admin@smartclinic.vn", "0988777666", "Giám đốc Vận hành - Quản trị hệ thống", "Ban Giám Đốc & CNTT");
+    }
+
     private void ensureStaff(String id, String username, String fullName, UserRole role,
                              String email, String phone, String title, String department) {
         if (staffRepository.findById(id).isPresent() || staffRepository.existsByUsername(username)) return;
@@ -77,6 +98,6 @@ public class DemoAccountInitializer implements ApplicationRunner {
                 .permissions(Permission.getDefaultPermissions(role).stream().map(Enum::name).collect(Collectors.toSet()))
                 .createdAt(LocalDate.now().toString()).updatedAt(LocalDate.now().toString())
                 .build());
-        log.info("[Auth] Tạo tài khoản demo {} ({})", username, role);
+        log.info("[Auth] Tạo tài khoản demo {} ({}) cho chế độ bộ nhớ", username, role);
     }
 }

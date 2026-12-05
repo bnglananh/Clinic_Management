@@ -143,7 +143,7 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
 
       .close-btn {
         background: #FFFFFF;
-        color: #5B6672;
+        color: #2E3A47;
         border: 1px solid #E4DED2;
         padding: 10px 18px;
         border-radius: 10px;
@@ -218,7 +218,8 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
 
       .receipt-addr, .receipt-hotline {
         font-size: 0.68rem;
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
         margin: 2px 0;
       }
 
@@ -251,7 +252,7 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
       .number-label {
         font-size: 0.68rem;
         font-weight: 700;
-        color: #5B6672;
+        color: #2E3A47;
         letter-spacing: 0.08em;
       }
 
@@ -296,7 +297,8 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
       }
 
       .r-label {
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
         font-size: 0.78rem;
       }
 
@@ -344,14 +346,16 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
 
       .barcode-num {
         font-size: 0.65rem;
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
         font-family: monospace;
         letter-spacing: 0.08em;
       }
 
       .receipt-notice {
         font-size: 0.68rem;
-        color: #718096;
+        color: #3D4A59;
+        font-weight: 500;
         margin: 4px 0;
       }
 

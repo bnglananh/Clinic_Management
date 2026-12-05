@@ -377,7 +377,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
         border-radius: 9px;
         font-size: 0.82rem;
         font-weight: 600;
-        color: #5B6672;
+        color: #2E3A47;
         text-decoration: none;
         transition: all 0.2s ease;
 
@@ -773,7 +773,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
           padding: 0;
 
           &:disabled {
-            color: #A0AEC0;
+            color: #4A5568;
             cursor: not-allowed;
             text-decoration: none;
           }

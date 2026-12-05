@@ -34,6 +34,26 @@ interface TimeSlotOption {
   availableSeats: number;
 }
 
+const WEEKDAYS = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+/** Sinh danh sách 5 ngày khám bắt đầu từ hôm nay, định dạng dd/MM/yyyy như giao diện cũ. */
+function buildAvailableDays(count = 5): { dayOfWeek: string; date: string; dateDisplay: string }[] {
+  const days = [];
+  const start = new Date();
+  for (let i = 0; i < count; i++) {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    days.push({
+      dayOfWeek: i === 0 ? 'Hôm nay' : WEEKDAYS[d.getDay()],
+      date: `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`,
+      dateDisplay: `${pad2(d.getDate())} Th${pad2(d.getMonth() + 1)}`,
+    });
+  }
+  return days;
+}
+
+const AVAILABLE_DAYS = buildAvailableDays();
+
 @Component({
   selector: 'app-patient-booking',
   standalone: true,
@@ -458,7 +478,8 @@ interface TimeSlotOption {
 
         .page-subtitle {
           font-size: 0.92rem;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
           max-width: 600px;
           margin: 0 auto;
           line-height: 1.5;
@@ -518,7 +539,7 @@ interface TimeSlotOption {
           height: 34px;
           border-radius: 50%;
           background: #EAE6DF;
-          color: #5B6672;
+          color: #2E3A47;
           display: flex;
           align-items: center;
           justify-content: center;
@@ -530,7 +551,7 @@ interface TimeSlotOption {
         .step-label {
           font-size: 0.88rem;
           font-weight: 600;
-          color: #5B6672;
+          color: #2E3A47;
         }
 
         &.active {
@@ -584,7 +605,8 @@ interface TimeSlotOption {
 
         .step-desc {
           font-size: 0.88rem;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
           margin: 0 0 24px 0;
         }
       }
@@ -640,7 +662,8 @@ interface TimeSlotOption {
 
         .dept-desc {
           font-size: 0.8rem;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
           line-height: 1.4;
           flex: 1;
           margin: 0 0 14px 0;
@@ -655,7 +678,7 @@ interface TimeSlotOption {
 
           .dept-room {
             font-size: 0.75rem;
-            color: #8C96A2;
+            color: #3D4A59;
             font-weight: 600;
           }
 
@@ -743,7 +766,8 @@ interface TimeSlotOption {
 
           .doc-dept {
             font-size: 0.78rem;
-            color: #5B6672;
+            color: #2E3A47;
+            font-weight: 500;
             display: block;
           }
 
@@ -752,7 +776,8 @@ interface TimeSlotOption {
             align-items: center;
             gap: 6px;
             font-size: 0.75rem;
-            color: #8C96A2;
+            color: #3D4A59;
+            font-weight: 500;
             margin-top: 4px;
 
             .stat-exp {
@@ -813,7 +838,8 @@ interface TimeSlotOption {
 
           .day-name {
             font-size: 0.75rem;
-            color: #8C96A2;
+            color: #3D4A59;
+            font-weight: 500;
           }
 
           .day-num {
@@ -944,7 +970,8 @@ interface TimeSlotOption {
           margin-bottom: 12px;
 
           .s-label {
-            color: #5B6672;
+            color: #2E3A47;
+            font-weight: 500;
           }
 
           .s-val {
@@ -1041,7 +1068,7 @@ interface TimeSlotOption {
         .btn-back {
           background: transparent;
           border: 1px solid #D5CDBD;
-          color: #5B6672;
+          color: #2E3A47;
           padding: 10px 22px;
           border-radius: 12px;
           font-weight: 600;
@@ -1146,7 +1173,8 @@ interface TimeSlotOption {
 
         .success-desc {
           font-size: 0.92rem;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
           margin: 0 0 24px 0;
           line-height: 1.5;
         }
@@ -1196,7 +1224,8 @@ interface TimeSlotOption {
             justify-content: space-between;
 
             span {
-              color: #5B6672;
+              color: #2E3A47;
+              font-weight: 500;
             }
 
             strong {
@@ -1233,7 +1262,8 @@ interface TimeSlotOption {
         }
 
         .btn-return-home {
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
           text-decoration: none;
           font-size: 0.88rem;
 
@@ -1293,10 +1323,7 @@ export class PatientBookingComponent implements OnInit {
       const matchDoc = this.doctors.find(
         (d) =>
           d.id.toLowerCase() === doctorId.toLowerCase() ||
-          (doctorId === 'doc-01' && d.id === 'DOC-01') ||
-          (doctorId === 'doc-02' && d.id === 'DOC-02') ||
-          (doctorId === 'doc-03' && d.id === 'DOC-03') ||
-          (doctorId === 'doc-04' && d.id === 'DOC-04')
+          d.id === 'usr-' + doctorId.toLowerCase() // hỗ trợ link cũ dạng doc-01
       );
       if (matchDoc) {
         this.selectedDoctor.set(matchDoc);
@@ -1316,9 +1343,9 @@ export class PatientBookingComponent implements OnInit {
       case 'DEP-INTERNAL':
         return 'KB-NOITQ';
       case 'DEP-DIGEST':
-        return 'US-BUNGTQ';
+        return 'KB-TIEUHOA';
       case 'DEP-ENT':
-        return 'KB-NOITQ';
+        return 'KB-TMH';
       default:
         return 'KB-TIMMACH';
     }
@@ -1327,31 +1354,25 @@ export class PatientBookingComponent implements OnInit {
   // Doctor list
   doctors: DoctorOption[] = [
     { id: 'usr-doc-01', name: 'TS.BS Trần Minh Hoàng', title: 'Bác sĩ Chuyên khoa II', departmentId: 'DEP-CARDIO', departmentName: 'Khoa Tim Mạch', experienceYears: 18, rating: 4.9 },
-    { id: 'DOC-02', name: 'ThS.BS Nguyễn Thị Mai Lan', title: 'Thạc sĩ Bác sĩ', departmentId: 'DEP-INTERNAL', departmentName: 'Khoa Nội Tổng Quát', experienceYears: 12, rating: 4.8 },
-    { id: 'DOC-03', name: 'BS.CKI Lê Quốc Hưng', title: 'Bác sĩ CKI', departmentId: 'DEP-DIGEST', departmentName: 'Khoa Tiêu Hóa', experienceYears: 15, rating: 4.9 },
-    { id: 'DOC-04', name: 'TS.BS Phạm Đức Trí', title: 'Tiến sĩ Y Khoa', departmentId: 'DEP-ENT', departmentName: 'Khoa Tai Mũi Họng', experienceYears: 20, rating: 4.95 },
+    { id: 'usr-doc-02', name: 'ThS.BS Nguyễn Thị Mai Lan', title: 'Thạc sĩ Bác sĩ', departmentId: 'DEP-INTERNAL', departmentName: 'Khoa Nội Tổng Quát', experienceYears: 12, rating: 4.8 },
+    { id: 'usr-doc-03', name: 'BS.CKI Lê Quốc Hưng', title: 'Bác sĩ CKI', departmentId: 'DEP-DIGEST', departmentName: 'Khoa Tiêu Hóa', experienceYears: 15, rating: 4.9 },
+    { id: 'usr-doc-04', name: 'TS.BS Phạm Đức Trí', title: 'Tiến sĩ Y Khoa', departmentId: 'DEP-ENT', departmentName: 'Khoa Tai Mũi Họng', experienceYears: 20, rating: 4.95 },
   ];
 
   // Selected entities
   selectedDept = signal<DepartmentOption | null>(this.departments[0]);
   selectedDoctor = signal<DoctorOption | null>(this.doctors[0]);
-  selectedDate = signal<string>('06/10/2026');
+  selectedDate = signal<string>(AVAILABLE_DAYS[0].date);
   selectedSlot = signal<TimeSlotOption | null>(null);
 
   // Patient inputs
   patientFullName = this.authService.currentUser()?.fullName || 'Phạm Văn An';
   patientPhone = this.authService.currentUser()?.phone || '0977 889 900';
-  patientInsurance = 'GD4791234567890';
+  patientInsurance = '';
   patientReason = 'Đau đầu âm ỉ vùng sau gáy, huyết áp không ổn định.';
 
-  // Available days generator
-  availableDays = [
-    { dayOfWeek: 'Hôm nay', date: '06/10/2026', dateDisplay: '06 Th10' },
-    { dayOfWeek: 'Thứ Ba', date: '07/10/2026', dateDisplay: '07 Th10' },
-    { dayOfWeek: 'Thứ Tư', date: '08/10/2026', dateDisplay: '08 Th10' },
-    { dayOfWeek: 'Thứ Năm', date: '09/10/2026', dateDisplay: '09 Th10' },
-    { dayOfWeek: 'Thứ Sáu', date: '10/10/2026', dateDisplay: '10 Th10' },
-  ];
+  // 5 ngày khám kế tiếp tính từ hôm nay (không đặt được ngày đã qua)
+  availableDays = AVAILABLE_DAYS;
 
   morningSlots: TimeSlotOption[] = [
     { id: 'SLOT-01', time: '08:00 - 08:30', period: 'SÁNG', availableSeats: 3 },

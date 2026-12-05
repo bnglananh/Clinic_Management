@@ -41,7 +41,7 @@ type ProfileTab = 'general' | 'medical' | 'security' | 'ecard';
               <h1 class="user-full-name font-serif">{{ profile()?.fullName }}</h1>
               <span class="vip-badge">
                 <app-clinic-icon name="sparkle" [size]="13" color="#B8955A"></app-clinic-icon>
-                {{ profile()?.membershipTier || 'Hạng Vàng VIP' }}
+                {{ profile()?.membershipTier || 'Thành viên' }}
               </span>
             </div>
             <div class="sub-meta-row">
@@ -67,11 +67,11 @@ type ProfileTab = 'general' | 'medical' | 'security' | 'ecard';
 
         <div class="hero-quick-stats">
           <div class="stat-mini-box">
-            <span class="stat-val">{{ profile()?.totalVisits || 4 }}</span>
+            <span class="stat-val">{{ profile()?.totalVisits ?? 0 }}</span>
             <span class="stat-lbl">Lượt đã khám</span>
           </div>
           <div class="stat-mini-box">
-            <span class="stat-val blood-val">{{ profile()?.bloodType || 'O+' }}</span>
+            <span class="stat-val blood-val">{{ profile()?.bloodType || '—' }}</span>
             <span class="stat-lbl">Nhóm máu</span>
           </div>
           <div class="stat-mini-box">
@@ -186,7 +186,7 @@ type ProfileTab = 'general' | 'medical' | 'security' | 'ecard';
                   </p>
                 </div>
                 <div class="last-updated-badge">
-                  Cập nhật: {{ profile()?.updatedAt || '2026-10-06' }}
+                  Cập nhật: {{ profile()?.updatedAt || '—' }}
                 </div>
               </div>
 
@@ -671,7 +671,7 @@ type ProfileTab = 'general' | 'medical' | 'security' | 'ecard';
                     </div>
                     <div class="card-col">
                       <span class="card-label">NHÓM MÁU</span>
-                      <span class="card-val blood-tag">{{ profile()?.bloodType || 'O+' }}</span>
+                      <span class="card-val blood-tag">{{ profile()?.bloodType || '—' }}</span>
                     </div>
                     <div class="card-col card-qr-col">
                       <!-- Mock QR Code Box -->
@@ -735,7 +735,8 @@ type ProfileTab = 'general' | 'medical' | 'security' | 'ecard';
         align-items: center;
         gap: 0.5rem;
         font-size: 0.85rem;
-        color: #64748b;
+        color: #334155;
+        font-weight: 500;
       }
       .bc-link {
         display: inline-flex;
@@ -830,7 +831,8 @@ type ProfileTab = 'general' | 'medical' | 'security' | 'ecard';
         align-items: center;
         gap: 0.35rem;
         font-size: 0.82rem;
-        color: #475569;
+        color: #263241;
+        font-weight: 500;
         background-color: #f1f5f9;
         padding: 0.25rem 0.6rem;
         border-radius: 6px;
@@ -877,7 +879,7 @@ type ProfileTab = 'general' | 'medical' | 'security' | 'ecard';
       }
       .stat-lbl {
         font-size: 0.72rem;
-        color: #64748b;
+        color: #334155;
         font-weight: 600;
         text-transform: uppercase;
         margin-top: 0.25rem;
@@ -978,7 +980,7 @@ type ProfileTab = 'general' | 'medical' | 'security' | 'ecard';
         height: 34px;
         border-radius: 8px;
         background-color: #f1f5f9;
-        color: #475569;
+        color: #263241;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -1005,7 +1007,8 @@ type ProfileTab = 'general' | 'medical' | 'security' | 'ecard';
       }
       .tab-desc {
         font-size: 0.75rem;
-        color: #64748b;
+        color: #334155;
+        font-weight: 500;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -1033,7 +1036,8 @@ type ProfileTab = 'general' | 'medical' | 'security' | 'ecard';
         display: flex;
         gap: 0.65rem;
         font-size: 0.78rem;
-        color: #475569;
+        color: #263241;
+        font-weight: 500;
         line-height: 1.45;
       }
 
@@ -1063,12 +1067,14 @@ type ProfileTab = 'general' | 'medical' | 'security' | 'ecard';
       .section-sub {
         margin: 0.35rem 0 0;
         font-size: 0.85rem;
-        color: #64748b;
+        color: #334155;
+        font-weight: 500;
         line-height: 1.4;
       }
       .last-updated-badge {
         font-size: 0.75rem;
-        color: #64748b;
+        color: #334155;
+        font-weight: 500;
         background-color: #f1f5f9;
         padding: 0.3rem 0.65rem;
         border-radius: 6px;
@@ -1138,7 +1144,7 @@ type ProfileTab = 'general' | 'medical' | 'security' | 'ecard';
         border: 1.5px dashed #cbd5e1;
         border-radius: 8px;
         font-size: 0.88rem;
-        color: #475569;
+        color: #263241;
         font-weight: 600;
       }
       .input-with-icon {
@@ -1155,7 +1161,7 @@ type ProfileTab = 'general' | 'medical' | 'security' | 'ecard';
         border-radius: 8px 0 0 8px;
         font-size: 0.85rem;
         font-weight: 600;
-        color: #475569;
+        color: #263241;
       }
       .form-control.with-prefix {
         border-radius: 0 8px 8px 0;
@@ -1167,7 +1173,8 @@ type ProfileTab = 'general' | 'medical' | 'security' | 'ecard';
       }
       .field-hint {
         font-size: 0.75rem;
-        color: #64748b;
+        color: #334155;
+        font-weight: 500;
       }
 
       /* Alert Banner */
@@ -1230,7 +1237,8 @@ type ProfileTab = 'general' | 'medical' | 'security' | 'ecard';
       .em-desc {
         margin: 0.15rem 0 0;
         font-size: 0.78rem;
-        color: #64748b;
+        color: #334155;
+        font-weight: 500;
       }
 
       /* Action Buttons */
@@ -1267,7 +1275,7 @@ type ProfileTab = 'general' | 'medical' | 'security' | 'ecard';
       .btn-reset-secondary {
         padding: 0.75rem 1.25rem;
         background: #ffffff;
-        color: #475569;
+        color: #263241;
         border: 1.5px solid #cbd5e1;
         border-radius: 8px;
         font-size: 0.9rem;
@@ -1313,7 +1321,8 @@ type ProfileTab = 'general' | 'medical' | 'security' | 'ecard';
         align-items: center;
         gap: 0.5rem;
         font-size: 0.82rem;
-        color: #475569;
+        color: #263241;
+        font-weight: 500;
       }
       .max-w-lg {
         max-width: 520px;
@@ -1534,6 +1543,7 @@ type ProfileTab = 'general' | 'medical' | 'security' | 'ecard';
         gap: 0.85rem;
         font-size: 0.85rem;
         color: #334155;
+        font-weight: 500;
         line-height: 1.4;
       }
       .perk-icon {
@@ -1577,7 +1587,8 @@ type ProfileTab = 'general' | 'medical' | 'security' | 'ecard';
         background: none;
         border: none;
         font-size: 1.1rem;
-        color: #64748b;
+        color: #334155;
+        font-weight: 500;
         cursor: pointer;
       }
       .modal-body {
@@ -1589,7 +1600,8 @@ type ProfileTab = 'general' | 'medical' | 'security' | 'ecard';
       .modal-intro {
         margin: 0;
         font-size: 0.85rem;
-        color: #64748b;
+        color: #334155;
+        font-weight: 500;
       }
       .preset-avatars-grid {
         display: grid;
@@ -1691,6 +1703,11 @@ export class PatientProfileComponent implements OnInit {
     this.initForms();
     this.populateForms();
     this.selectedAvatarUrl.set(this.profile()?.avatarUrl || this.presetAvatars[0]);
+    // Hồ sơ đọc từ MongoDB qua /api/profile: điền form khi dữ liệu về
+    this.profileService.getProfile().subscribe(() => {
+      this.populateForms();
+      this.selectedAvatarUrl.set(this.profile()?.avatarUrl || this.presetAvatars[0]);
+    });
 
     this.route.queryParams.subscribe((params) => {
       if (params['tab'] && ['general', 'medical', 'security', 'ecard'].includes(params['tab'])) {
@@ -1766,6 +1783,10 @@ export class PatientProfileComponent implements OnInit {
 
     const formVal = this.generalForm.value;
     const current = this.profile();
+    if (!current) {
+      this.isSaving.set(false);
+      return;
+    }
 
     this.profileService
       .updateProfile({
@@ -1800,6 +1821,10 @@ export class PatientProfileComponent implements OnInit {
 
     const formVal = this.medicalForm.value;
     const current = this.profile();
+    if (!current) {
+      this.isSaving.set(false);
+      return;
+    }
 
     this.profileService
       .updateProfile({

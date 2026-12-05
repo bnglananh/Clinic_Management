@@ -137,15 +137,15 @@ WHERE entity_type = 'BILL' AND entity_id = 'bill-001';
 -- Bảng: audit_logs_by_actor | Partition Key: (actor_id, log_date) | Clustering Key: event_id DESC
 -- ==============================================================================================
 
--- 4.1 Tất cả thao tác của bác sĩ (tài khoản bacsi) trong ngày 2026-10-05
--- API tương ứng: GET /api/admin/audit-logs?actorId=bacsi&date=2026-10-05
+-- 4.1 Tất cả thao tác của bác sĩ (tài khoản bacsi) trong ngày 2026-12-05
+-- API tương ứng: GET /api/admin/audit-logs?actorId=bacsi&date=2026-12-05
 SELECT action_time,
        entity_type,
        entity_id,
        action_type,
        summary
 FROM audit_logs_by_actor
-WHERE actor_id = 'bacsi' AND log_date = '2026-10-05';
+WHERE actor_id = 'bacsi' AND log_date = '2026-12-05';
 
 -- 4.2 Hoạt động của lễ tân qua nhiều ngày: IN trên thành phần partition key (mỗi ngày là 1 partition)
 SELECT log_date,
@@ -155,7 +155,7 @@ SELECT log_date,
        entity_id,
        summary
 FROM audit_logs_by_actor
-WHERE actor_id = 'letan' AND log_date IN ('2026-10-04', '2026-10-05');
+WHERE actor_id = 'letan' AND log_date IN ('2026-11-05', '2026-12-05');
 
 
 -- ==============================================================================================
@@ -164,21 +164,21 @@ WHERE actor_id = 'letan' AND log_date IN ('2026-10-04', '2026-10-05');
 -- Mã hành động là giá trị action của @Audited trong backend (LOCK, CANCEL, PAY_CASH, DEDUCT_STOCK...)
 -- ==============================================================================================
 
--- 5.1 Các lần KHÓA BỆNH ÁN (LOCK) trong ngày 2026-10-05
--- API tương ứng: GET /api/admin/audit-logs?action=LOCK&date=2026-10-05
+-- 5.1 Các lần KHÓA BỆNH ÁN (LOCK) trong ngày 2026-12-05
+-- API tương ứng: GET /api/admin/audit-logs?action=LOCK&date=2026-12-05
 SELECT action_time,
        actor_id,
        entity_type,
        entity_id,
        summary
 FROM audit_logs_by_action
-WHERE action_type = 'LOCK' AND log_date = '2026-10-05';
+WHERE action_type = 'LOCK' AND log_date = '2026-12-05';
 
--- 5.2 Các lần HỦY (CANCEL: hủy hóa đơn hoặc hủy lịch hẹn) trong ngày 2026-10-05
+-- 5.2 Các lần HỦY (CANCEL: hủy hóa đơn hoặc hủy lịch hẹn) trong ngày 2026-11-18
 SELECT action_time,
        actor_id,
        entity_type,
        entity_id,
        summary
 FROM audit_logs_by_action
-WHERE action_type = 'CANCEL' AND log_date = '2026-10-05';
+WHERE action_type = 'CANCEL' AND log_date = '2026-11-18';

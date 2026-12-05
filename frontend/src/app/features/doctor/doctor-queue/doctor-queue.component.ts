@@ -224,7 +224,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
         border-radius: 8px;
         font-size: 0.85rem;
         font-weight: 600;
-        color: #5B6672;
+        color: #2E3A47;
         cursor: pointer;
         transition: all 0.15s ease;
 
@@ -257,7 +257,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
           background: #F4EFEB;
           padding: 12px 18px;
           text-align: left;
-          color: #5B6672;
+          color: #2E3A47;
           font-weight: 600;
           font-size: 0.82rem;
           border-bottom: 1px solid #E4DED2;

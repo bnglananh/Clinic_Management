@@ -280,7 +280,8 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
         align-items: center;
         gap: 8px;
         font-size: 0.84rem;
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
 
         .dot {
           color: #7A571B;
@@ -291,7 +292,8 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
         background: transparent;
         border: none;
         font-size: 1.25rem;
-        color: #8C96A2;
+        color: #3D4A59;
+        font-weight: 500;
         cursor: pointer;
         padding: 6px;
         border-radius: 8px;
@@ -355,7 +357,7 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
         th {
           background: #FAF8F5;
           padding: 8px 12px;
-          color: #5B6672;
+          color: #2E3A47;
           font-weight: 600;
           border-bottom: 1px solid #E4DED2;
           position: sticky;
@@ -412,7 +414,8 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
         display: flex;
         justify-content: space-between;
         font-size: 0.84rem;
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
       }
 
       .summary-total-line {
@@ -489,7 +492,8 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
 
       .m-sub {
         font-size: 0.72rem;
-        color: #8C96A2;
+        color: #3D4A59;
+        font-weight: 500;
       }
 
       // Cash Flow
@@ -539,7 +543,7 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
         right: 14px;
         font-size: 1.1rem;
         font-weight: 600;
-        color: #8C96A2;
+        color: #3D4A59;
       }
 
       .quick-cash-pills {
@@ -555,7 +559,7 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
         padding: 5px 10px;
         font-size: 0.76rem;
         font-weight: 600;
-        color: #5B6672;
+        color: #2E3A47;
         cursor: pointer;
         transition: all 0.2s ease;
 
@@ -620,7 +624,8 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
 
       .qr-desc {
         font-size: 0.74rem;
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
         line-height: 1.4;
 
         p {

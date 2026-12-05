@@ -40,6 +40,18 @@ public class MedicalRecordController {
     // Tra cứu chi tiết hồ sơ khám
     // =========================================================================
 
+    /** Lịch sử bệnh án đã ký của bác sĩ đang đăng nhập (họ tên lấy từ JWT). */
+    @GetMapping("/doctor/me")
+    public ResponseEntity<ApiResponse<List<MedicalRecordDto>>> getMyRecords(
+            org.springframework.security.core.Authentication auth) {
+        String fullName = null;
+        if (auth != null && auth.getPrincipal() instanceof org.springframework.security.oauth2.jwt.Jwt jwt) {
+            fullName = jwt.getClaimAsString("name");
+        }
+        List<MedicalRecordDto> list = medicalRecordService.getLockedRecordsByDoctor(fullName);
+        return ResponseEntity.ok(ApiResponse.success(list, "Lấy lịch sử bệnh án của bác sĩ thành công"));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<MedicalRecordDto>> getRecordById(@PathVariable String id) {
         MedicalRecordDto record = medicalRecordService.getRecordById(id);

@@ -362,7 +362,7 @@ interface MenuItem {
 
         .search-icon {
           font-size: 0.875rem;
-          color: #8C96A2;
+          color: #3D4A59;
         }
 
         .search-input {
@@ -374,7 +374,7 @@ interface MenuItem {
           color: #1C2733;
 
           &::placeholder {
-            color: #8C96A2;
+            color: #3D4A59;
           }
         }
 
@@ -384,7 +384,7 @@ interface MenuItem {
           background: #F6F3EC;
           border: 1px solid #E4DED2;
           border-radius: 4px;
-          color: #5B6672;
+          color: #2E3A47;
           font-weight: 600;
         }
       }
@@ -461,13 +461,15 @@ interface MenuItem {
 
         .user-department {
           font-size: 0.75rem;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
         }
 
         .logout-btn {
           background: transparent;
           border: none;
-          color: #8C96A2;
+          color: #3D4A59;
+          font-weight: 500;
           font-size: 1.2rem;
           cursor: pointer;
           padding: 4px;

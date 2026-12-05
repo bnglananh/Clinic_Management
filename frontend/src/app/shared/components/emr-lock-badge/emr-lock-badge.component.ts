@@ -207,7 +207,8 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
 
         .lock-sub {
           font-size: 0.7rem;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
         }
 
         .live-dot {
@@ -304,7 +305,8 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
 
         .m-sub {
           font-size: 0.74rem;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
         }
       }
 
@@ -418,13 +420,15 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
 
             .tl-time {
               font-size: 0.72rem;
-              color: #8C96A2;
+              color: #3D4A59;
+              font-weight: 500;
             }
           }
 
           .tl-desc {
             font-size: 0.8rem;
-            color: #5B6672;
+            color: #2E3A47;
+            font-weight: 500;
             margin: 0;
           }
 

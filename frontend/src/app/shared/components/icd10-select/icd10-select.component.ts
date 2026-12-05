@@ -128,7 +128,7 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
         }
 
         .search-icon {
-          color: #8C96A2;
+          color: #3D4A59;
           font-size: 0.95rem;
           margin-right: 8px;
         }
@@ -146,7 +146,8 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
         .clear-btn {
           border: none;
           background: transparent;
-          color: #8C96A2;
+          color: #3D4A59;
+          font-weight: 500;
           cursor: pointer;
           font-size: 0.85rem;
           padding: 4px;
@@ -173,7 +174,7 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
       .dropdown-header {
         font-size: 0.7rem;
         font-weight: 700;
-        color: #8C96A2;
+        color: #3D4A59;
         padding: 8px 12px;
         border-bottom: 1px solid #F0EAE1;
         letter-spacing: 0.05em;
@@ -221,7 +222,8 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
 
           .item-name-en {
             font-size: 0.75rem;
-            color: #8C96A2;
+            color: #3D4A59;
+            font-weight: 500;
             font-style: italic;
           }
         }
@@ -261,7 +263,7 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
           border-radius: 6px;
           letter-spacing: 0.04em;
           background: #EAE6DF;
-          color: #5B6672;
+          color: #2E3A47;
 
           &.primary {
             background: #0E4A55;
@@ -334,7 +336,8 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
         background: #FAF8F5;
         border: 1px dashed #D5CDBD;
         border-radius: 10px;
-        color: #8C96A2;
+        color: #3D4A59;
+        font-weight: 500;
         font-size: 0.85rem;
 
         .empty-icon {

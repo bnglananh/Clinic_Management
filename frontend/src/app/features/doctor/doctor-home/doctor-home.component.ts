@@ -292,7 +292,8 @@ import { MedicalService } from '../../../core/services/medical.service';
 
       .patient-meta {
         font-size: 0.85rem;
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
       }
 
       .allergy-alert {
@@ -332,7 +333,7 @@ import { MedicalService } from '../../../core/services/medical.service';
 
         .v-label {
           font-size: 0.75rem;
-          color: #8C96A2;
+          color: #3D4A59;
           font-weight: 500;
         }
 
@@ -345,7 +346,8 @@ import { MedicalService } from '../../../core/services/medical.service';
 
         .v-unit {
           font-size: 0.72rem;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
         }
       }
 
@@ -426,7 +428,8 @@ import { MedicalService } from '../../../core/services/medical.service';
           p {
             margin: 0;
             font-size: 0.78rem;
-            color: #5B6672;
+            color: #2E3A47;
+            font-weight: 500;
             line-height: 1.4;
           }
         }

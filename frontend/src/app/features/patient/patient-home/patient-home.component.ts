@@ -1,10 +1,10 @@
-import { Component, inject, signal, computed } from '@angular/core';
+import { Component, DestroyRef, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../core/services/auth.service';
 import { QueueService } from '../../../core/services/queue.service';
-import { StatusTagComponent } from '../../../shared/components/status-tag/status-tag.component';
+import { StatusTagComponent, SupportedStatus } from '../../../shared/components/status-tag/status-tag.component';
 import { ClinicIconComponent, ClinicIconName } from '../../../shared/components/clinic-icon/clinic-icon.component';
 import { VndCurrencyPipe } from '../../../shared/pipes/vnd-currency.pipe';
 
@@ -72,21 +72,22 @@ interface EquipmentItem {
       </div>
 
       <!-- 2. Active Appointment & Realtime Queue Card (Prominent Card) -->
+      @if (todayTicket(); as t) {
       <div class="active-appointment-card clinic-card">
         <div class="card-badge-line">
           <span class="live-pill">
             <span class="pulse-dot"></span>
             LƯỢT KHÁM HÔM NAY (REALTIME)
           </span>
-          <app-status-tag status="WAITING"></app-status-tag>
+          <app-status-tag [status]="t.status"></app-status-tag>
         </div>
 
         <div class="appointment-content-grid">
           <!-- Big Number Ticket -->
           <div class="ticket-big-box">
             <span class="ticket-label">SỐ THỨ TỰ CỦA BẠN</span>
-            <span class="ticket-number font-serif pulse-gold">{{ todayTicket().number }}</span>
-            <span class="ticket-sub">Dự kiến gọi vào khám lúc: <strong>{{ todayTicket().estimatedTime }}</strong></span>
+            <span class="ticket-number font-serif pulse-gold">{{ t.number }}</span>
+            <span class="ticket-sub">Dự kiến gọi vào khám lúc: <strong>{{ t.estimatedTime }}</strong></span>
           </div>
 
           <!-- Appointment Details -->
@@ -97,7 +98,7 @@ interface EquipmentItem {
               </span>
               <div class="d-text">
                 <span class="d-label">Chuyên khoa & Phòng khám:</span>
-                <span class="d-val">{{ todayTicket().room }}</span>
+                <span class="d-val">{{ t.room }}</span>
               </div>
             </div>
 
@@ -107,7 +108,7 @@ interface EquipmentItem {
               </span>
               <div class="d-text">
                 <span class="d-label">Bác sĩ phụ trách:</span>
-                <span class="d-val">{{ todayTicket().doctor }}</span>
+                <span class="d-val">{{ t.doctor }}</span>
               </div>
             </div>
 
@@ -117,7 +118,7 @@ interface EquipmentItem {
               </span>
               <div class="d-text">
                 <span class="d-label">Tình trạng hàng đợi hiện tại:</span>
-                <span class="d-val text-teal">Phòng đang khám số <strong>{{ todayTicket().currentCalling }}</strong> (Còn {{ todayTicket().peopleAhead }} người nữa tới lượt bạn)</span>
+                <span class="d-val text-teal">Phòng đang khám số <strong>{{ t.currentCalling }}</strong> (Còn {{ t.peopleAhead }} người nữa tới lượt bạn)</span>
               </div>
             </div>
           </div>
@@ -132,6 +133,7 @@ interface EquipmentItem {
           </div>
         </div>
       </div>
+      }
 
       <!-- 3. Quick Features 4-Grid -->
       <div class="features-4-grid">
@@ -592,7 +594,7 @@ interface EquipmentItem {
         font-size: 0.7rem;
         font-weight: 700;
         letter-spacing: 0.08em;
-        color: #718096;
+        color: #3D4A59;
         margin-bottom: 4px;
       }
 
@@ -605,7 +607,8 @@ interface EquipmentItem {
 
       .ticket-sub {
         font-size: 0.78rem;
-        color: #718096;
+        color: #3D4A59;
+        font-weight: 500;
         margin-top: 6px;
 
         strong {
@@ -643,7 +646,8 @@ interface EquipmentItem {
 
       .d-label {
         font-size: 0.74rem;
-        color: #718096;
+        color: #3D4A59;
+        font-weight: 500;
       }
 
       .d-val {
@@ -684,7 +688,7 @@ interface EquipmentItem {
 
       .btn-ticket-reschedule {
         background: transparent;
-        color: #718096;
+        color: #3D4A59;
         border: 1px solid #CBD5E0;
         padding: 8px 18px;
         border-radius: 8px;
@@ -752,7 +756,8 @@ interface EquipmentItem {
 
       .f-desc {
         font-size: 0.82rem;
-        color: #718096;
+        color: #3D4A59;
+        font-weight: 500;
         line-height: 1.45;
         margin: 0 0 16px 0;
         flex: 1;
@@ -806,7 +811,8 @@ interface EquipmentItem {
 
       .section-sub-desc {
         font-size: 0.9rem;
-        color: #718096;
+        color: #3D4A59;
+        font-weight: 500;
         line-height: 1.5;
         margin: 0;
       }
@@ -884,7 +890,7 @@ interface EquipmentItem {
         left: 12px;
         top: 50%;
         transform: translateY(-50%);
-        color: #718096;
+        color: #3D4A59;
         pointer-events: none;
       }
 
@@ -912,7 +918,7 @@ interface EquipmentItem {
         transform: translateY(-50%);
         background: none;
         border: none;
-        color: #A0AEC0;
+        color: #4A5568;
         cursor: pointer;
         font-size: 0.8rem;
       }
@@ -1008,7 +1014,8 @@ interface EquipmentItem {
 
       .svc-desc {
         font-size: 0.83rem;
-        color: #718096;
+        color: #3D4A59;
+        font-weight: 500;
         line-height: 1.45;
         margin: 0 0 14px 0;
         display: -webkit-box;
@@ -1028,7 +1035,8 @@ interface EquipmentItem {
         align-items: center;
         gap: 6px;
         font-size: 0.78rem;
-        color: #718096;
+        color: #3D4A59;
+        font-weight: 500;
       }
 
       .svc-card-footer {
@@ -1048,7 +1056,8 @@ interface EquipmentItem {
 
       .price-lbl {
         font-size: 0.68rem;
-        color: #718096;
+        color: #3D4A59;
+        font-weight: 500;
         letter-spacing: 0.05em;
         text-transform: uppercase;
       }
@@ -1188,14 +1197,15 @@ interface EquipmentItem {
       .eq-highlight {
         font-size: 0.84rem;
         font-weight: 600;
-        color: #4A5568;
+        color: #2D3748;
         margin: 0 0 8px 0;
         line-height: 1.4;
       }
 
       .eq-desc {
         font-size: 0.82rem;
-        color: #718096;
+        color: #3D4A59;
+        font-weight: 500;
         line-height: 1.45;
         margin: 0 0 16px 0;
         flex: 1;
@@ -1296,7 +1306,8 @@ interface EquipmentItem {
 
       .doc-title {
         font-size: 0.8rem;
-        color: #718096;
+        color: #3D4A59;
+        font-weight: 500;
         margin-bottom: 14px;
         display: block;
       }
@@ -1309,7 +1320,8 @@ interface EquipmentItem {
         align-items: center;
         gap: 8px;
         font-size: 0.78rem;
-        color: #4A5568;
+        color: #2D3748;
+        font-weight: 500;
         margin-bottom: 16px;
       }
 
@@ -1392,7 +1404,8 @@ interface EquipmentItem {
 
       .step-desc {
         font-size: 0.8rem;
-        color: #718096;
+        color: #3D4A59;
+        font-weight: 500;
         line-height: 1.45;
         margin: 0;
       }
@@ -1493,15 +1506,38 @@ export class PatientHomeComponent {
 
   currentUser = this.authService.currentUser;
 
-  todayTicket = signal({
-    number: 'A-015',
-    status: 'WAITING' as const,
-    estimatedTime: '09:30',
-    room: 'Khoa Tim Mạch • Phòng Khám Nội 101 (Tầng 1)',
-    doctor: 'TS.BS Trần Minh Hoàng (Chuyên khoa II)',
-    currentCalling: 'A-012',
-    peopleAhead: 2,
-  });
+  /** Lượt khám hôm nay lấy từ GET /api/queue/patient/{id}/active; null khi chưa được check-in. */
+  todayTicket = signal<{
+    number: string;
+    status: SupportedStatus;
+    estimatedTime: string;
+    room: string;
+    doctor: string;
+    currentCalling: string;
+    peopleAhead: number;
+  } | null>(null);
+
+  constructor() {
+    const load = () =>
+      this.queueService.getMyActiveTicket().subscribe((t) =>
+        this.todayTicket.set(
+          t
+            ? {
+                number: t.ticketNumber,
+                status: t.status,
+                estimatedTime: t.estimatedTime || '—',
+                room: t.roomName,
+                doctor: t.doctorName || 'Bác sĩ phòng khám',
+                currentCalling: t.currentCallingNumber || '—',
+                peopleAhead: t.peopleAhead ?? 0,
+              }
+            : null
+        )
+      );
+    load();
+    const timer = setInterval(load, 15000);
+    inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  }
 
   serviceCategories = [
     { key: 'ALL', label: 'Tất cả' },

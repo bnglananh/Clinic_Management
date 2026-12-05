@@ -1560,7 +1560,7 @@ interface PublicDoctor {
         box-shadow: 0 4px 16px rgba(28, 39, 51, 0.05);
 
         .btn-subtext {
-          color: #4A5968;
+          color: #2E3A47;
           font-weight: 500;
         }
 
@@ -1741,7 +1741,8 @@ interface PublicDoctor {
 
           .r-doc {
             font-size: 0.7rem;
-            color: #5B6672;
+            color: #2E3A47;
+            font-weight: 500;
           }
         }
 
@@ -1757,7 +1758,8 @@ interface PublicDoctor {
 
             .r-stt-label {
               font-size: 0.6rem;
-              color: #8C96A2;
+              color: #3D4A59;
+              font-weight: 500;
               text-transform: uppercase;
               letter-spacing: 0.03em;
             }
@@ -2033,7 +2035,8 @@ interface PublicDoctor {
 
         .services-lead-desc {
           font-size: 0.96rem;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
           line-height: 1.6;
           margin: 0 0 16px 0;
         }
@@ -2085,7 +2088,7 @@ interface PublicDoctor {
         border-radius: 999px;
         font-size: 0.8125rem;
         font-weight: 600;
-        color: #5B6672;
+        color: #2E3A47;
         cursor: pointer;
         display: inline-flex;
         align-items: center;
@@ -2170,7 +2173,7 @@ interface PublicDoctor {
           }
 
           .search-prefix-icon {
-            color: #8C96A2;
+            color: #3D4A59;
             display: inline-flex;
             align-items: center;
             flex-shrink: 0;
@@ -2205,14 +2208,15 @@ interface PublicDoctor {
             }
 
             &::placeholder {
-              color: #8C96A2;
+              color: #3D4A59;
             }
           }
 
           .search-clear-inline-btn {
             background: transparent;
             border: none;
-            color: #8C96A2;
+            color: #3D4A59;
+            font-weight: 500;
             cursor: pointer;
             padding: 4px;
             border-radius: 50%;
@@ -2430,7 +2434,8 @@ interface PublicDoctor {
 
         .svc-card-desc {
           font-size: 14px;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
           line-height: 1.6;
           margin: 0;
           display: -webkit-box;
@@ -2459,7 +2464,7 @@ interface PublicDoctor {
 
           .meta-chip {
             background: #F6F3EC;
-            color: #5B6672;
+            color: #2E3A47;
             font-size: 13px;
             font-weight: 500;
             padding: 5px 11px;
@@ -2553,7 +2558,7 @@ interface PublicDoctor {
           .price-eyebrow-label {
             font-size: 11px;
             font-weight: 600;
-            color: #5B6672;
+            color: #2E3A47;
             letter-spacing: 0.06em;
             text-transform: uppercase;
           }
@@ -2667,7 +2672,8 @@ interface PublicDoctor {
 
         .empty-desc {
           font-size: 0.875rem;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
           line-height: 1.6;
           margin: 0 0 18px 0;
         }
@@ -3027,7 +3033,7 @@ interface PublicDoctor {
 
         .c-label {
           font-size: 0.78rem;
-          color: #4A5968;
+          color: #2E3A47;
           font-weight: 600;
         }
 

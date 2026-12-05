@@ -1,4 +1,5 @@
-import { Component, signal, computed, OnDestroy, OnInit } from '@angular/core';
+import { Component, signal, computed, inject, OnDestroy, OnInit } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -26,6 +27,77 @@ export interface ClinicRoomStation {
   calledAt: string;
   totalWaitingCount: number;
   upcomingTickets: UpcomingTicket[];
+}
+
+interface LobbyBoardTicket {
+  ticketNumber: string;
+  patientCodeHidden: string;
+  estimatedTime: string | null;
+  priority: string;
+  status: string;
+}
+
+interface LobbyBoardRoom {
+  roomName: string;
+  doctorName: string | null;
+  currentTicket: string | null;
+  currentSince: string | null;
+  waiting: LobbyBoardTicket[];
+  waitingResults: number;
+  completed: number;
+}
+
+interface RoomInfo {
+  id: string;
+  roomCode: string;
+  roomName: string;
+  specialty: string;
+  location: string;
+  doctorName: string;
+}
+
+/** Các buồng khám của phòng khám (khớp staff_accounts / doctor_schedules trong MongoDB). */
+const ROOMS: RoomInfo[] = [
+  { id: 'room-101', roomCode: 'P.101', roomName: 'Phòng Khám Nội 101', specialty: 'Khám Tim Mạch', location: 'Tầng 1 - Khu A', doctorName: 'TS.BS Trần Minh Hoàng' },
+  { id: 'room-102', roomCode: 'P.102', roomName: 'Phòng Khám Nội 102', specialty: 'Khám Nội Tổng Quát', location: 'Tầng 1 - Khu A', doctorName: 'ThS.BS Nguyễn Thị Mai Lan' },
+  { id: 'room-202', roomCode: 'P.202', roomName: 'Phòng Khám Tiêu Hóa 202', specialty: 'Khám Tiêu Hóa', location: 'Tầng 2 - Khu B', doctorName: 'BS.CKI Lê Quốc Hưng' },
+  { id: 'room-104', roomCode: 'P.104', roomName: 'Phòng Tai Mũi Họng 104', specialty: 'Khám Tai Mũi Họng', location: 'Tầng 1 - Khu B', doctorName: 'TS.BS Phạm Đức Trí' },
+];
+
+function seriesOf(roomName: string): string {
+  const n = roomName.toLowerCase();
+  if (n.includes('tai mũi họng')) return 'B';
+  if (n.includes('tiêu hóa')) return 'C';
+  return 'A';
+}
+
+function buildStation(info: RoomInfo, board: LobbyBoardRoom | undefined): ClinicRoomStation {
+  const waiting = board?.waiting ?? [];
+  // Không có ai đang khám -> phòng đang mời số đầu tiên trong hàng chờ
+  const calling = !board?.currentTicket && waiting.length > 0;
+  const current = board?.currentTicket ?? (calling ? waiting[0].ticketNumber : '—');
+  const queue = calling ? waiting.slice(1) : waiting;
+  return {
+    id: info.id,
+    roomCode: info.roomCode,
+    roomName: info.roomName,
+    specialty: info.specialty,
+    category: 'KHAM_BENH',
+    doctorName: board?.doctorName ?? info.doctorName,
+    location: info.location,
+    seriesPrefix: seriesOf(info.roomName),
+    currentTicket: current,
+    status: calling ? 'CALLING' : 'SERVING',
+    calledAt: (calling ? waiting[0].estimatedTime : board?.currentSince) ?? '—',
+    totalWaitingCount: waiting.length,
+    upcomingTickets: queue.map((t, i) => ({
+      ticketNumber: t.ticketNumber,
+      patientCodeHidden: t.patientCodeHidden,
+      estimatedTime: t.estimatedTime ?? '—',
+      status: i === 0 || t.status === 'RESULTS_READY' ? 'READY' : 'WAITING',
+      waitOrder: i + 1,
+    })),
+  };
 }
 
 @Component({
@@ -1360,375 +1432,38 @@ export class LobbyDisplayComponent implements OnInit, OnDestroy {
   private timerInterval?: ReturnType<typeof setInterval>;
   private autoRotateInterval?: ReturnType<typeof setInterval>;
 
-  // Dữ liệu độc lập theo từng loại phòng khám (Nghiệp vụ tách biệt số, không gộp số)
-  allStations: ClinicRoomStation[] = [
-    {
-      id: 'room-101',
-      roomCode: 'P.101',
-      roomName: 'Phòng Khám Nội 101',
-      specialty: 'Khám Tim Mạch',
-      category: 'KHAM_BENH',
-      doctorName: 'TS.BS Trần Minh Hoàng',
-      location: 'Tầng 1 - Khu A',
-      seriesPrefix: 'A',
-      currentTicket: 'A011',
-      status: 'CALLING',
-      calledAt: '08:42',
-      totalWaitingCount: 5,
-      upcomingTickets: [
-        {
-          ticketNumber: 'A012',
-          patientCodeHidden: 'BN-***89',
-          estimatedTime: '08:55',
-          status: 'READY',
-          waitOrder: 1,
-        },
-        {
-          ticketNumber: 'A013',
-          patientCodeHidden: 'BN-***12',
-          estimatedTime: '09:10',
-          status: 'WAITING',
-          waitOrder: 2,
-        },
-        {
-          ticketNumber: 'A014',
-          patientCodeHidden: 'BN-***45',
-          estimatedTime: '09:25',
-          status: 'WAITING',
-          waitOrder: 3,
-        },
-        {
-          ticketNumber: 'A015',
-          patientCodeHidden: 'BN-***77',
-          estimatedTime: '09:40',
-          status: 'WAITING',
-          waitOrder: 4,
-        },
-        {
-          ticketNumber: 'A016',
-          patientCodeHidden: 'BN-***91',
-          estimatedTime: '09:55',
-          status: 'WAITING',
-          waitOrder: 5,
-        },
-      ],
-    },
-    {
-      id: 'room-102',
-      roomCode: 'P.102',
-      roomName: 'Phòng Khám Nội 102',
-      specialty: 'Khám Nội Tổng Quát',
-      category: 'KHAM_BENH',
-      doctorName: 'ThS.BS Lê Hồng Phúc',
-      location: 'Tầng 1 - Khu A',
-      seriesPrefix: 'B',
-      currentTicket: 'B005',
-      status: 'SERVING',
-      calledAt: '08:35',
-      totalWaitingCount: 5,
-      upcomingTickets: [
-        {
-          ticketNumber: 'B006',
-          patientCodeHidden: 'BN-***23',
-          estimatedTime: '08:50',
-          status: 'READY',
-          waitOrder: 1,
-        },
-        {
-          ticketNumber: 'B007',
-          patientCodeHidden: 'BN-***67',
-          estimatedTime: '09:05',
-          status: 'WAITING',
-          waitOrder: 2,
-        },
-        {
-          ticketNumber: 'B008',
-          patientCodeHidden: 'BN-***88',
-          estimatedTime: '09:20',
-          status: 'WAITING',
-          waitOrder: 3,
-        },
-        {
-          ticketNumber: 'B009',
-          patientCodeHidden: 'BN-***04',
-          estimatedTime: '09:35',
-          status: 'WAITING',
-          waitOrder: 4,
-        },
-        {
-          ticketNumber: 'B010',
-          patientCodeHidden: 'BN-***39',
-          estimatedTime: '09:50',
-          status: 'WAITING',
-          waitOrder: 5,
-        },
-      ],
-    },
-    {
-      id: 'room-103',
-      roomCode: 'P.103',
-      roomName: 'Phòng Khám Nội 103',
-      specialty: 'Khám Tiêu Hóa - Gan Mật',
-      category: 'KHAM_BENH',
-      doctorName: 'BSCKII Nguyễn Hoàng Long',
-      location: 'Tầng 1 - Khu A',
-      seriesPrefix: 'C',
-      currentTicket: 'C002',
-      status: 'CALLING',
-      calledAt: '08:40',
-      totalWaitingCount: 4,
-      upcomingTickets: [
-        {
-          ticketNumber: 'C003',
-          patientCodeHidden: 'BN-***18',
-          estimatedTime: '08:55',
-          status: 'READY',
-          waitOrder: 1,
-        },
-        {
-          ticketNumber: 'C004',
-          patientCodeHidden: 'BN-***52',
-          estimatedTime: '09:10',
-          status: 'WAITING',
-          waitOrder: 2,
-        },
-        {
-          ticketNumber: 'C005',
-          patientCodeHidden: 'BN-***76',
-          estimatedTime: '09:25',
-          status: 'WAITING',
-          waitOrder: 3,
-        },
-        {
-          ticketNumber: 'C006',
-          patientCodeHidden: 'BN-***99',
-          estimatedTime: '09:40',
-          status: 'WAITING',
-          waitOrder: 4,
-        },
-      ],
-    },
-    {
-      id: 'room-201',
-      roomCode: 'P.201',
-      roomName: 'Phòng Khám Tai Mũi Họng 201',
-      specialty: 'Khám Tai Mũi Họng & Nội Soi',
-      category: 'KHAM_BENH',
-      doctorName: 'BSCKI Phạm Thu Thảo',
-      location: 'Tầng 2 - Khu B',
-      seriesPrefix: 'H',
-      currentTicket: 'H008',
-      status: 'CALLING',
-      calledAt: '08:43',
-      totalWaitingCount: 4,
-      upcomingTickets: [
-        {
-          ticketNumber: 'H009',
-          patientCodeHidden: 'BN-***31',
-          estimatedTime: '08:58',
-          status: 'READY',
-          waitOrder: 1,
-        },
-        {
-          ticketNumber: 'H010',
-          patientCodeHidden: 'BN-***74',
-          estimatedTime: '09:12',
-          status: 'WAITING',
-          waitOrder: 2,
-        },
-        {
-          ticketNumber: 'H011',
-          patientCodeHidden: 'BN-***85',
-          estimatedTime: '09:26',
-          status: 'WAITING',
-          waitOrder: 3,
-        },
-        {
-          ticketNumber: 'H012',
-          patientCodeHidden: 'BN-***19',
-          estimatedTime: '09:40',
-          status: 'WAITING',
-          waitOrder: 4,
-        },
-      ],
-    },
-    {
-      id: 'room-202',
-      roomCode: 'P.202',
-      roomName: 'Phòng Khám Nhi 202',
-      specialty: 'Khám Nhi Khoa & Tiêm Ngừa',
-      category: 'KHAM_BENH',
-      doctorName: 'BS. Nguyễn Mai Trang',
-      location: 'Tầng 2 - Khu B',
-      seriesPrefix: 'N',
-      currentTicket: 'N004',
-      status: 'SERVING',
-      calledAt: '08:38',
-      totalWaitingCount: 4,
-      upcomingTickets: [
-        {
-          ticketNumber: 'N005',
-          patientCodeHidden: 'BN-***08',
-          estimatedTime: '08:52',
-          status: 'READY',
-          waitOrder: 1,
-        },
-        {
-          ticketNumber: 'N006',
-          patientCodeHidden: 'BN-***41',
-          estimatedTime: '09:06',
-          status: 'WAITING',
-          waitOrder: 2,
-        },
-        {
-          ticketNumber: 'N007',
-          patientCodeHidden: 'BN-***62',
-          estimatedTime: '09:20',
-          status: 'WAITING',
-          waitOrder: 3,
-        },
-        {
-          ticketNumber: 'N008',
-          patientCodeHidden: 'BN-***95',
-          estimatedTime: '09:34',
-          status: 'WAITING',
-          waitOrder: 4,
-        },
-      ],
-    },
-    {
-      id: 'room-s01',
-      roomCode: 'P.SA01',
-      roomName: 'Phòng Siêu Âm 01',
-      specialty: 'Siêu Âm Doppler Ổ Bụng & Tim',
-      category: 'CAN_LAM_SANG',
-      doctorName: 'ThS.BS Đặng Quốc Huy',
-      location: 'Tầng 2 - Cận Lâm Sàng',
-      seriesPrefix: 'S',
-      currentTicket: 'S008',
-      status: 'SERVING',
-      calledAt: '08:30',
-      totalWaitingCount: 4,
-      upcomingTickets: [
-        {
-          ticketNumber: 'S009',
-          patientCodeHidden: 'BN-***15',
-          estimatedTime: '08:50',
-          status: 'READY',
-          waitOrder: 1,
-        },
-        {
-          ticketNumber: 'S010',
-          patientCodeHidden: 'BN-***58',
-          estimatedTime: '09:05',
-          status: 'WAITING',
-          waitOrder: 2,
-        },
-        {
-          ticketNumber: 'S011',
-          patientCodeHidden: 'BN-***83',
-          estimatedTime: '09:20',
-          status: 'WAITING',
-          waitOrder: 3,
-        },
-        {
-          ticketNumber: 'S012',
-          patientCodeHidden: 'BN-***26',
-          estimatedTime: '09:35',
-          status: 'WAITING',
-          waitOrder: 4,
-        },
-      ],
-    },
-    {
-      id: 'room-xn',
-      roomCode: 'P.XN',
-      roomName: 'Phòng Xét Nghiệm Trung Tâm',
-      specialty: 'Lấy Mẫu Máu & Sinh Hóa Nước Tiểu',
-      category: 'CAN_LAM_SANG',
-      doctorName: 'KTV Trưởng CN. Hoàng Kim',
-      location: 'Tầng Trệt - Khu Xét Nghiệm',
-      seriesPrefix: 'X',
-      currentTicket: 'X014',
-      status: 'SERVING',
-      calledAt: '08:38',
-      totalWaitingCount: 5,
-      upcomingTickets: [
-        {
-          ticketNumber: 'X015',
-          patientCodeHidden: 'BN-***02',
-          estimatedTime: '08:45',
-          status: 'READY',
-          waitOrder: 1,
-        },
-        {
-          ticketNumber: 'X016',
-          patientCodeHidden: 'BN-***35',
-          estimatedTime: '08:52',
-          status: 'WAITING',
-          waitOrder: 2,
-        },
-        {
-          ticketNumber: 'X017',
-          patientCodeHidden: 'BN-***71',
-          estimatedTime: '09:00',
-          status: 'WAITING',
-          waitOrder: 3,
-        },
-        {
-          ticketNumber: 'X018',
-          patientCodeHidden: 'BN-***93',
-          estimatedTime: '09:08',
-          status: 'WAITING',
-          waitOrder: 4,
-        },
-        {
-          ticketNumber: 'X019',
-          patientCodeHidden: 'BN-***16',
-          estimatedTime: '09:15',
-          status: 'WAITING',
-          waitOrder: 5,
-        },
-      ],
-    },
-    {
-      id: 'room-ecg',
-      roomCode: 'P.ECG',
-      roomName: 'Phòng Đo Điện Tim (ECG)',
-      specialty: 'Đo Điện Tâm Đồ 12 Chuyển Đạo',
-      category: 'CAN_LAM_SANG',
-      doctorName: 'ĐD. Phan Bảo Trâm',
-      location: 'Tầng 1 - Cận Lâm Sàng',
-      seriesPrefix: 'E',
-      currentTicket: 'E003',
-      status: 'CALLING',
-      calledAt: '08:44',
-      totalWaitingCount: 3,
-      upcomingTickets: [
-        {
-          ticketNumber: 'E004',
-          patientCodeHidden: 'BN-***48',
-          estimatedTime: '08:55',
-          status: 'READY',
-          waitOrder: 1,
-        },
-        {
-          ticketNumber: 'E005',
-          patientCodeHidden: 'BN-***79',
-          estimatedTime: '09:05',
-          status: 'WAITING',
-          waitOrder: 2,
-        },
-        {
-          ticketNumber: 'E006',
-          patientCodeHidden: 'BN-***07',
-          estimatedTime: '09:15',
-          status: 'WAITING',
-          waitOrder: 3,
-        },
-      ],
-    },
-  ];
+  private http = inject(HttpClient);
+  private boardInterval?: ReturnType<typeof setInterval>;
+
+  /** Bảng gọi số lấy từ hàng đợi thật trong ngày (GET /api/queue/board, công khai, đã che mã bệnh nhân). */
+  private stationsSignal = signal<ClinicRoomStation[]>(ROOMS.map((r) => buildStation(r, undefined)));
+
+  get allStations(): ClinicRoomStation[] {
+    return this.stationsSignal();
+  }
+
+  loadBoard(): void {
+    this.http.get<{ data: LobbyBoardRoom[] }>('/api/queue/board').subscribe({
+      next: (res) => {
+        const board = res.data ?? [];
+        const known = ROOMS.map((r) =>
+          buildStation(r, board.find((b) => b.roomName.toLowerCase() === r.roomName.toLowerCase()))
+        );
+        const extra = board
+          .filter((b) => !ROOMS.some((r) => r.roomName.toLowerCase() === b.roomName.toLowerCase()))
+          .map((b, i) =>
+            buildStation(
+              { id: 'room-x' + i, roomCode: '—', roomName: b.roomName, specialty: b.roomName, location: '—', doctorName: b.doctorName ?? '—' },
+              b
+            )
+          );
+        this.stationsSignal.set([...known, ...extra]);
+      },
+      error: () => {
+        /* giữ dữ liệu đang hiển thị khi mất kết nối */
+      },
+    });
+  }
 
   filteredStations = computed(() => {
     const cat = this.selectedCategory();
@@ -1775,6 +1510,9 @@ export class LobbyDisplayComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     if (typeof window !== 'undefined') {
+      this.loadBoard();
+      this.boardInterval = setInterval(() => this.loadBoard(), 10000);
+
       // Clock timer
       this.timerInterval = setInterval(() => {
         this.currentTime.set(new Date().toLocaleTimeString('vi-VN'));
@@ -1786,6 +1524,9 @@ export class LobbyDisplayComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (this.boardInterval) {
+      clearInterval(this.boardInterval);
+    }
     if (this.timerInterval) {
       clearInterval(this.timerInterval);
     }

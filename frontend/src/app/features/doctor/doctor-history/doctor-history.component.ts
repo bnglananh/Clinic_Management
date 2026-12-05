@@ -272,7 +272,7 @@ import { MedicalRecord } from '../../../core/models/medical-record.model';
         }
 
         .search-icon {
-          color: #8C96A2;
+          color: #3D4A59;
           margin-right: 10px;
         }
 
@@ -288,7 +288,8 @@ import { MedicalRecord } from '../../../core/models/medical-record.model';
 
       .stats-summary {
         font-size: 0.9rem;
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
       }
 
       .history-table-card {
@@ -308,7 +309,7 @@ import { MedicalRecord } from '../../../core/models/medical-record.model';
           background: #F4EFEB;
           padding: 12px 16px;
           text-align: left;
-          color: #5B6672;
+          color: #2E3A47;
           font-weight: 600;
           font-size: 0.8rem;
           border-bottom: 1px solid #E4DED2;
@@ -432,7 +433,8 @@ import { MedicalRecord } from '../../../core/models/medical-record.model';
 
           .modal-sub {
             font-size: 0.75rem;
-            color: #5B6672;
+            color: #2E3A47;
+            font-weight: 500;
           }
         }
 
@@ -542,7 +544,8 @@ import { MedicalRecord } from '../../../core/models/medical-record.model';
         .amd-text {
           margin: 0;
           font-size: 0.82rem;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
         }
       }
 
@@ -599,6 +602,11 @@ export class DoctorHistoryComponent {
   private router = inject(Router);
 
   searchKeyword = '';
+
+  constructor() {
+    this.medicalService.loadDoctorHistory().subscribe();
+  }
+
   selectedRecord = signal<MedicalRecord | null>(null);
 
   // All completed records

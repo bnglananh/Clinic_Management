@@ -484,7 +484,7 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
           font-weight: 700;
           text-transform: uppercase;
           letter-spacing: 0.04em;
-          color: #5B6672;
+          color: #2E3A47;
         }
 
         .kpi-val {
@@ -496,7 +496,8 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
 
         .kpi-sub {
           font-size: 0.75rem;
-          color: #8C96A2;
+          color: #3D4A59;
+          font-weight: 500;
         }
 
         .kpi-icon {
@@ -543,7 +544,7 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
           left: 12px;
           top: 50%;
           transform: translateY(-50%);
-          color: #8C96A2;
+          color: #3D4A59;
         }
 
         .search-input {
@@ -565,7 +566,7 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
         border-radius: 999px;
         font-size: 0.8125rem;
         font-weight: 500;
-        color: #5B6672;
+        color: #2E3A47;
         cursor: pointer;
         transition: all 0.2s ease;
 
@@ -602,7 +603,7 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
 
         th {
           background: #F8F6F0;
-          color: #5B6672;
+          color: #2E3A47;
           font-size: 0.75rem;
           font-weight: 700;
           letter-spacing: 0.05em;
@@ -653,12 +654,14 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
 
       .drug-sub {
         font-size: 0.76rem;
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
       }
 
       .unit-badge {
         font-size: 0.78rem;
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
         background: #F6F3EC;
         padding: 2px 8px;
         border-radius: 6px;
@@ -675,7 +678,8 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
 
         .import-price {
           font-size: 0.72rem;
-          color: #8C96A2;
+          color: #3D4A59;
+          font-weight: 500;
         }
       }
 
@@ -691,13 +695,15 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
         }
 
         .expiry-date {
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
         }
       }
 
       .mfr-text {
         font-size: 0.8rem;
-        color: #5B6672;
+        color: #2E3A47;
+        font-weight: 500;
       }
 
       .status-pill {
@@ -812,7 +818,8 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
       .empty-state {
         text-align: center;
         padding: 48px 16px;
-        color: #8C96A2;
+        color: #3D4A59;
+        font-weight: 500;
         .empty-icon {
           font-size: 2.2rem;
           display: block;
@@ -865,7 +872,8 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
           border: none;
           font-size: 1.1rem;
           cursor: pointer;
-          color: #8C96A2;
+          color: #3D4A59;
+          font-weight: 500;
         }
       }
 

@@ -17,6 +17,24 @@ const REFRESH_INTERVAL_MS = 10_000;
  */
 const STAFF_ROLES: string[] = ['RECEPTIONIST', 'DOCTOR', 'ADMIN'];
 
+/** Tiến trình lượt khám của bệnh nhân (PatientQueueTrackingDto). */
+export interface PatientQueueTracking {
+  ticketId: string;
+  ticketNumber: string;
+  patientId: string;
+  patientCode: string;
+  patientName: string;
+  roomName: string;
+  doctorName?: string;
+  checkinTime: string;
+  estimatedTime?: string;
+  status: QueueStatus;
+  priority: PriorityLevel;
+  currentCallingNumber?: string;
+  peopleAhead: number;
+  stepperStep: number;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -115,7 +133,7 @@ export class QueueService {
    * Gọi bệnh nhân kế tiếp: chọn vé WAITING đầu tiên theo thứ tự hàng đợi của server,
    * cập nhật ngay trên giao diện rồi ghi trạng thái IN_PROGRESS xuống backend.
    */
-  callNextPatient(roomName = 'Phòng khám Nội 101'): QueueTicket | null {
+  callNextPatient(roomName = 'Phòng Khám Nội 101'): QueueTicket | null {
     const waiting =
       this.queueTicketsSignal().find((t) => t.status === 'WAITING' && t.roomName === roomName) ??
       this.queueTicketsSignal().find((t) => t.status === 'WAITING');
@@ -224,6 +242,21 @@ export class QueueService {
     return of(this.patchLocal({ ...ticket, arrivedAtDoor: !ticket.arrivedAtDoor }));
   }
 
+  /**
+   * Lượt khám hiện tại của bệnh nhân đang đăng nhập (GET /api/queue/patient/{id}/active):
+   * số thứ tự, số đang gọi trong phòng, số người phía trước. Không có lượt khám hôm nay thì trả về null.
+   */
+  getMyActiveTicket(): Observable<PatientQueueTracking | null> {
+    const user = this.auth.currentUser();
+    if (!user || !this.auth.isAuthenticated()) return of(null);
+    const d = new Date();
+    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    return unwrap(this.http.get<ApiResponse<PatientQueueTracking>>(`/api/queue/patient/${user.id}/active`)).pipe(
+      map((t) => (t && (t.checkinTime || '').startsWith(today) ? t : null)),
+      catchError(() => of(null))
+    );
+  }
+
   // ---------------------------------------------------------------------
 
   private loadQueue(): Observable<QueueTicket[]> {
@@ -233,7 +266,16 @@ export class QueueService {
       this.queueTicketsSignal.set([]);
       return of([]);
     }
-    return unwrap(this.http.get<ApiResponse<QueueTicket[]>>('/api/queue')).pipe(
+    // Chỉ lấy lượt tiếp đón trong ngày; bác sĩ chỉ thấy bệnh nhân được phân cho mình
+    const d = new Date();
+    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const user = this.auth.currentUser();
+    return unwrap(this.http.get<ApiResponse<QueueTicket[]>>('/api/queue', { params: { date: today } })).pipe(
+      map((list) =>
+        role === 'DOCTOR' && user
+          ? list.filter((t) => t.doctorId === user.id || (!t.doctorId && t.doctorName === user.fullName))
+          : list
+      ),
       map((list) => list.map((t) => ({ ...t, ...this.overlay.get(t.id) }))),
       tap((list) => {
         this.queueTicketsSignal.set(list);

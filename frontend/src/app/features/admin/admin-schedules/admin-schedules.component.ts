@@ -712,7 +712,7 @@ export interface WeekPeriod {
 
         .kpi-label {
           font-size: 0.75rem;
-          color: #718096;
+          color: #3D4A59;
           text-transform: uppercase;
           letter-spacing: 0.05em;
           font-weight: 600;
@@ -764,7 +764,7 @@ export interface WeekPeriod {
         border-radius: 999px;
         font-size: 0.8125rem;
         font-weight: 600;
-        color: #5B6672;
+        color: #2E3A47;
         cursor: pointer;
         transition: all 0.2s ease;
 
@@ -794,7 +794,7 @@ export interface WeekPeriod {
 
         .jump-label {
           font-size: 0.78rem;
-          color: #718096;
+          color: #3D4A59;
           font-weight: 600;
         }
 
@@ -829,7 +829,7 @@ export interface WeekPeriod {
           border-radius: 6px;
           font-size: 0.78rem;
           font-weight: 600;
-          color: #5B6672;
+          color: #2E3A47;
           cursor: pointer;
           transition: all 0.2s ease;
 
@@ -875,7 +875,7 @@ export interface WeekPeriod {
         .d-weekday {
           font-size: 0.75rem;
           font-weight: 700;
-          color: #5B6672;
+          color: #2E3A47;
           transition: color 0.15s ease;
         }
 
@@ -955,7 +955,7 @@ export interface WeekPeriod {
         .shift-filter-label {
           font-size: 0.75rem;
           font-weight: 600;
-          color: #718096;
+          color: #3D4A59;
           margin-right: 4px;
         }
 
@@ -969,7 +969,7 @@ export interface WeekPeriod {
           border-radius: 999px;
           font-size: 0.78rem;
           font-weight: 500;
-          color: #5B6672;
+          color: #2E3A47;
           cursor: pointer;
           transition: all 0.2s ease;
 
@@ -1018,14 +1018,14 @@ export interface WeekPeriod {
             background: #F2EFE8;
             font-size: 0.78rem;
             font-weight: 700;
-            color: #5B6672;
+            color: #2E3A47;
           }
 
           &.day-col-header {
             .day-header-top {
               font-size: 0.75rem;
               font-weight: 700;
-              color: #718096;
+              color: #3D4A59;
             }
             .day-header-bottom {
               font-size: 1.05rem;
@@ -1079,7 +1079,8 @@ export interface WeekPeriod {
           .shift-hours {
             display: block;
             font-size: 0.72rem;
-            color: #718096;
+            color: #3D4A59;
+            font-weight: 500;
             font-family: monospace;
           }
         }
@@ -1137,7 +1138,7 @@ export interface WeekPeriod {
           .status-toggle-btn {
             border: none;
             background: #E8E4DA;
-            color: #5B6672;
+            color: #2E3A47;
             padding: 1px 6px;
             border-radius: 4px;
             font-size: 0.65rem;
@@ -1155,7 +1156,8 @@ export interface WeekPeriod {
           display: flex;
           justify-content: space-between;
           font-size: 0.68rem;
-          color: #718096;
+          color: #3D4A59;
+          font-weight: 500;
         }
 
         .doc-card-load {
@@ -1187,7 +1189,7 @@ export interface WeekPeriod {
       .btn-cell-add-shift {
         border: 1px dashed #D4CEBF;
         background: transparent;
-        color: #8C96A2;
+        color: #3D4A59;
         padding: 4px 6px;
         border-radius: 4px;
         font-size: 0.68rem;
@@ -1246,7 +1248,7 @@ export interface WeekPeriod {
 
         .sch-date {
           font-size: 0.8125rem;
-          color: #8C96A2;
+          color: #3D4A59;
           font-weight: 600;
         }
       }
@@ -1302,7 +1304,8 @@ export interface WeekPeriod {
 
         .doc-specialty {
           font-size: 0.78rem;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
         }
       }
 
@@ -1329,7 +1332,8 @@ export interface WeekPeriod {
         }
 
         .cap-title {
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
         }
 
         .cap-numbers {
@@ -1387,7 +1391,7 @@ export interface WeekPeriod {
       .btn-toggle-leave {
         border: none;
         background: transparent;
-        color: #8C96A2;
+        color: #3D4A59;
         font-size: 0.75rem;
         font-weight: 600;
         cursor: pointer;
@@ -1416,7 +1420,8 @@ export interface WeekPeriod {
         }
 
         p {
-          color: #718096;
+          color: #3D4A59;
+          font-weight: 500;
           font-size: 0.88rem;
           max-width: 480px;
           margin-bottom: 8px;
@@ -1488,7 +1493,8 @@ export interface WeekPeriod {
           align-items: center;
           justify-content: center;
           cursor: pointer;
-          color: #5B6672;
+          color: #2E3A47;
+          font-weight: 500;
 
           &:hover {
             background: #EAE6DE;
@@ -1558,7 +1564,7 @@ export interface WeekPeriod {
           .btn-cancel {
             background: #FAF8F5;
             border: 1px solid #E4DED2;
-            color: #5B6672;
+            color: #2E3A47;
             padding: 8px 18px;
             border-radius: 8px;
             font-weight: 600;

@@ -132,6 +132,7 @@ class UserProfileAndNotificationControllerTest {
     @DisplayName("PATCH /api/notifications/NOTIF-01/read - Đánh dấu một thông báo là đã đọc")
     void testMarkNotificationAsRead() throws Exception {
         notifMockMvc.perform(patch("/api/notifications/NOTIF-01/read")
+                        .param("userId", "usr-pat-01")
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
