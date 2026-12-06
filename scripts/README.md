@@ -144,7 +144,21 @@ docker exec -i clinic-neo4j cypher-shell -u neo4j -p clinic12345 < scripts/04_ne
 
 ---
 
-## 📌 4. Khắc phục sự cố thường gặp
+## 🖥️ 4. Hướng dẫn truy vấn bằng công cụ GUI (4 CSDL NoSQL & API)
+
+Dựa trên cấu hình cổng kết nối trong `docker-compose.yml`, bạn có thể mở giao diện đồ họa (GUI) để xem dữ liệu và chạy trực tiếp các câu lệnh trong thư mục `scripts/`:
+
+| Hệ thống | Công cụ GUI khuyên dùng | Thông tin kết nối | Cách chạy truy vấn từ `scripts/` |
+|---|---|---|---|
+| **Neo4j** | **Neo4j Browser** (Web UI có sẵn) | URL: `http://localhost:7474`<br>Bolt: `bolt://localhost:7687`<br>User/Pass: `neo4j` / `clinic12345` | Dán trực tiếp các câu Cypher từ `04_neo4j_queries.cypher` vào thanh lệnh trên cùng để xem đồ thị node & relationship. |
+| **MongoDB** | **MongoDB Compass** hoặc Extension *MongoDB for VS Code* | Connection String:<br>`mongodb://127.0.0.1:27017/clinic_db` | Chọn DB `clinic_db`, dùng tab **Filter** / **Aggregations** hoặc mở tab **MONGOSH** tích hợp ở cuối Compass để dán script từ `01_mongodb_queries.js`. |
+| **Redis** | **Redis Insight** hoặc Extension *Redis* trong VS Code | Host: `127.0.0.1` \| Port: `6379`<br>(Không mật khẩu; Web UI nếu bật: `http://localhost:5540`) | Xem cây key (`slot:lock:*`, `counter:ticket:*`, `leaderboard:doctors:*`, `auth:blacklist:*`) và chạy lệnh trong tab **Workbench** từ `02_redis_queries.redis`. |
+| **Apache Cassandra** | **Cassandra Workbench** (VS Code Extension) hoặc **DBeaver** | Host: `127.0.0.1` \| Port: `9042`<br>Keyspace: `clinic_keyspace`<br>Datacenter: `datacenter1` (không user/pass) | Mở kết nối tới `clinic_keyspace` và chạy trực tiếp các câu `SELECT` / `BATCH` trong `03_cassandra_queries.cql` hoặc `cassandra/queries_by_feature.cql`. |
+| **REST API (Tầng ứng dụng)** | **Swagger UI** & **Postman** | Swagger: `http://localhost:8080/swagger-ui.html`<br>Postman: `tests/SmartClinic_Postman_Collection.json` | Kiểm thử trực quan toàn bộ endpoint nghiệp vụ (Auth, Booking, Queue, EMR, VNPay, Pharmacy, Reports) mà không cần chạm DB trực tiếp. |
+
+---
+
+## 📌 5. Khắc phục sự cố thường gặp
 
 1. **Docker Container chưa khởi động:**
    - Chạy lệnh khởi động 4 container CSDL:
