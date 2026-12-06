@@ -43,6 +43,17 @@ export const routes: Routes = [
     pathMatch: 'full',
   },
   {
+    path: 'payment/vnpay-simulator',
+    loadComponent: () =>
+      import('./features/payment/vnpay-simulator.component').then((m) => m.VnPaySimulatorComponent),
+  },
+  {
+    path: 'payment/vnpay-return',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/payment/vnpay-return.component').then((m) => m.VnPayReturnComponent),
+  },
+  {
     path: 'forgot-password',
     redirectTo: 'auth/forgot-password',
     pathMatch: 'full',

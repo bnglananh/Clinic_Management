@@ -293,7 +293,7 @@ interface PublicDoctor {
               </span>
               <span class="pill-item">
                 <app-clinic-icon name="check" [size]="14" color="#5E8B7E"></app-clinic-icon>
-                <span>Thanh toán VietQR tức thì</span>
+                <span>Thanh toán VNPay tức thì</span>
               </span>
             </div>
           </div>
@@ -690,7 +690,7 @@ interface PublicDoctor {
             </div>
             <h3 class="step-title font-bold">Thanh Toán & Nhận Đơn</h3>
             <p class="step-desc">
-              Thanh toán linh hoạt tiền mặt hoặc quét mã VietQR 24/7. Nhận đơn thuốc điện tử và hướng dẫn chăm sóc online.
+              Thanh toán linh hoạt tiền mặt hoặc qua cổng VNPay 24/7. Nhận đơn thuốc điện tử và hướng dẫn chăm sóc online.
             </p>
           </div>
         </div>
@@ -701,7 +701,7 @@ interface PublicDoctor {
             <app-clinic-icon name="sparkle" [size]="22" color="#B8955A"></app-clinic-icon>
           </span>
           <div class="pay-text">
-            <strong>Hỗ trợ thanh toán đa kênh:</strong> Thanh toán tiền mặt tại quầy thu ngân hoặc quét mã VietQR tự động qua ứng dụng ngân hàng số không cần chờ lấy hóa đơn giấy.
+            <strong>Hỗ trợ thanh toán đa kênh:</strong> Thanh toán tiền mặt tại quầy thu ngân hoặc thanh toán trực tuyến qua cổng VNPay tự động xác nhận hóa đơn.
           </div>
         </div>
       </section>

@@ -1,12 +1,10 @@
 import os
-from typing import Optional
 
 
 class DbVerifier:
     """
     Helper kết nối trực tiếp tới 4 CSDL NoSQL (MongoDB, Redis, Cassandra, Neo4j)
     để xác minh trạng thái dữ liệu tầng DB cho các test case `API+DB` và `DB`.
-    Nếu driver chưa cài hoặc đang chạy Memory mode, trả về None để test bỏ qua (skip) kiểm tra DB.
     """
 
     def __init__(self):
@@ -16,7 +14,7 @@ class DbVerifier:
         self.redis_port = int(os.getenv("REDIS_PORT", "6379"))
         self.neo4j_uri = os.getenv("NEO4J_URI", "bolt://localhost:7687")
         self.neo4j_user = os.getenv("NEO4J_USER", "neo4j")
-        self.neo4j_pass = os.getenv("NEO4J_PASSWORD", "clinic123")
+        self.neo4j_pass = os.getenv("NEO4J_PASSWORD", "clinic12345")
         self.cassandra_host = os.getenv("CASSANDRA_HOST", "localhost")
         self.cassandra_keyspace = os.getenv("CASSANDRA_KEYSPACE", "clinic_keyspace")
 
@@ -50,7 +48,8 @@ class DbVerifier:
     def get_cassandra(self):
         try:
             from cassandra.cluster import Cluster
-            cluster = Cluster([self.cassandra_host], connect_timeout=2)
+            from cassandra.io.asyncioreactor import AsyncioConnection
+            cluster = Cluster([self.cassandra_host], connection_class=AsyncioConnection, connect_timeout=3)
             return cluster.connect(self.cassandra_keyspace)
         except Exception:
             return None

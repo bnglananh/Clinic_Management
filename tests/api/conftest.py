@@ -21,7 +21,9 @@ def check_backend_alive():
     """Đảm bảo Backend Spring Boot đang chạy tại localhost:8080 trước khi chạy API suite."""
     base = ApiClient().base_url
     try:
-        r = requests.get(f"{base}/api/admin/services", timeout=3)
+        s = requests.Session()
+        s.trust_env = False
+        r = s.get(f"{base}/api/admin/services", timeout=3)
         if r.status_code >= 500:
             pytest.exit(f"Backend returned {r.status_code} at {base}. Check server logs.")
     except requests.exceptions.RequestException as exc:

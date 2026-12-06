@@ -159,6 +159,7 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
             font-size: 1.15rem;
             font-weight: 700;
             letter-spacing: 0.02em;
+            color: #FFFFFF;
           }
 
           .modal-subtitle {

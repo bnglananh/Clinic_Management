@@ -182,3 +182,38 @@ SELECT action_time,
        summary
 FROM audit_logs_by_action
 WHERE action_type = 'CANCEL' AND log_date = '2026-11-18';
+
+
+-- ==============================================================================================
+-- TÍNH NĂNG 6 (NÂNG CAO - UC21 & UC24): ĐỐI SOÁT KIỂM TOÁN THANH TOÁN VNPAY & ĐIỀU CHỈNH KHO
+-- Phục vụ Admin đối chiếu giao dịch VNPay/Tiền mặt và phát hiện điều chỉnh kho bất thường (BR-22, BR-28)
+-- ==============================================================================================
+
+-- 6.1 Đối soát tất cả giao dịch thanh toán VNPay trong ngày (so khớp với collection bills trên MongoDB)
+SELECT action_time,
+       actor_id,
+       actor_role,
+       entity_id AS bill_id,
+       client_ip,
+       summary
+FROM audit_logs_by_action
+WHERE action_type = 'PAY_VNPAY' AND log_date = '2026-12-05';
+
+-- 6.2 Giám sát các thao tác điều chỉnh tồn kho thủ công (ADJUST_STOCK) theo ngày
+SELECT action_time,
+       actor_id,
+       entity_id AS drug_id,
+       client_ip,
+       summary
+FROM audit_logs_by_action
+WHERE action_type = 'ADJUST_STOCK' AND log_date = '2026-12-05';
+
+-- 6.3 Truy vết toàn bộ lịch sử biến động/chỉnh sửa của một thuốc cụ thể (bất biến theo entity)
+SELECT toTimestamp(event_id) AS thoi_gian_ghi,
+       action_type,
+       actor_id,
+       actor_role,
+       client_ip,
+       summary
+FROM audit_logs_by_entity
+WHERE entity_type = 'PHARMACY' AND entity_id = 'DRUG-04';

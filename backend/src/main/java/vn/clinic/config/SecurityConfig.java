@@ -60,8 +60,8 @@ public class SecurityConfig {
                                 "/api/queue/ticket/*/track").authenticated()
                         .requestMatchers("/api/queue/**").hasAnyRole(RECEPTIONIST, DOCTOR, ADMIN)
                         .requestMatchers(HttpMethod.GET, "/api/billing/**").authenticated()
-                        // Bệnh nhân được tạo mã VietQR để tự chuyển khoản; xác nhận đã thu vẫn do thu ngân
-                        .requestMatchers(HttpMethod.POST, "/api/billing/*/vietqr").authenticated()
+                        // Bệnh nhân được tạo link VNPay để tự thanh toán và gửi kết quả trả về từ VNPay
+                        .requestMatchers(HttpMethod.POST, "/api/billing/*/vnpay", "/api/billing/vnpay-return").authenticated()
                         .requestMatchers("/api/billing/**").hasAnyRole(RECEPTIONIST, ADMIN)
 
                         // Khám bệnh & kê đơn

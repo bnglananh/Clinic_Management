@@ -60,19 +60,20 @@ public class BillingController {
                 "Thu tiền mặt thành công. Tự động kích hoạt trừ tồn kho thuốc"));
     }
 
-    @PostMapping("/{id}/vietqr")
-    public ResponseEntity<ApiResponse<VietQrResponseDto>> generateVietQr(@PathVariable String id) {
-        VietQrResponseDto qr = billingService.generateVietQr(id);
-        return ResponseEntity.ok(ApiResponse.success(qr, "Tạo mã thanh toán VietQR động thành công"));
+    @PostMapping("/{id}/vnpay")
+    public ResponseEntity<ApiResponse<VnPayUrlResponseDto>> createVnPayUrl(
+            @PathVariable String id,
+            jakarta.servlet.http.HttpServletRequest httpRequest) {
+        VnPayUrlResponseDto res = billingService.createVnPayPaymentUrl(id, httpRequest.getRemoteAddr());
+        return ResponseEntity.ok(ApiResponse.success(res, "Tạo liên kết thanh toán VNPay thành công"));
     }
 
-    @PostMapping("/{id}/confirm-vietqr")
-    public ResponseEntity<ApiResponse<BillDto>> confirmVietQrPayment(
-            @PathVariable String id,
-            @RequestBody(required = false) ConfirmVietQrRequest request) {
-        BillDto paidBill = billingService.confirmVietQrPayment(id, request);
+    @PostMapping("/vnpay-return")
+    public ResponseEntity<ApiResponse<BillDto>> handleVnPayReturn(
+            @RequestBody java.util.Map<String, String> vnpParams) {
+        BillDto paidBill = billingService.handleVnPayReturn(vnpParams);
         return ResponseEntity.ok(ApiResponse.success(paidBill,
-                "Thu ngân xác nhận nhận tiền VietQR thành công. Tự động kích hoạt trừ tồn kho thuốc"));
+                "Thanh toán VNPay thành công. Tự động kích hoạt trừ tồn kho thuốc"));
     }
 
     @GetMapping("/summary")
