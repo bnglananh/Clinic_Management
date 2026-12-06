@@ -14,45 +14,52 @@ def test_tc_uc13_001_003_billing_list_vnpay_and_cash(receptionist_client):
     bills = ApiClient.unwrap(res_list)
     assert isinstance(bills, list)
 
-    # Tạo 1 hóa đơn test nếu chưa có hóa đơn UNPAID
+    # Tạo 1 hóa đơn test UNPAID chuẩn CreateBillRequest
     res_create = receptionist_client.post(
         "/api/billing",
         json={
-            "patientId": "PAT-TEST-01",
-            "patientCode": "BN-TEST-01",
-            "patientName": f"Bệnh Nhân Thanh Toán {unique_suffix()}",
-            "consultationFee": 150000,
-            "serviceFee": 100000,
-            "medicineFee": 50000,
+            "visitId": f"VISIT-TEST-{unique_suffix()}",
+            "patientId": "usr-pat-01",
+            "roomName": "Phòng Khám Nội 101",
+            "doctorName": "TS.BS Trần Minh Hoàng",
+            "items": [
+                {
+                    "type": "CONSULTATION",
+                    "name": "Khám nội tổng quát",
+                    "unit": "Lượt",
+                    "quantity": 1,
+                    "unitPrice": 200000,
+                }
+            ],
             "discountAmount": 0,
             "notes": "Hóa đơn kiểm thử automation",
         },
     )
-    if res_create.status_code in (200, 201):
-        bill = ApiClient.unwrap(res_create)
-        bill_id = bill["id"]
+    assert res_create.status_code in (200, 201), res_create.text
+    bill = ApiClient.unwrap(res_create)
+    bill_id = bill["id"]
 
-        # Tạo URL thanh toán VNPay
-        res_vnp = receptionist_client.post(f"/api/billing/{bill_id}/vnpay")
-        assert res_vnp.status_code == 200
-        vnp_data = ApiClient.unwrap(res_vnp)
-        assert vnp_data.get("paymentUrl") and vnp_data.get("txnRef")
+    # Tạo URL thanh toán VNPay
+    res_vnp = receptionist_client.post(f"/api/billing/{bill_id}/vnpay")
+    assert res_vnp.status_code == 200
+    vnp_data = ApiClient.unwrap(res_vnp)
+    assert vnp_data.get("paymentUrl") and vnp_data.get("txnRef")
 
-        # Thanh toán tiền mặt (hoặc callback vnpay-return)
-        res_pay = receptionist_client.post(
-            f"/api/billing/{bill_id}/pay-cash",
-            json={"cashReceived": 500000, "cashierName": "Thu Ngân AutoTest"},
-        )
-        assert res_pay.status_code == 200
-        paid_bill = ApiClient.unwrap(res_pay)
-        assert paid_bill["paymentStatus"] == "PAID"
+    # Thanh toán tiền mặt
+    res_pay = receptionist_client.post(
+        f"/api/billing/{bill_id}/pay-cash",
+        json={"paymentMethod": "CASH", "cashReceived": 500000, "cashierName": "Thu Ngân AutoTest"},
+    )
+    assert res_pay.status_code == 200
+    paid_bill = ApiClient.unwrap(res_pay)
+    assert paid_bill["paymentStatus"] == "PAID"
 
-        # TC-UC13-009: Không cho thanh toán lại hóa đơn đã PAID
-        res_dup = receptionist_client.post(
-            f"/api/billing/{bill_id}/pay-cash",
-            json={"cashReceived": 500000, "cashierName": "Thu Ngân AutoTest"},
-        )
-        assert res_dup.status_code in (400, 409)
+    # TC-UC13-009: Không cho thanh toán lại hóa đơn đã PAID
+    res_dup = receptionist_client.post(
+        f"/api/billing/{bill_id}/pay-cash",
+        json={"paymentMethod": "CASH", "cashReceived": 500000, "cashierName": "Thu Ngân AutoTest"},
+    )
+    assert res_dup.status_code in (400, 409)
 
 
 @pytest.mark.p1
@@ -61,21 +68,27 @@ def test_tc_uc13_008_cash_insufficient_rejected(receptionist_client):
     res_create = receptionist_client.post(
         "/api/billing",
         json={
-            "patientId": "PAT-TEST-02",
-            "patientName": "BN Thiếu Tiền",
-            "consultationFee": 200000,
-            "serviceFee": 0,
-            "medicineFee": 0,
+            "visitId": f"VISIT-TEST-{unique_suffix()}",
+            "patientId": "usr-pat-01",
+            "items": [
+                {
+                    "type": "CONSULTATION",
+                    "name": "Khám chuyên khoa",
+                    "unit": "Lượt",
+                    "quantity": 1,
+                    "unitPrice": 200000,
+                }
+            ],
             "discountAmount": 0,
         },
     )
-    if res_create.status_code in (200, 201):
-        bill_id = ApiClient.unwrap(res_create)["id"]
-        res_pay = receptionist_client.post(
-            f"/api/billing/{bill_id}/pay-cash",
-            json={"cashReceived": 100000, "cashierName": "Thu Ngân"},
-        )
-        assert res_pay.status_code == 400
+    assert res_create.status_code in (200, 201), res_create.text
+    bill_id = ApiClient.unwrap(res_create)["id"]
+    res_pay = receptionist_client.post(
+        f"/api/billing/{bill_id}/pay-cash",
+        json={"paymentMethod": "CASH", "cashReceived": 100000, "cashierName": "Thu Ngân"},
+    )
+    assert res_pay.status_code == 400
 
 
 @pytest.mark.p1
@@ -87,6 +100,66 @@ def test_tc_uc13_006_billing_summary_and_export_excel(admin_client):
     res_exp = admin_client.get("/api/reports/export")
     assert res_exp.status_code == 200
     assert len(res_exp.content) > 0
+
+
+@pytest.mark.p1
+def test_tc_uc13_005_vnpay_create_url_and_return_callback(receptionist_client):
+    """TC-UC13-005: Tạo URL VNPay và xử lý callback vnpay-return cập nhật PAID."""
+    res_create = receptionist_client.post(
+        "/api/billing",
+        json={
+            "visitId": f"VISIT-VNP-{unique_suffix()}",
+            "patientId": "usr-pat-01",
+            "roomName": "Phòng Khám Nội 101",
+            "doctorName": "TS.BS Trần Minh Hoàng",
+            "items": [
+                {
+                    "type": "CONSULTATION",
+                    "name": "Khám Tim mạch",
+                    "unit": "Lượt",
+                    "quantity": 1,
+                    "unitPrice": 200000,
+                },
+                {
+                    "type": "SERVICE",
+                    "name": "Đo điện tâm đồ",
+                    "unit": "Lần",
+                    "quantity": 1,
+                    "unitPrice": 50000,
+                },
+            ],
+            "discountAmount": 0,
+            "notes": "Hóa đơn kiểm thử VNPay callback",
+        },
+    )
+    assert res_create.status_code in (200, 201), res_create.text
+
+    bill = ApiClient.unwrap(res_create)
+    bill_id = bill["id"]
+
+    res_vnp = receptionist_client.post(f"/api/billing/{bill_id}/vnpay")
+    assert res_vnp.status_code == 200
+    vnp_data = ApiClient.unwrap(res_vnp)
+    txn_ref = vnp_data.get("txnRef")
+    assert txn_ref and vnp_data.get("paymentUrl")
+
+    res_ret = receptionist_client.post(
+        "/api/billing/vnpay-return",
+        json={
+            "vnp_TxnRef": txn_ref,
+            "vnp_ResponseCode": "00",
+            "vnp_TransactionStatus": "00",
+            "vnp_TransactionNo": "VNP999888",
+            "vnp_BankCode": "NCB",
+            "vnp_Amount": str(int(bill["totalAmount"] * 100)),
+        },
+    )
+    assert res_ret.status_code == 200
+    paid = ApiClient.unwrap(res_ret)
+    assert paid["paymentStatus"] == "PAID"
+    assert paid["paymentMethod"] == "VNPAY"
+    assert paid.get("vnpayTransactionNo") == "VNP999888"
+    assert paid.get("vnpayBankCode") == "NCB"
 
 
 @pytest.mark.p1
