@@ -47,7 +47,7 @@ MongoDB chịu trách nhiệm lưu trữ các đối tượng dữ liệu nghi�
    - Danh sách chỉ định dịch vụ kỹ thuật và kết quả.
    - Trạng thái khóa EMR (`isLocked: true/false`, lịch sử phiên bản `versions` bổ sung).
 5. **`prescriptions`**: Đơn thuốc (danh sách thuốc, số lượng, liều dùng, thời gian uống, cảnh báo DDI đã xác nhận).
-6. **`bills` & `payments`**: Hóa đơn viện phí (tiền khám, tiền cận lâm sàng, tiền thuốc, tổng tiền, phương thức Tiền mặt / VietQR, trạng thái `PAID` / `UNPAID`).
+6. **`bills` & `payments`**: Hóa đơn viện phí (tiền khám, tiền cận lâm sàng, tiền thuốc, tổng tiền, phương thức Tiền mặt / VNPay, `vnpayTransactionNo`, `vnpayBankCode`, trạng thái `PAID` / `UNPAID`).
 7. **`medicines`**: Danh mục thuốc phòng khám (mã thuốc, tên thương mại, hoạt chất, đơn vị tính, số lượng tồn kho `so_luong_ton`, cờ hoạt động `isActive`).
 8. **`services`**: Danh mục dịch vụ kỹ thuật (siêu âm, xét nghiệm nhanh, thủ thuật, đơn giá).
 

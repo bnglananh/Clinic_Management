@@ -222,7 +222,7 @@
 
 ### UC07: THEO DÕI HOÁ ĐƠN
 * **Tác nhân:** Bệnh nhân (`ROLE_PATIENT`).
-* **Mục tiêu:** Xem danh sách hóa đơn viện phí, chi tiết từng khoản mục chi phí (tiền khám, thuốc, xét nghiệm), trạng thái thanh toán và quét mã VietQR để thanh toán trực tuyến.
+* **Mục tiêu:** Xem danh sách hóa đơn viện phí, chi tiết từng khoản mục chi phí (tiền khám, thuốc, xét nghiệm), trạng thái thanh toán và thanh toán trực tuyến qua cổng VNPay.
 * **Tiền điều kiện:** Đã phát sinh hóa đơn từ ca khám.
 
 #### Luồng xử lý chi tiết (Flowwork):
@@ -231,14 +231,14 @@
 2. **Xem chi tiết hóa đơn:**
    * Bệnh nhân bấm xem chi tiết $\rightarrow$ Gọi `GET /api/billing/{id}`.
    * *Chi tiết hiển thị:* Mã hóa đơn (`billCode`), mã ca khám, tiền công khám (`consultationFee`), tiền cận lâm sàng (`serviceFee`), tiền thuốc (`medicineFee`), số tiền bảo hiểm chi trả, tổng tiền cần thanh toán (`totalAmount` lưu kiểu `Decimal128`).
-3. **Lấy mã VietQR thanh toán:**
-   * Nếu trạng thái hóa đơn là `UNPAID`, bệnh nhân bấm "Thanh toán VietQR".
-   * *Backend:* Gọi `POST /api/billing/{id}/vietqr`. Hệ thống phát sinh chuỗi payload VietQR chuẩn Napas 247 gồm: Số tài khoản phòng khám, Ngân hàng thụ hưởng, Số tiền chính xác, Nội dung chuyển khoản chứa mã hóa đơn.
-   * Bệnh nhân mở ứng dụng Mobile Banking quét mã chuyển khoản.
+3. **Thanh toán trực tuyến qua VNPay:**
+   * Nếu trạng thái hóa đơn là `UNPAID`, bệnh nhân bấm "Thanh Toán Qua VNPay".
+   * *Backend:* Gọi `POST /api/billing/{id}/vnpay`. Hệ thống khởi tạo URL thanh toán VNPay kèm `vnp_TxnRef`, `vnp_Amount`, `vnp_OrderInfo` và chữ ký `HMAC-SHA512` (chế độ `simulator` chuyển sang `/payment/vnpay-simulator`, chế độ `sandbox` chuyển sang cổng VNPay Sandbox).
+   * Sau khi hoàn tất trên cổng VNPay, hệ thống chuyển về `/payment/vnpay-return` và gọi `POST /api/billing/vnpay-return` để xác thực kết quả (`vnp_ResponseCode = "00"`) và cập nhật `PAID`.
 
 #### Các góc nhìn kiểm thử (QA/Tester Focus):
 * Kiểm tra độ chính xác tiền tệ: Tính tổng từng mục chi phí xem có khớp tuyệt đối với `totalAmount` hay không (không xảy ra lỗi sai số làm tròn floating-point).
-* Khi trạng thái là `PAID` $\rightarrow$ Nút bấm quét VietQR ẩn đi, hiển thị thông tin ngày giờ thanh toán.
+* Khi trạng thái là `PAID` $\rightarrow$ Nút bấm thanh toán VNPay ẩn đi, hiển thị thông tin mã giao dịch VNPay, ngân hàng và ngày giờ thanh toán.
 
 ---
 
@@ -398,7 +398,7 @@
 
 ### UC13: QUẢN LÝ HOÁ ĐƠN
 * **Tác nhân:** Lễ tân / Thu ngân (`ROLE_RECEPTIONIST`).
-* **Mục tiêu:** Tiếp nhận hóa đơn viện phí tự động từ buồng khám, thu tiền mặt hoặc thanh toán VietQR động, trừ kho thuốc tự động và xuất sổ thu ngân ra file Excel `.xlsx`.
+* **Mục tiêu:** Tiếp nhận hóa đơn viện phí tự động từ buồng khám, thu tiền mặt hoặc thanh toán qua cổng VNPay, trừ kho thuốc tự động và xuất sổ thu ngân ra file Excel `.xlsx`.
 * **Tiền điều kiện:** Bác sĩ tại buồng khám đã kết thúc ca khám và bấm "Khóa bệnh án EMR".
 
 #### Luồng xử lý chi tiết (Flowwork):
@@ -409,12 +409,12 @@
              [Hóa đơn ở trạng thái CHỜ THANH TOÁN]
                               |
              +----------------+----------------+
-             | (Tiền mặt)                      | (Chuyển khoản QR)
+             | (Tiền mặt)                      | (Cổng VNPay)
              v                                 v
-   [Nhập số tiền khách đưa]           [POST /billing/{id}/vietqr]
-   [Hệ thống tính tiền thừa]          [Hiển thị mã VietQR động NAPAS 247]
-   [POST /billing/{id}/pay-cash]      [Bệnh nhân quét mã thanh toán]
-             |                        [POST /billing/{id}/confirm-vietqr]
+   [Nhập số tiền khách đưa]           [POST /billing/{id}/vnpay]
+   [Hệ thống tính tiền thừa]          [Chuyển hướng VNPay Simulator/Sandbox]
+   [POST /billing/{id}/pay-cash]      [Callback /payment/vnpay-return]
+             |                        [POST /billing/vnpay-return]
              +----------------+----------------+
                               |
                               v
@@ -439,10 +439,10 @@
 2. **Thanh toán bằng Tiền mặt (Cash Payment):**
    * Bệnh nhân thanh toán tiền mặt $\rightarrow$ Thu ngân nhập "Số tiền nhận từ khách". Hệ thống tự tính "Tiền thối lại".
    * Bấm "Xác nhận thu tiền mặt" $\rightarrow$ Gọi `POST /api/billing/{id}/pay-cash`.
-3. **Thanh toán bằng Chuyển khoản VietQR động:**
-   * Bệnh nhân chọn chuyển khoản $\rightarrow$ Thu ngân bấm "Tạo mã VietQR".
-   * *Backend:* Gọi `POST /api/billing/{id}/vietqr`. Hệ thống sinh mã VietQR động chuẩn NAPAS 247 hiển thị trực tiếp lên màn hình phụ hướng về phía bệnh nhân.
-   * Khi tiền vào tài khoản $\rightarrow$ Thu ngân bấm "Xác nhận đã nhận chuyển khoản" $\rightarrow$ Gọi `POST /api/billing/{id}/confirm-vietqr`.
+3. **Thanh toán qua cổng VNPay:**
+   * Bệnh nhân chọn VNPay $\rightarrow$ Thu ngân hoặc bệnh nhân bấm "Chuyển đến cổng thanh toán VNPay".
+   * *Backend:* Gọi `POST /api/billing/{id}/vnpay` trả về `paymentUrl` (chế độ `simulator` trỏ tới `/payment/vnpay-simulator` để chọn ngân hàng/OTP demo; chế độ `sandbox` trỏ tới cổng VNPay Sandbox với chữ ký `HMAC-SHA512`).
+   * Khi giao dịch hoàn tất và redirect về `/payment/vnpay-return`, Frontend gọi `POST /api/billing/vnpay-return` để xác thực chữ ký & `vnp_ResponseCode = "00"`, cập nhật `PAID`, lưu `vnpayTransactionNo`, `vnpayBankCode`.
 4. **Cơ chế trừ tồn kho thuốc nguyên tử:**
    * Ngay khi hóa đơn chuyển sang `PAID`, Backend duyệt qua mảng chi tiết thuốc trong đơn, kích hoạt toán tử **`$inc: { stockQuantity: -qty }`** trên collection `pharmacy_drugs` trong MongoDB. Đảm bảo số lượng tồn kho giảm ngay lập tức, không bị âm kho và không xảy ra Race Condition.
 5. **Ghi vết kiểm toán & Xuất báo cáo Excel:**
@@ -829,7 +829,7 @@
 ```text
 [Bệnh án khóa] -> [UNPAID] (Chờ bệnh nhân ra quầy thu ngân)
                       |
-                      v (Thu tiền mặt hoặc Quét VietQR thành công)
+                      v (Thu tiền mặt hoặc Thanh toán VNPay thành công)
                     [PAID] (Đã thanh toán)
                       |
                       +---> Kích hoạt $inc trừ tồn kho thuốc MongoDB

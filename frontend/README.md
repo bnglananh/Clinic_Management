@@ -56,7 +56,7 @@ Truy cập trang đăng nhập tại: `http://localhost:4200/auth/login` (hỗ t
 
 | Phân hệ | Tài khoản | Mật khẩu | Vai trò (Role) | Chức năng chính |
 |---|---|---|---|---|
-| **Lễ tân & Thu ngân** | `letan` | `123456` | `RECEPTIONIST` | Tiếp đón khám (Check-in), cấp số thứ tự tự động, in phiếu K80 nhiệt, quản lý hàng đợi, quản lý hồ sơ bệnh nhân, thanh toán viện phí VietQR & Tiền mặt |
+| **Lễ tân & Thu ngân** | `letan` | `123456` | `RECEPTIONIST` | Tiếp đón khám (Check-in), cấp số thứ tự tự động, in phiếu K80 nhiệt, quản lý hàng đợi, quản lý hồ sơ bệnh nhân, thanh toán viện phí VNPay & Tiền mặt |
 | **Bác sĩ Lâm sàng** | `bacsi` | `123456` | `DOCTOR` | Không gian khám bệnh lâm sàng, nhập 5 chỉ số sinh hiệu & BMI, chẩn đoán ICD-10, chỉ định cận lâm sàng, kê toa & cảnh báo tương tác thuốc DDI, khóa bệnh án EMR |
 | **Quản trị hệ thống** | `admin` | `123456` | `ADMIN` | Quản lý nhân sự & phân quyền RBAC, quản lý tồn kho thuốc & cảnh báo cận kiệt ($\le 10$), cấu hình dịch vụ y tế & bảng giá, phân ca lịch trực bác sĩ, dashboard thống kê |
 | **Cổng Bệnh nhân** | `benhnhan` | `123456` | `PATIENT` | Đặt lịch khám 4 bước, theo dõi số thứ tự hàng đợi thời gian thực, xem lịch sử bệnh án & đơn thuốc, theo dõi viện phí, nhận thông báo nhắc hẹn |
@@ -113,7 +113,7 @@ Truy cập trang đăng nhập tại: `http://localhost:4200/auth/login` (hỗ t
   - `PatientLayoutComponent`: Thanh điều hướng tinh tế dành riêng cho cổng bệnh nhân.
 - **Shared Components & Pipes**:
   - `VitalTrendChartComponent`: Trực quan hóa diễn tiến 5 chỉ số sinh tồn (Huyết áp, Mạch, Nhiệt độ, BMI).
-  - `PaymentPanelComponent`: Module thanh toán tiền mặt (tính tiền thối tự động) và hiển thị VietQR động.
+  - `PaymentPanelComponent`: Module thanh toán tiền mặt (tính tiền thối tự động) và chuyển hướng cổng thanh toán VNPay.
   - `ViDatePipe`: Format thời gian và ngày khám theo chuẩn tiếng Việt.
   - `EmrLockBadgeComponent`: Hiển thị nhãn khóa bất biến bệnh án điện tử theo quy tắc BR-23.
 - **Bảng màu nhận diện Luxury Healthcare**:

@@ -49,7 +49,7 @@ Backend được tổ chức theo tiêu chuẩn Spring Boot 3.x với Java 17 LT
 5. **`ReceptionController`**: Tiếp đón bệnh nhân (có hẹn / vãng lai Walk-in), cấp số thứ tự, xuất dữ liệu in phiếu K80 nhiệt (UC09).
 6. **`QueueController`**: Hàng đợi thời gian thực theo buồng khám, thống kê summary, gọi lượt kế tiếp, điều phối ca ưu tiên cấp cứu lên đầu hàng đợi (UC011).
 7. **`MedicalRecordController`**: Bàn làm việc bác sĩ, ghi nhận 5 chỉ số sinh tồn, chẩn đoán mã ICD-10, khóa bất biến hồ sơ bệnh án EMR (BR-23).
-8. **`BillingController`**: Tổng hợp viện phí tự động (Khám + Cận lâm sàng + Thuốc - BR-16), thu tiền mặt, tính tiền thối, tạo mã VietQR động, đối soát thu ngân, tự động trừ tồn kho (BR-19).
+8. **`BillingController`**: Tổng hợp viện phí tự động (Khám + Cận lâm sàng + Thuốc - BR-16), thu tiền mặt, tính tiền thối, khởi tạo URL thanh toán VNPay (`/vnpay`) và xác thực callback (`/vnpay-return`), tự động trừ tồn kho (BR-19).
 9. **`PharmacyController`**: Danh mục thuốc, quản lý tồn kho, cảnh báo cận kiệt $\le 10$ đơn vị (BR-21), lịch sử biến động kho, ngừng kinh doanh (BR-24).
 10. **`MedicalServiceController`**: Quản lý danh mục dịch vụ kỹ thuật (siêu âm, xét nghiệm), cập nhật bảng giá, ngừng cung cấp (BR-24).
 11. **`DoctorScheduleController`**: Phân ca làm việc bác sĩ (Sáng / Chiều / Tối), kiểm soát trùng ca trực (UC023).
@@ -103,7 +103,7 @@ Frontend tuân thủ nghiêm ngặt bảng màu nhận diện 6 tông màu y t�
    - `ReceptionCheckinComponent`: Tiếp đón bệnh nhân, kiểm tra lịch hẹn hoặc tiếp nhận khách vãng lai, cấp số STT, in phiếu nhiệt K80.
    - `ReceptionQueueComponent`: Giám sát toàn bộ hàng đợi phòng khám, điều phối ca ưu tiên cấp cứu lên đầu hàng.
    - `ReceptionPatientsComponent`: Tra cứu, tạo mới và cập nhật hồ sơ bệnh nhân, CCCD, SĐT.
-   - `ReceptionBillingComponent`: Thu ngân viện phí, hỗ trợ tiền mặt (tự động tính tiền thối) và hiển thị mã QR VietQR động.
+   - `ReceptionBillingComponent`: Thu ngân viện phí, hỗ trợ tiền mặt (tự động tính tiền thối) và thanh toán trực tuyến VNPay.
 2. **Phân hệ Bác sĩ Lâm sàng (`/doctor`)**:
    - `DoctorWorkspaceComponent`: Bàn làm việc khám bệnh trực quan, nhập 5 chỉ số sinh tồn (tự tính BMI), chẩn đoán mã ICD-10, chỉ định dịch vụ kỹ thuật, kê đơn có quét tương tác thuốc DDI qua Neo4j, nút khóa EMR bất biến.
    - `DoctorQueueComponent`: Danh sách bệnh nhân đang chờ khám tại phòng của bác sĩ, gọi bệnh nhân kế tiếp chỉ với 1 click.
@@ -159,7 +159,7 @@ Hệ thống đã chuẩn hóa toàn bộ file thiết kế và kịch bản kh�
   - `UC010` (Quản lý lịch hẹn phòng khám): ✅ Hoàn thành (`AppointmentController`)
   - `UC011` (Điều phối hàng đợi phòng khám): ✅ Hoàn thành (`QueueController` promote endpoint)
   - `UC012` (Quản lý hồ sơ bệnh nhân): ✅ Hoàn thành (`PatientController` CRUD)
-  - `UC013` (Quản lý hóa đơn & thanh toán): ✅ Hoàn thành (`BillingController` cash & VietQR)
+  - `UC013` (Quản lý hóa đơn & thanh toán): ✅ Hoàn thành (`BillingController` cash & VNPay)
 - **Bác sĩ**:
   - `UC014` (Quản lý khám bệnh & sinh hiệu): ✅ Hoàn thành (`MedicalRecordController` & `DoctorWorkspaceComponent`)
   - `UC015` (Quản lý hồ sơ bệnh án EMR): ✅ Hoàn thành (`MedicalRecordController` lock endpoint)
@@ -182,7 +182,7 @@ Hệ thống cung cấp sẵn 4 tài khoản thử nghiệm chuẩn mực:
 
 | Vai trò | Tên đăng nhập | Mật khẩu | Kịch bản demo kiểm thử |
 |---|---|---|---|
-| **Lễ tân / Thu ngân** | `letan` | `123456` | Tiếp nhận bệnh nhân tại quầy $\rightarrow$ Cấp số thứ tự STT $\rightarrow$ In phiếu K80 $\rightarrow$ Mở màn hình thu viện phí VietQR |
+| **Lễ tân / Thu ngân** | `letan` | `123456` | Tiếp nhận bệnh nhân tại quầy $\rightarrow$ Cấp số thứ tự STT $\rightarrow$ In phiếu K80 $\rightarrow$ Mở màn hình thu viện phí (Tiền mặt / VNPay) |
 | **Bác sĩ Lâm sàng** | `bacsi` | `123456` | Xem hàng đợi $\rightarrow$ Bấm gọi bệnh nhân vào khám $\rightarrow$ Đo 5 sinh hiệu $\rightarrow$ Nhập chẩn đoán ICD-10 $\rightarrow$ Kê đơn thuốc (kiểm tra cảnh báo DDI) $\rightarrow$ Khóa bệnh án EMR |
 | **Bệnh nhân** | `benhnhan` | `123456` | Đặt lịch khám 4 bước $\rightarrow$ Theo dõi số thứ tự khám trực tiếp $\rightarrow$ Xem kết quả đơn thuốc và hóa đơn viện phí |
 | **Quản trị viên** | `admin` | `123456` | Xem dashboard doanh thu $\rightarrow$ Cấu hình nhân sự & phân quyền RBAC $\rightarrow$ Kiểm tra cảnh báo thuốc tồn kho cận kiệt $\le 10$ $\rightarrow$ Phân ca trực bác sĩ |

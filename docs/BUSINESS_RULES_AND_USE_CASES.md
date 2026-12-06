@@ -23,7 +23,7 @@ Hệ thống phân chia 4 vai trò rõ rệt, chỉ hiển thị màn hình và 
 | **UC010** | Quản lý lịch hẹn phòng khám | | ✓ | | |
 | **UC011** | Điều phối hàng đợi phòng khám | | ✓ | | |
 | **UC012** | Quản lý hồ sơ bệnh nhân (CCCD, SĐT) | | ✓ | | |
-| **UC013** | Quản lý hóa đơn & thanh toán VietQR / Tiền mặt | | ✓ | | |
+| **UC013** | Quản lý hóa đơn & thanh toán VNPay / Tiền mặt | | ✓ | | |
 | **UC014** | Quản lý khám bệnh (Sinh hiệu, Triệu chứng, ICD-10) | | | ✓ | |
 | **UC015** | Quản lý hồ sơ bệnh án EMR (Khóa EMR, Phụ lục) | | | ✓ | |
 | **UC016** | Chỉ định dịch vụ kỹ thuật / cận lâm sàng | | | ✓ | |
@@ -64,8 +64,8 @@ Hệ thống phân chia 4 vai trò rõ rệt, chỉ hiển thị màn hình và 
 - **BR-16**: Hóa đơn viện phí được tự động tổng hợp từ 3 khoản phí hợp lệ:
   $$\text{Tổng tiền hóa đơn} = \text{Tiền khám} + \text{Tiền dịch vụ kỹ thuật} + \text{Tiền thuốc}$$
   Tuyệt đối không tự ý thêm khoản ngoài phạm vi nghiệp vụ.
-- **BR-17**: Hỗ trợ 2 phương thức thanh toán: **Tiền mặt** hoặc **VietQR**.
-- **BR-18**: Đối với thanh toán VietQR, hóa đơn chỉ chuyển sang trạng thái đã thanh toán sau khi thu ngân đối soát biến động số dư và xác nhận thủ công đã nhận tiền.
+- **BR-17**: Hỗ trợ 2 phương thức thanh toán: **Tiền mặt** hoặc **VNPay**.
+- **BR-18**: Đối với thanh toán VNPay, hóa đơn chỉ chuyển sang trạng thái đã thanh toán (`PAID`) sau khi callback `/api/billing/vnpay-return` xác thực chữ ký `HMAC-SHA512` (ở chế độ `sandbox`) và nhận mã kết quả thành công `vnp_ResponseCode = "00"`.
 - **BR-19 (Quy tắc trừ kho)**: Chỉ khi hóa đơn chuyển sang trạng thái thanh toán thành công mới kích hoạt việc tự động trừ kho thuốc. Phải có cơ chế chống trừ kho lặp (Idempotent update).
 - **BR-20**: Hủy hoặc hoàn tiền cần có quy trình và quyền riêng biệt của quản trị viên; không tự ý hoàn tồn kho thuốc nếu chưa có biên bản xử lý thuốc thực tế.
 - **BR-21 (Cảnh báo tồn kho thấp)**: Hệ thống tự động phát sinh cảnh báo bổ sung dược phẩm khi số lượng tồn kho $\le 10$ đơn vị (hoặc ngưỡng cấu hình của Admin).
@@ -96,7 +96,7 @@ Hệ thống phân chia 4 vai trò rõ rệt, chỉ hiển thị màn hình và 
 10. **UC010 - Quản lý lịch hẹn**: Tạo mới, dời lịch, hủy hẹn theo yêu cầu bệnh nhân qua tổng đài hoặc tại quầy.
 11. **UC011 - Quản lý hàng đợi**: Xem danh sách bệnh nhân chờ khám theo số thứ tự; điều phối đưa ca ưu tiên (cấp cứu, người già, trẻ nhỏ) lên vị trí đầu hàng đợi.
 12. **UC012 - Quản lý hồ sơ bệnh nhân**: Tra cứu, cập nhật thông tin hành chính, CCCD, số điện thoại và ghi nhận tiền sử dị ứng thuốc ban đầu.
-13. **UC013 - Quản lý hóa đơn & Thanh toán**: Tổng hợp chi phí tự động (tiền khám + dịch vụ + thuốc); thanh toán Tiền mặt (tự tính tiền thối) hoặc VietQR (hiển thị mã QR động, thu ngân đối soát và xác nhận đã nhận tiền); in biên lai viện phí; tự động kích hoạt trừ kho thuốc.
+13. **UC013 - Quản lý hóa đơn & Thanh toán**: Tổng hợp chi phí tự động (tiền khám + dịch vụ + thuốc); thanh toán Tiền mặt (tự tính tiền thối) hoặc qua cổng VNPay (tạo URL thanh toán, xác thực callback `vnpay-return` và cập nhật `PAID`); in biên lai viện phí; tự động kích hoạt trừ kho thuốc.
 
 ### Phân hệ 3: Bác sĩ (Doctor Clinical Workspace)
 14. **UC014 - Quản lý khám bệnh**: Gọi bệnh nhân tiếp theo từ hàng đợi (chuyển sang `IN_PROGRESS`); ghi nhận 5 chỉ số sinh hiệu (Huyết áp, Mạch, Nhiệt độ, Chiều cao, Cân nặng $\rightarrow$ BMI); nhập triệu chứng cơ năng; chẩn đoán theo mã ICD-10; hoàn tất lượt khám (chuyển sang `COMPLETED`).
