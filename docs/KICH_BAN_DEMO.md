@@ -376,7 +376,7 @@ Cửa sổ **Bệnh nhân**:
 | 7.1 | **Hồ sơ sức khỏe** (`/patient/records`) | Bệnh án vừa khóa: I48 + I10, ECG, đơn thuốc, lời dặn | Bệnh nhân chỉ **xem**, không sửa. |
 | 7.2 | **Hóa đơn** (`/patient/billing`) | Hóa đơn 468.000đ trạng thái **Đã thanh toán** | |
 | 7.3 | Chuông **Thông báo** | Thông báo đặt lịch, thanh toán (MongoDB `notifications`) | |
-| 7.4 | *(Tùy chọn)* Giới thiệu thanh toán online: đăng nhập `benhnhan` ở cửa sổ khác hoặc nói qua — với hóa đơn chưa thanh toán bấm **"Quét Mã VietQR Thanh Toán Ngay"** → **"Tôi Đã Hoàn Tất Chuyển Khoản"** | | VietQR sinh động theo số tiền và mã hóa đơn (mô phỏng, chưa nối ngân hàng thật). |
+| 7.4 | *(Tùy chọn)* Giới thiệu thanh toán online: đăng nhập `benhnhan` ở cửa sổ khác hoặc nói qua — với hóa đơn chưa thanh toán bấm **"Thanh Toán Qua VNPay"** → chọn ngân hàng ở trang Simulator → **"Xác nhận thanh toán"** | | Chuyển sang trang mô phỏng cổng VNPay (`/payment/vnpay-simulator`) và callback `/payment/vnpay-return` tự động cập nhật `PAID`. |
 
 ---
 
@@ -508,7 +508,7 @@ Hoặc API (token admin): `GET http://localhost:8080/api/admin/audit-logs?entity
 
 - **Chưa có màn hình** Audit Log và gợi ý thuốc thay thế — đã có API, demo qua API/cqlsh.
 - **JWT chưa có refresh token** — hết 8 giờ phải đăng nhập lại.
-- **VietQR là mô phỏng**, chưa nối cổng thanh toán ngân hàng thật; xác nhận thủ công.
+- **Cổng VNPay mặc định chạy ở chế độ `simulator`** (`/payment/vnpay-simulator`), sẵn sàng chuyển sang `sandbox` khi cấu hình `vnp_TmnCode` và `vnp_HashSecret` trong `application.properties`.
 - Đăng ký chưa xác minh SĐT/email bằng OTP (OTP mới dùng cho quên mật khẩu).
 - Hệ thống chạy một nút cho mỗi CSDL (Docker trên 1 máy), chưa triển khai cụm/replica.
 

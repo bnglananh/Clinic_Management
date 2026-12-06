@@ -29,7 +29,7 @@ Tại các phòng khám đa khoa hiện nay, quy trình vận hành truyền th�
 - **Khám bệnh lâm sàng**: Ghi nhận đủ **5 chỉ số sinh hiệu** (Huyết áp, Mạch, Nhiệt độ, Chiều cao, Cân nặng $\rightarrow$ tự động tính BMI), triệu chứng và chẩn đoán theo mã chuẩn **ICD-10**.
 - **Chỉ định dịch vụ kỹ thuật đơn giản**: Siêu âm, xét nghiệm nhanh, thủ thuật (bác sĩ chỉ định, thực hiện và nhập kết quả trực tiếp).
 - **Kê đơn thuốc & Cảnh báo DDI**: Kiểm tra tương tác thuốc qua mạng lưới tri thức đồ thị; kiểm tra tồn kho thuốc; tự động trừ kho ngay khi hóa đơn thanh toán thành công; cảnh báo thuốc sắp hết khi tồn $\le 10$.
-- **Thanh toán viện phí tổng hợp**: Tiền khám + dịch vụ kỹ thuật + thuốc; hỗ trợ Tiền mặt và mã **VietQR** động (thu ngân đối soát xác nhận nhận tiền thủ công).
+- **Thanh toán viện phí tổng hợp**: Tiền khám + dịch vụ kỹ thuật + thuốc; hỗ trợ Tiền mặt và cổng thanh toán **VNPay** (`simulator` / `sandbox` với chữ ký `HMAC-SHA512`).
 - **Báo cáo thống kê**: Doanh thu theo chu kỳ, số lượt khám theo chuyên khoa, thống kê xuất nhập tồn thuốc.
 
 ### 2.2. Giới hạn ngoài phạm vi (Out-of-Scope)
@@ -37,7 +37,7 @@ Tại các phòng khám đa khoa hiện nay, quy trình vận hành truyền th�
 - Không xây dựng kho dược đa lô (Batches), không dùng FEFO hay cơ chế khóa tạm tồn kho (Stock Reservation).
 - Không có hệ thống Cận lâm sàng riêng biệt (không có KTV riêng, không upload file ảnh DICOM dung lượng lớn).
 - Không có hệ thống loa phát thanh TTS hay thuật toán cân bằng tải đa phòng khám.
-- Không tích hợp webhook ngân hàng tự động; thanh toán VietQR được xác nhận thủ công bởi thu ngân.
+- Không kết nối cổng thanh toán ngân hàng thật ở môi trường production; cổng VNPay hỗ trợ chế độ `simulator` (cổng mô phỏng nội bộ) và `sandbox` (chờ cấu hình `vnp_TmnCode` / `vnp_HashSecret`).
 - Chưa hỗ trợ nghiệp vụ giám định/thanh toán Bảo hiểm Y tế (BHYT).
 
 ---

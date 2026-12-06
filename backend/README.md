@@ -175,8 +175,8 @@ Hệ thống có bộ bài test kiểm thử tự động toàn diện bao quát
 | `GET` | `/api/billing/code/{billCode}` | Tra cứu hóa đơn viện phí theo mã hóa đơn |
 | `POST` | `/api/billing` | Lập hóa đơn viện phí tổng hợp (Tiền khám + Dịch vụ kỹ thuật + Thuốc) |
 | `POST` | `/api/billing/{id}/pay-cash` | Thu tiền mặt, tự động tính tiền thối, kích hoạt trừ tồn kho thuốc |
-| `POST` | `/api/billing/{id}/vietqr` | Tạo mã QR động VietQR với đầy đủ số tiền và cú pháp chuyển khoản |
-| `POST` | `/api/billing/{id}/confirm-vietqr` | Thu ngân đối soát & xác nhận đã nhận tiền VietQR, trừ kho thuốc |
+| `POST` | `/api/billing/{id}/vnpay` | Khởi tạo URL thanh toán VNPay (Simulator / Sandbox) cho hóa đơn |
+| `POST` | `/api/billing/vnpay-return` | Xác thực tham số callback VNPay (`HMAC-SHA512`), cập nhật hóa đơn `PAID` và trừ kho thuốc |
 | `GET` | `/api/billing/summary` | Báo cáo doanh thu và thống kê thu ngân trong ngày |
 | `DELETE` | `/api/billing/{id}` | Hủy hóa đơn viện phí chưa thanh toán (kèm lý do) |
 | `GET` | `/api/billing/patient/{patientId}` | Lấy danh sách hóa đơn viện phí của bệnh nhân |
@@ -258,7 +258,7 @@ Toàn bộ dịch vụ backend được xây dựng nhằm bảo đảm tính to
 - **BR-10**: Bắt buộc mã hóa chẩn đoán theo chuẩn **ICD-10**.
 - **BR-12, BR-13**: Cảnh báo tương tác thuốc đối kháng (DDI) và cảnh báo dị ứng trước khi kê đơn.
 - **BR-16**: Công thức tổng hợp hóa đơn minh bạch: `Tổng tiền = Tiền khám + Dịch vụ + Tiền thuốc`.
-- **BR-17, BR-18**: Hỗ trợ Tiền mặt và mã động VietQR; thu ngân đối soát xác nhận nhận tiền.
+- **BR-17, BR-18**: Hỗ trợ Tiền mặt và cổng thanh toán VNPay; callback VNPay tự động xác thực chữ ký `HMAC-SHA512` và cập nhật hóa đơn `PAID`.
 - **BR-19**: Tự động trừ tồn kho thuốc chỉ khi hóa đơn chuyển sang trạng thái đã thanh toán.
 - **BR-21**: Cảnh báo đỏ khi số lượng tồn kho dược phẩm $\le 10$ đơn vị.
 - **BR-23**: Khóa bất biến hồ sơ bệnh án EMR sau khi hoàn thành phiên khám.

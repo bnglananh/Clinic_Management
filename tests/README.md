@@ -33,9 +33,10 @@ tests/
 │   ├── test_uc02_03_appointments.py       # UC02 & UC03: Slot Lock Redis, Đặt/Dời/Hủy lịch hẹn
 │   ├── test_uc04_08_patient_portal.py     # UC04..UC08: Queue, EMR, Vitals, Billing, Notifications
 │   ├── test_uc09_12_reception.py          # UC09..UC12: Check-in, Cấp STT, Promote, Hồ sơ BN
-│   ├── test_uc13_billing_reports.py       # UC13: Cash, VietQR, $inc, Excel Export
+│   ├── test_uc13_billing_reports.py       # UC13: Cash, VNPay, $inc, Excel Export
 │   ├── test_uc14_18_doctor_emr.py         # UC14..UC18: Call-next, EMR Lock, Neo4j DDI & ICD-10
 │   ├── test_uc19_24_admin.py              # UC19..UC24: Users/RBAC, Thuốc, Tồn kho, Dịch vụ, Lịch, Dashboard
+│   ├── test_db_integrity.py               # Kiểm thử toàn vẹn dữ liệu trực tiếp trên MongoDB, Redis, Cassandra, Neo4j
 │   └── test_concurrency.py                # Race Condition: Song song slot-locks, INCR STT, đăng ký
 │
 └── e2e/                                   # TẦNG 2: UI & End-to-End Automation (Playwright TypeScript)
@@ -46,7 +47,7 @@ tests/
         ├── 01_patient_auth_booking.spec.ts
         ├── 02_reception_queue_lcd.spec.ts
         ├── 03_doctor_emr_ddi.spec.ts
-        ├── 04_billing_vietqr_excel.spec.ts
+        ├── 04_billing_vietqr_excel.spec.ts # E2E Thu ngân (VNPay & Xuất Excel)
         ├── 05_admin_operations.spec.ts
         └── 06_ui_responsive_nav.spec.ts
 ```

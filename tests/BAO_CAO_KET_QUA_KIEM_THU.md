@@ -37,7 +37,7 @@
   * **Đặt lịch, Dời/Hủy (`test_uc02_03_appointments.py`) — 5/5 PASSED:** Giữ chỗ/nhả chỗ slot, chặn đặt lịch ngày quá khứ (`400`), chặn Bệnh nhân B hủy lịch Bệnh nhân A (`403`).
   * **Cổng Bệnh nhân (`test_uc04_08_patient_portal.py`) — 7/7 PASSED:** Theo dõi hàng đợi, bệnh án, lịch sử sinh hiệu Cassandra, hóa đơn, thông báo; chặn IDOR xem bệnh án/hóa đơn người khác (`403`).
   * **Tiếp đón & Hàng đợi (`test_uc09_12_reception.py`) — 4/4 PASSED:** Walk-in check-in, in phiếu K80, promote ca ưu tiên, quản lý hồ sơ bệnh nhân.
-  * **Thu ngân & Excel (`test_uc13_billing_reports.py`) — 4/4 PASSED:** Tạo mã VietQR động, thanh toán tiền mặt, chặn trả thiếu tiền (`400`), chặn thanh toán đúp, xuất báo cáo `.xlsx`.
+  * **Thu ngân & Excel (`test_uc13_billing_reports.py`) — 4/4 PASSED:** Tạo liên kết thanh toán VNPay, thanh toán tiền mặt, chặn trả thiếu tiền (`400`), chặn thanh toán đúp, xuất báo cáo `.xlsx`.
   * **Bác sĩ, EMR & Neo4j (`test_uc14_18_doctor_emr.py`) — 5/5 PASSED:** Gọi số `IN_PROGRESS`, tạo và khóa bệnh án bất biến (`isLocked: true`), quét tương tác thuốc `ASP81 + Warfarin`, chống chỉ định `K25 + IBU400`, cảnh báo dị ứng `AMX500`.
   * **Quản trị (`test_uc19_24_admin.py`) — 6/6 PASSED:** Quản lý nhân sự, tra cứu Audit Log Cassandra, RBAC chặn quyền `403`, cảnh báo tồn kho thấp $\le 10$, dịch vụ cận lâm sàng, lịch trực, Dashboard.
 

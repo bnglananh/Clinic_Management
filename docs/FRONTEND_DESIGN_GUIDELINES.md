@@ -88,7 +88,7 @@ Hệ thống có 4 vai trò độc lập, mỗi vai trò có giao diện và quy
 - Điều phối hàng đợi phòng khám (ưu tiên ca cấp cứu, người cao tuổi, trẻ nhỏ).
 - Quản lý hồ sơ hành chính, kiểm tra trùng CCCD/SĐT, cảnh báo tiền sử dị ứng.
 - Lập hóa đơn tổng hợp (tiền khám + dịch vụ cận lâm sàng + thuốc).
-- Thanh toán đa kênh: Tiền mặt (tự động tính tiền thừa/thiếu) hoặc VietQR (hiển thị mã QR động, thu ngân xác nhận tiền về).
+- Thanh toán đa kênh: Tiền mặt (tự động tính tiền thừa/thiếu) hoặc VNPay (chuyển hướng sang cổng thanh toán VNPay Simulator/Sandbox và nhận callback cập nhật hóa đơn tự động).
 
 ### 4.3. Bác sĩ (Doctor Clinical Workspace)
 - Màn hình làm việc tập trung dạng 3 cột:
@@ -151,7 +151,7 @@ Mọi component đều được thiết kế độc lập (Standalone Component)
 5. `DrugInteractionModalComponent`: Hộp thoại cảnh báo xung đột thuốc tone Burgundy, hiển thị tương tác nguy hiểm và bắt buộc checkbox xác nhận *"Tôi đã xem xét cảnh báo"* mới cho phép kê đơn.
 6. `AllergyBannerComponent`: Banner đỏ nổi bật đặt ở đầu hồ sơ bệnh án khi bệnh nhân có tiền sử dị ứng thuốc/thực phẩm.
 7. `StockBadgeComponent`: Huy hiệu hiển thị lượng tồn kho; tự động đổi màu cảnh báo khi tồn $\le 10$ kèm thanh tiến độ trực quan.
-8. `PaymentPanelComponent`: Bảng thanh toán hóa đơn viện phí, tính toán tự động tiền khám + xét nghiệm + thuốc, hỗ trợ tiền mặt và VietQR code động kèm xác nhận chuyển khoản.
+8. `PaymentPanelComponent`: Bảng thanh toán hóa đơn viện phí, tính toán tự động tiền khám + xét nghiệm + thuốc, hỗ trợ tiền mặt và chuyển hướng cổng thanh toán VNPay.
 9. `EmrLockBadgeComponent` & `VersionHistoryComponent`: Nhãn hồ sơ đã khóa và danh sách lịch sử các phiên bản bổ sung (không cho phép xóa dữ liệu y khoa).
 10. `StatCardComponent`, `PageHeaderComponent`, `EmptyStateComponent`, `ConfirmDialogComponent`.
 
@@ -207,7 +207,7 @@ frontend/src/
   - Xây dựng bộ thư viện Shared Components cốt lõi.
 
 - **GIAI ĐOẠN 2**:
-  - Phân hệ Lễ tân / Thu ngân: Tiếp nhận Check-in, Cấp số thứ tự, Quản lý hàng đợi, Lập hóa đơn và thanh toán Tiền mặt / VietQR.
+  - Phân hệ Lễ tân / Thu ngân: Tiếp nhận Check-in, Cấp số thứ tự, Quản lý hàng đợi, Lập hóa đơn và thanh toán Tiền mặt / VNPay.
 
 - **GIAI ĐOẠN 3**:
   - Phân hệ Bác sĩ: Workspace 3 cột, Gọi số khám, Khám bệnh phân tab, Sinh hiệu & ECharts, Cảnh báo tương tác thuốc, Khóa hồ sơ EMR.
