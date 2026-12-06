@@ -4,6 +4,7 @@ import vn.clinic.dto.*;
 import vn.clinic.model.PaymentStatus;
 
 import java.util.List;
+import java.util.Map;
 
 public interface BillingService {
 
@@ -15,11 +16,11 @@ public interface BillingService {
 
     BillDto createBill(CreateBillRequest request);
 
-    VietQrResponseDto generateVietQr(String billId);
+    VnPayUrlResponseDto createVnPayPaymentUrl(String billId, String clientIp);
 
     BillDto processCashPayment(String billId, ProcessPaymentRequest request);
 
-    BillDto confirmVietQrPayment(String billId, ConfirmVietQrRequest request);
+    BillDto handleVnPayReturn(Map<String, String> vnpParams);
 
     List<BillDto> getBillsByPatientId(String patientId);
 

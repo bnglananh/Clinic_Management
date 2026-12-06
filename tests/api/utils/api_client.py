@@ -10,6 +10,7 @@ class ApiClient:
         self.base_url = (base_url or os.getenv("CLINIC_API_URL", "http://localhost:8080")).rstrip("/")
         self.token = token
         self.session = requests.Session()
+        self.session.trust_env = False
 
     def with_token(self, token: str) -> "ApiClient":
         return ApiClient(base_url=self.base_url, token=token)

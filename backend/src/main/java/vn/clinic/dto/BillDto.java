@@ -39,8 +39,9 @@ public class BillDto {
 
     private Double cashReceived;
     private Double cashChange;
-    private String vietQrReference;
-    private String vietQrUrl;
+    private String vnpayTransactionNo;
+    private String vnpayBankCode;
+    private String vnpayPayUrl;
 
     private String paidAt;
     private String cashierName;

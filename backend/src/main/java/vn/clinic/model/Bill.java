@@ -34,13 +34,14 @@ public class Bill {
     private double discountAmount;          // Tiền miễn giảm / bảo hiểm
     private double totalAmount;            // Tổng tiền thực thu
 
-    private PaymentMethod paymentMethod;   // CASH / VIETQR
+    private PaymentMethod paymentMethod;   // CASH / VNPAY
     private PaymentStatus paymentStatus;   // UNPAID / PENDING_CONFIRMATION / PAID / CANCELLED
 
     private Double cashReceived;           // Tiền mặt khách đưa
     private Double cashChange;             // Tiền thối lại cho khách
-    private String vietQrReference;        // Mã giao dịch đối soát VietQR
-    private String vietQrUrl;              // Link ảnh mã QR động VietQR
+    private String vnpayTransactionNo;     // Mã giao dịch đối soát VNPay (vnp_TransactionNo)
+    private String vnpayBankCode;          // Ngân hàng thanh toán VNPay (NCB, VCB...)
+    private String vnpayPayUrl;            // Đường dẫn thanh toán VNPay đã ký HMAC-SHA512
 
     private String paidAt;                 // Thời điểm thanh toán
     private String cashierName;            // Thu ngân tiếp nhận

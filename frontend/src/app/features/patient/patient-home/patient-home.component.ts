@@ -160,7 +160,7 @@ interface EquipmentItem {
             <app-clinic-icon name="credit-card" [size]="24" color="#0E4A55"></app-clinic-icon>
           </div>
           <h3 class="f-title font-serif">Hóa Đơn & Thanh Toán</h3>
-          <p class="f-desc">Thanh toán trực tuyến quét mã VietQR hoặc kiểm tra biên lai điện tử viện phí.</p>
+          <p class="f-desc">Thanh toán trực tuyến qua cổng VNPay hoặc kiểm tra biên lai điện tử viện phí.</p>
           <a routerLink="/patient/billing" class="f-link">Xem hóa đơn →</a>
         </div>
 
@@ -405,7 +405,7 @@ interface EquipmentItem {
               <app-clinic-icon name="credit-card" [size]="24" color="#0E4A55"></app-clinic-icon>
             </div>
             <h3 class="step-title font-bold">Thanh Toán & Nhận Đơn</h3>
-            <p class="step-desc">Quét mã VietQR thanh toán tức thì, xem toa thuốc điện tử và kết quả xét nghiệm trực tuyến.</p>
+            <p class="step-desc">Thanh toán trực tuyến qua VNPay tức thì, xem toa thuốc điện tử và kết quả xét nghiệm trực tuyến.</p>
           </div>
         </div>
       </section>

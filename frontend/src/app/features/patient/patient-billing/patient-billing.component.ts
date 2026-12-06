@@ -21,7 +21,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
         <span class="header-badge font-serif">VIỆN PHÍ & DỊCH VỤ Y TẾ</span>
         <h1 class="page-title font-serif">Hóa Đơn & Thanh Toán Trực Tuyến</h1>
         <p class="page-subtitle">
-          Minh bạch toàn bộ chi phí khám chữa bệnh, cận lâm sàng, thuốc và thanh toán nhanh chóng qua chuẩn VietQR.
+          Minh bạch toàn bộ chi phí khám chữa bệnh, cận lâm sàng, thuốc và thanh toán nhanh chóng qua cổng VNPay.
         </p>
       </div>
 
@@ -109,9 +109,9 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
                   </button>
 
                   @if (bill.paymentStatus === 'UNPAID') {
-                    <button class="btn-pay-vietqr" (click)="openVietQrModal(bill)">
+                    <button class="btn-pay-vnpay" (click)="payWithVnPay(bill)">
                       <app-clinic-icon name="credit-card" [size]="16"></app-clinic-icon>
-                      <span>Quét Mã VietQR Thanh Toán Ngay</span>
+                      <span>Thanh Toán Qua VNPay</span>
                       <app-clinic-icon name="arrow-right" [size]="14"></app-clinic-icon>
                     </button>
                   } @else {
@@ -137,67 +137,6 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
         </div>
       </div>
 
-      <!-- VietQR Payment Modal -->
-      @if (activeQrBill(); as b) {
-        <div class="modal-overlay" (click)="activeQrBill.set(null)">
-          <div class="qr-modal-box" (click)="$event.stopPropagation()">
-            <div class="modal-header">
-              <div class="m-left">
-                <span class="qr-brand-tag">VIETQR THANH TOÁN 24/7</span>
-                <h3 class="m-title font-serif">Thanh Toán Viện Phí Qua QR Code</h3>
-              </div>
-              <button class="btn-close" (click)="activeQrBill.set(null)">
-                <app-clinic-icon name="close" [size]="16"></app-clinic-icon>
-              </button>
-            </div>
-
-            <div class="modal-body">
-              <div class="qr-display-zone">
-                <img
-                  [src]="billingService.generateVietQrUrl(b)"
-                  alt="VietQR Code"
-                  class="qr-image"
-                />
-                <div class="scan-hint">
-                  <app-clinic-icon name="credit-card" [size]="15" class="cam-icon"></app-clinic-icon>
-                  <span>Mở ứng dụng Ngân hàng (VCB, BIDV, Techcombank...) hoặc ví Momo để quét mã</span>
-                </div>
-              </div>
-
-              <div class="transfer-info-box">
-                <div class="t-row">
-                  <span class="tl">Ngân hàng thụ hưởng:</span>
-                  <strong>Vietcombank (Chi nhánh TP.HCM)</strong>
-                </div>
-                <div class="t-row">
-                  <span class="tl">Tên tài khoản:</span>
-                  <strong>PHÒNG KHÁM ĐA KHOA SMART CLINIC</strong>
-                </div>
-                <div class="t-row">
-                  <span class="tl">Số tài khoản:</span>
-                  <strong class="font-mono text-teal">1040394574</strong>
-                </div>
-                <div class="t-row highlight-row">
-                  <span class="tl">Số tiền thanh toán:</span>
-                  <strong class="font-serif price-text">{{ b.totalAmount | vndCurrency }}</strong>
-                </div>
-                <div class="t-row">
-                  <span class="tl">Nội dung chuyển khoản:</span>
-                  <strong class="font-mono text-gold">{{ b.billCode }} {{ b.patientCode }}</strong>
-                </div>
-              </div>
-            </div>
-
-            <div class="modal-footer">
-              <button class="btn-cancel" (click)="activeQrBill.set(null)">Đóng</button>
-              <button class="btn-confirm-paid" (click)="confirmPaid(b.id)">
-                <app-clinic-icon name="check" [size]="16"></app-clinic-icon>
-                <span>Tôi Đã Hoàn Tất Chuyển Khoản</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      }
     </div>
   `,
   styles: [
@@ -430,7 +369,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
           }
         }
 
-        .btn-pay-vietqr {
+        .btn-pay-vnpay {
           background: #B8955A;
           color: #FFFFFF;
           border: none;
@@ -652,8 +591,6 @@ export class PatientBillingComponent {
   private authService = inject(AuthService);
   private userProfileService = inject(UserProfileService);
 
-  activeQrBill = signal<Bill | null>(null);
-
   // Filter bills strictly for the currently logged-in patient
   myBills = computed(() => {
     const user = this.authService.currentUser();
@@ -703,17 +640,12 @@ export class PatientBillingComponent {
     () => this.myBills().filter((b) => b.paymentStatus === 'UNPAID').length
   );
 
-  openVietQrModal(bill: Bill): void {
-    this.activeQrBill.set(bill);
-  }
-
-  confirmPaid(billId: string): void {
-    this.billingService.processPayment({
-      billId,
-      paymentMethod: 'VIETQR',
-      cashierName: 'Cổng Bệnh Nhân (VietQR Online)',
+  payWithVnPay(bill: Bill): void {
+    this.billingService.createVnPayUrl(bill.id).subscribe({
+      next: (res) => {
+        window.location.href = res.paymentUrl;
+      },
     });
-    this.activeQrBill.set(null);
   }
 
   printBill(bill: Bill): void {

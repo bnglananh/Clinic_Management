@@ -42,9 +42,23 @@ public class BillingServiceImpl implements BillingService {
         this.notificationService = notificationService;
     }
 
-    private static final String BANK_CODE = "VCB";
-    private static final String ACCOUNT_NO = "1040394574";
-    private static final String ACCOUNT_NAME = "PHONG KHAM SMART CLINIC";
+    @org.springframework.beans.factory.annotation.Value("${clinic.vnpay.mode:simulator}")
+    private String vnpayMode = "simulator";
+
+    @org.springframework.beans.factory.annotation.Value("${clinic.vnpay.tmn-code:SMARTCLINIC}")
+    private String vnpayTmnCode = "SMARTCLINIC";
+
+    @org.springframework.beans.factory.annotation.Value("${clinic.vnpay.hash-secret:SMARTCLINIC_VNPAY_DEMO_SECRET_KEY_2026}")
+    private String vnpayHashSecret = "SMARTCLINIC_VNPAY_DEMO_SECRET_KEY_2026";
+
+    @org.springframework.beans.factory.annotation.Value("${clinic.vnpay.pay-url:https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}")
+    private String vnpayPayUrl = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html";
+
+    @org.springframework.beans.factory.annotation.Value("${clinic.vnpay.simulator-url:http://localhost:4200/payment/vnpay-simulator}")
+    private String vnpaySimulatorUrl = "http://localhost:4200/payment/vnpay-simulator";
+
+    @org.springframework.beans.factory.annotation.Value("${clinic.vnpay.return-url:http://localhost:4200/payment/vnpay-return}")
+    private String vnpayReturnUrl = "http://localhost:4200/payment/vnpay-return";
 
     @Override
     public List<BillDto> getAllBills(String search, PaymentStatus status) {
@@ -169,7 +183,7 @@ public class BillingServiceImpl implements BillingService {
     }
 
     @Override
-    public VietQrResponseDto generateVietQr(String billId) {
+    public VnPayUrlResponseDto createVnPayPaymentUrl(String billId, String clientIp) {
         Bill bill = billRepository.findById(billId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hóa đơn: " + billId));
 
@@ -177,28 +191,43 @@ public class BillingServiceImpl implements BillingService {
             throw new BusinessRuleException("Hóa đơn " + bill.getBillCode() + " đã được thanh toán hoàn tất");
         }
 
-        String description = bill.getBillCode() + " " + bill.getPatientCode();
-        String encodedDesc = URLEncoder.encode(description, StandardCharsets.UTF_8);
-        String qrUrl = String.format("https://img.vietqr.io/image/%s-%s-compact2.png?amount=%d&addInfo=%s&accountName=%s",
-                BANK_CODE, ACCOUNT_NO, (long) bill.getTotalAmount(), encodedDesc, URLEncoder.encode(ACCOUNT_NAME, StandardCharsets.UTF_8));
+        String txnRef = bill.getBillCode();
+        long amountVnp = Math.round(bill.getTotalAmount() * 100);
+        String createDate = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
+        String expireDate = LocalDateTime.now().plusMinutes(15).format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
 
-        // Cập nhật trạng thái chuyển sang PENDING_CONFIRMATION để thu ngân theo dõi đối soát
-        bill.setPaymentMethod(PaymentMethod.VIETQR);
+        Map<String, String> vnpParams = new HashMap<>();
+        vnpParams.put("vnp_Version", "2.1.0");
+        vnpParams.put("vnp_Command", "pay");
+        vnpParams.put("vnp_TmnCode", vnpayTmnCode);
+        vnpParams.put("vnp_Amount", String.valueOf(amountVnp));
+        vnpParams.put("vnp_CurrCode", "VND");
+        vnpParams.put("vnp_TxnRef", txnRef);
+        vnpParams.put("vnp_OrderInfo", "Thanh toan vien phi " + bill.getBillCode());
+        vnpParams.put("vnp_OrderType", "other");
+        vnpParams.put("vnp_Locale", "vn");
+        vnpParams.put("vnp_ReturnUrl", vnpayReturnUrl);
+        vnpParams.put("vnp_IpAddr", (clientIp != null && !clientIp.isBlank()) ? clientIp : "127.0.0.1");
+        vnpParams.put("vnp_CreateDate", createDate);
+        vnpParams.put("vnp_ExpireDate", expireDate);
+
+        String baseGateway = "sandbox".equalsIgnoreCase(vnpayMode) ? vnpayPayUrl : vnpaySimulatorUrl;
+        String paymentUrl = baseGateway + "?" + VnPayHelper.buildSignedQuery(vnpParams, vnpayHashSecret);
+
+        bill.setPaymentMethod(PaymentMethod.VNPAY);
         bill.setPaymentStatus(PaymentStatus.PENDING_CONFIRMATION);
-        bill.setVietQrUrl(qrUrl);
+        bill.setVnpayPayUrl(paymentUrl);
         bill.setUpdatedAt(LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
         billRepository.save(bill);
 
-        return VietQrResponseDto.builder()
+        return VnPayUrlResponseDto.builder()
                 .billId(bill.getId())
                 .billCode(bill.getBillCode())
-                .amount(bill.getTotalAmount())
-                .bankCode(BANK_CODE)
-                .accountNumber(ACCOUNT_NO)
-                .accountName(ACCOUNT_NAME)
-                .description(description)
-                .qrImageUrl(qrUrl)
-                .status("PENDING_CONFIRMATION")
+                .totalAmount(bill.getTotalAmount())
+                .txnRef(txnRef)
+                .paymentUrl(paymentUrl)
+                .mode(vnpayMode)
+                .message("Tạo liên kết thanh toán VNPay thành công")
                 .build();
     }
 
@@ -242,39 +271,52 @@ public class BillingServiceImpl implements BillingService {
         return mapToDto(saved);
     }
 
-    @Audited(entity = "BILL", action = "PAY_VIETQR", id = "billId", summary = "Xác nhận thanh toán VietQR")
+    @Audited(entity = "BILL", action = "PAY_VNPAY", summary = "Thanh toán qua cổng VNPay")
     @Override
-    public BillDto confirmVietQrPayment(String billId, ConfirmVietQrRequest request) {
-        Bill bill = billRepository.findById(billId)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hóa đơn: " + billId));
-
-        if (bill.getPaymentStatus() == PaymentStatus.PAID) {
-            throw new BusinessRuleException("Hóa đơn " + bill.getBillCode() + " đã được xác nhận thanh toán trước đó.");
+    public BillDto handleVnPayReturn(Map<String, String> vnpParams) {
+        if (vnpParams == null || vnpParams.isEmpty()) {
+            throw new BusinessRuleException("Thiếu tham số phản hồi từ cổng thanh toán VNPay.");
         }
 
-        // Trừ kho trước khi xác nhận đã thu: thiếu thuốc thì từ chối, hóa đơn vẫn chưa thanh toán
-        if (request != null && request.getCashierName() != null) bill.setCashierName(request.getCashierName());
+        if ("sandbox".equalsIgnoreCase(vnpayMode) && !VnPayHelper.verifySignature(vnpParams, vnpayHashSecret)) {
+            throw new BusinessRuleException("Chữ ký bảo mật VNPay (vnp_SecureHash) không hợp lệ.");
+        }
+
+        String txnRef = vnpParams.get("vnp_TxnRef");
+        String responseCode = vnpParams.getOrDefault("vnp_ResponseCode", "");
+        String transactionNo = vnpParams.getOrDefault("vnp_TransactionNo", "VNP-" + (System.currentTimeMillis() % 100000000));
+        String bankCode = vnpParams.getOrDefault("vnp_BankCode", "NCB");
+
+        Bill bill = billRepository.findByBillCode(txnRef)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hóa đơn có mã: " + txnRef));
+
+        if (bill.getPaymentStatus() == PaymentStatus.PAID) {
+            return mapToDto(bill);
+        }
+
+        if (!"00".equals(responseCode)) {
+            bill.setPaymentStatus(PaymentStatus.UNPAID);
+            bill.setUpdatedAt(LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+            billRepository.save(bill);
+            throw new BusinessRuleException("Giao dịch VNPay không thành công hoặc đã bị hủy (Mã lỗi: " + responseCode + ").");
+        }
+
+        // Trừ kho trước khi xác nhận đã thu: thiếu thuốc thì từ chối
         deductMedicineStockIfEligible(bill);
 
         String nowStr = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
-        String ref = (request != null && request.getVietQrReference() != null && !request.getVietQrReference().isBlank())
-                ? request.getVietQrReference()
-                : "VCB-MB-" + System.currentTimeMillis() % 100000000;
-
-        bill.setPaymentMethod(PaymentMethod.VIETQR);
+        bill.setPaymentMethod(PaymentMethod.VNPAY);
         bill.setPaymentStatus(PaymentStatus.PAID);
-        bill.setVietQrReference(ref);
-        bill.setCashierName((request != null && request.getCashierName() != null) ? request.getCashierName() : "Nguyễn Thị Mai");
+        bill.setVnpayTransactionNo(transactionNo);
+        bill.setVnpayBankCode(bankCode);
+        bill.setCashierName("Cổng VNPay (" + bankCode + ")");
         bill.setPaidAt(nowStr);
         bill.setUpdatedAt(nowStr);
-        if (request != null && request.getNotes() != null) {
-            bill.setNotes(request.getNotes());
-        }
 
         Bill saved = billRepository.save(bill);
         notifyPatientOnPaymentSuccess(saved);
 
-        log.info("Thu ngân xác nhận thanh toán VietQR thành công hóa đơn {}: Ref={}", saved.getBillCode(), ref);
+        log.info("Thanh toán VNPay thành công hóa đơn {}: TxnNo={}, Bank={}", saved.getBillCode(), transactionNo, bankCode);
         return mapToDto(saved);
     }
 
@@ -306,11 +348,11 @@ public class BillingServiceImpl implements BillingService {
                 .filter(b -> b.getPaymentStatus() == PaymentStatus.PAID)
                 .count();
 
-        long vietQrPaidCount = all.stream()
-                .filter(b -> b.getPaymentStatus() == PaymentStatus.PAID && b.getPaymentMethod() == PaymentMethod.VIETQR)
+        long vnpayPaidCount = all.stream()
+                .filter(b -> b.getPaymentStatus() == PaymentStatus.PAID && b.getPaymentMethod() == PaymentMethod.VNPAY)
                 .count();
 
-        double vietQrPercentage = (paidCount > 0) ? ((double) vietQrPaidCount / paidCount) * 100.0 : 0.0;
+        double vnpayPercentage = (paidCount > 0) ? ((double) vnpayPaidCount / paidCount) * 100.0 : 0.0;
 
         double totalOutstanding = all.stream()
                 .filter(b -> b.getPaymentStatus() == PaymentStatus.UNPAID || b.getPaymentStatus() == PaymentStatus.PENDING_CONFIRMATION)
@@ -321,7 +363,7 @@ public class BillingServiceImpl implements BillingService {
                 .paidTodayTotal(paidTodayTotal)
                 .pendingCount(pendingCount)
                 .paidCount(paidCount)
-                .vietQrPercentage(Math.round(vietQrPercentage * 10.0) / 10.0)
+                .vnpayPercentage(Math.round(vnpayPercentage * 10.0) / 10.0)
                 .totalOutstanding(totalOutstanding)
                 .build();
     }
@@ -470,8 +512,9 @@ public class BillingServiceImpl implements BillingService {
                 .paymentStatus(b.getPaymentStatus())
                 .cashReceived(b.getCashReceived())
                 .cashChange(b.getCashChange())
-                .vietQrReference(b.getVietQrReference())
-                .vietQrUrl(b.getVietQrUrl())
+                .vnpayTransactionNo(b.getVnpayTransactionNo())
+                .vnpayBankCode(b.getVnpayBankCode())
+                .vnpayPayUrl(b.getVnpayPayUrl())
                 .paidAt(b.getPaidAt())
                 .cashierName(b.getCashierName())
                 .notes(b.getNotes())

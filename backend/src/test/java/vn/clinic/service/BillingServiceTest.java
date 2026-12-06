@@ -139,47 +139,51 @@ class BillingServiceTest {
     }
 
     @Test
-    @DisplayName("UC013: Khởi tạo mã VietQR động thành công kèm thông tin chuyển khoản")
-    void testGenerateVietQr_Success() {
-        VietQrResponseDto qr = billingService.generateVietQr("bill-001");
+    @DisplayName("UC013: Khởi tạo liên kết thanh toán VNPay có chữ ký HMAC-SHA512")
+    void testCreateVnPayPaymentUrl_Success() {
+        VnPayUrlResponseDto res = billingService.createVnPayPaymentUrl("bill-001", "127.0.0.1");
 
-        assertNotNull(qr);
-        assertEquals("bill-001", qr.getBillId());
-        assertEquals("HD-2026-0041", qr.getBillCode());
-        assertEquals(1020000.0, qr.getAmount());
-        assertTrue(qr.getQrImageUrl().contains("vietqr.io"));
-        assertTrue(qr.getQrImageUrl().contains("1020000"));
+        assertNotNull(res);
+        assertEquals("bill-001", res.getBillId());
+        assertEquals("HD-2026-0041", res.getBillCode());
+        assertEquals(1020000.0, res.getTotalAmount());
+        assertTrue(res.getPaymentUrl().contains("vnp_TxnRef=HD-2026-0041"));
+        assertTrue(res.getPaymentUrl().contains("vnp_SecureHash="));
 
         BillDto updated = billingService.getBillById("bill-001");
         assertEquals(PaymentStatus.PENDING_CONFIRMATION, updated.getPaymentStatus());
     }
 
     @Test
-    @DisplayName("UC013 & UC021: Thu ngân xác nhận VietQR và kích hoạt trừ kho thuốc tự động")
-    void testConfirmVietQrPayment_SuccessAndTriggersStockDeduction() {
-        ConfirmVietQrRequest confirmReq = ConfirmVietQrRequest.builder()
-                .vietQrReference("VCB-TEST-999")
-                .cashierName("Nguyễn Thị Mai")
-                .notes("Đã nhận tiền tài khoản")
-                .build();
+    @DisplayName("UC013 & UC021: Xử lý kết quả trả về VNPay thành công (00) và trừ kho thuốc tự động")
+    void testHandleVnPayReturn_SuccessAndTriggersStockDeduction() {
+        java.util.Map<String, String> params = java.util.Map.of(
+                "vnp_TxnRef", "HD-2026-0041",
+                "vnp_ResponseCode", "00",
+                "vnp_TransactionNo", "14689999",
+                "vnp_BankCode", "NCB"
+        );
 
-        BillDto confirmed = billingService.confirmVietQrPayment("bill-001", confirmReq);
+        BillDto confirmed = billingService.handleVnPayReturn(params);
 
         assertEquals(PaymentStatus.PAID, confirmed.getPaymentStatus());
-        assertEquals(PaymentMethod.VIETQR, confirmed.getPaymentMethod());
-        assertEquals("VCB-TEST-999", confirmed.getVietQrReference());
+        assertEquals(PaymentMethod.VNPAY, confirmed.getPaymentMethod());
+        assertEquals("14689999", confirmed.getVnpayTransactionNo());
         assertTrue(confirmed.isStockDeducted());
         verify(pharmacyService, times(1)).batchDeductStock(any());
     }
 
     @Test
-    @DisplayName("UC021: Kho không đủ thuốc -> từ chối thu tiền, hóa đơn vẫn chưa thanh toán")
+    @DisplayName("UC021: Kho không đủ thuốc -> từ chối thu tiền VNPay, hóa đơn vẫn chưa thanh toán")
     void testPaymentRejectedWhenStockInsufficient() {
         doThrow(new BusinessRuleException("Không đủ thuốc 'Sintrom (Warfarin)' trong kho"))
                 .when(pharmacyService).batchDeductStock(any());
 
         assertThrows(BusinessRuleException.class, () ->
-                billingService.confirmVietQrPayment("bill-001", ConfirmVietQrRequest.builder().cashierName("Mai").build()));
+                billingService.handleVnPayReturn(java.util.Map.of(
+                        "vnp_TxnRef", "HD-2026-0041",
+                        "vnp_ResponseCode", "00"
+                )));
 
         Bill bill = billRepository.findById("bill-001").orElseThrow();
         assertNotEquals(PaymentStatus.PAID, bill.getPaymentStatus());
@@ -187,17 +191,18 @@ class BillingServiceTest {
     }
 
     @Test
-    @DisplayName("UC021: Tránh trừ kho hai lần nếu hóa đơn đã được trừ kho trước đó")
+    @DisplayName("UC021: Tránh trừ kho hai lần nếu hóa đơn đã được thanh toán trước đó")
     void testAvoidsDoubleDeduction() {
         // bill-002 đã là PAID và stockDeducted = true
         Bill bill002 = billRepository.findById("bill-002").orElseThrow();
         assertTrue(bill002.isStockDeducted());
 
-        // Cố tình gọi lại xác nhận thanh toán trên hóa đơn đã PAID -> phải chặn
-        assertThrows(BusinessRuleException.class, () ->
-                billingService.confirmVietQrPayment("bill-002", new ConfirmVietQrRequest()));
-
-        // batchDeductStock không bao giờ được gọi cho bill-002
+        // Gọi lại callback VNPay trên hóa đơn đã PAID -> idempotent, không trừ kho lần 2
+        BillDto res = billingService.handleVnPayReturn(java.util.Map.of(
+                "vnp_TxnRef", "HD-2026-0040",
+                "vnp_ResponseCode", "00"
+        ));
+        assertEquals(PaymentStatus.PAID, res.getPaymentStatus());
         verify(pharmacyService, never()).batchDeductStock(any());
     }
 
@@ -214,7 +219,7 @@ class BillingServiceTest {
     }
 
     @Test
-    @DisplayName("UC013: Thống kê thu ngân viện phí (doanh thu, hóa đơn chờ/đã thanh toán, tỷ lệ VietQR)")
+    @DisplayName("UC013: Thống kê thu ngân viện phí (doanh thu, hóa đơn chờ/đã thanh toán, tỷ lệ VNPay)")
     void testGetBillingSummary() {
         BillingSummaryDto summary = billingService.getBillingSummary();
 
@@ -222,6 +227,6 @@ class BillingServiceTest {
         assertTrue(summary.getPaidTodayTotal() > 0); // 880k (bill-002) + 640k (bill-003) = 1.520.000 ₫
         assertEquals(1, summary.getPendingCount()); // bill-001 (UNPAID)
         assertEquals(2, summary.getPaidCount());    // bill-002, bill-003 (PAID)
-        assertEquals(50.0, summary.getVietQrPercentage()); // 1/2 = 50%
+        assertEquals(50.0, summary.getVnpayPercentage()); // 1/2 = 50%
     }
 }

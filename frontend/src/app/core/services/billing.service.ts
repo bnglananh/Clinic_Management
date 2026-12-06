@@ -1,7 +1,7 @@
 import { Injectable, signal, computed, inject, effect } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, ReplaySubject, of, catchError, map, switchMap, tap, throwError } from 'rxjs';
-import { Bill, PaymentMethod, PaymentStatus } from '../models/billing.model';
+import { Bill, PaymentMethod, PaymentStatus, VnPayUrlResponse } from '../models/billing.model';
 import { ApiResponse, unwrap } from './api';
 import { AuthService, apiErrorMessage } from './auth.service';
 
@@ -55,9 +55,7 @@ export class BillingService {
   }
 
   /**
-   * Thu tiền mặt, hoặc thanh toán VietQR.
-   * Nhân viên: tạo mã QR rồi xác nhận đã nhận tiền. Bệnh nhân: chỉ tạo mã QR,
-   * hóa đơn chuyển sang PENDING_CONFIRMATION chờ thu ngân đối soát.
+   * Thu tiền mặt tại quầy.
    */
   processPayment(params: {
     billId: string;
@@ -67,32 +65,14 @@ export class BillingService {
     cashierName?: string;
   }): Observable<Bill> {
     const cashierName = params.cashierName || this.auth.currentUser()?.fullName;
-    const isPatient = this.auth.currentRole() === 'PATIENT';
 
-    let request: Observable<Bill>;
-    if (params.paymentMethod === 'CASH') {
-      request = unwrap(
-        this.http.post<ApiResponse<Bill>>(`/api/billing/${params.billId}/pay-cash`, {
-          paymentMethod: 'CASH',
-          cashReceived: params.cashReceived,
-          cashierName,
-        })
-      );
-    } else {
-      const generate = this.http.post<ApiResponse<unknown>>(`/api/billing/${params.billId}/vietqr`, {});
-      request = isPatient
-        ? generate.pipe(switchMap(() => unwrap(this.http.get<ApiResponse<Bill>>(`/api/billing/${params.billId}`))))
-        : generate.pipe(
-            switchMap(() =>
-              unwrap(
-                this.http.post<ApiResponse<Bill>>(`/api/billing/${params.billId}/confirm-vietqr`, {
-                  vietQrReference: `VCB-${Date.now().toString().slice(-8)}`,
-                  cashierName,
-                })
-              )
-            )
-          );
-    }
+    const request: Observable<Bill> = unwrap(
+      this.http.post<ApiResponse<Bill>>(`/api/billing/${params.billId}/pay-cash`, {
+        paymentMethod: 'CASH',
+        cashReceived: params.cashReceived,
+        cashierName,
+      })
+    );
 
     const result = new ReplaySubject<Bill>(1);
     request
@@ -104,12 +84,27 @@ export class BillingService {
     return result.asObservable();
   }
 
-  generateVietQrUrl(bill: Bill): string {
-    // VietQR quick format using Vietcombank mock clinic account
-    const bankCode = 'VCB';
-    const accountNo = '1040394574';
-    const amount = bill.totalAmount;
-    const desc = encodeURIComponent(`${bill.billCode} ${bill.patientCode}`);
-    return `https://img.vietqr.io/image/${bankCode}-${accountNo}-compact2.png?amount=${amount}&addInfo=${desc}&accountName=PHONG%20KHAM%20SMART%20CLINIC`;
+  /**
+   * Khởi tạo URL thanh toán VNPay cho hóa đơn.
+   */
+  createVnPayUrl(billId: string): Observable<VnPayUrlResponse> {
+    return unwrap(this.http.post<ApiResponse<VnPayUrlResponse>>(`/api/billing/${billId}/vnpay`, {})).pipe(
+      catchError((err) => throwError(() => new Error(apiErrorMessage(err, 'Không thể tạo liên kết VNPay.'))))
+    );
+  }
+
+  /**
+   * Gửi toàn bộ tham số callback từ VNPay về backend để xác thực chữ ký và cập nhật hóa đơn.
+   */
+  submitVnPayReturn(params: Record<string, string>): Observable<Bill> {
+    return unwrap(this.http.post<ApiResponse<Bill>>('/api/billing/vnpay-return', params)).pipe(
+      tap((bill) => {
+        this.billsSignal.update((list) => {
+          const exists = list.some((b) => b.id === bill.id);
+          return exists ? list.map((b) => (b.id === bill.id ? bill : b)) : [bill, ...list];
+        });
+      }),
+      catchError((err) => throwError(() => new Error(apiErrorMessage(err, 'Xác nhận thanh toán VNPay thất bại.'))))
+    );
   }
 }

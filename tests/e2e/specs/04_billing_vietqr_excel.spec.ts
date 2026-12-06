@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { loginViaUi } from '../fixtures/auth.fixture';
 
-test.describe('E2E UC13: Phân hệ Thu ngân (Hóa đơn, VietQR động & Xuất sổ Excel)', () => {
+test.describe('E2E UC13: Phân hệ Thu ngân (Hóa đơn, VNPay & Xuất sổ Excel)', () => {
   test('TC-UC13-028: Thu ngân đăng nhập -> Mở màn hình Viện phí -> Kiểm tra nút xuất Excel', async ({ page }) => {
     await loginViaUi(page, 'letan', '123456');
 

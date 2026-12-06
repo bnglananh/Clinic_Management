@@ -32,7 +32,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
     <app-page-header
       badgeText="QUẢN LÝ VIỆN PHÍ & THU NGÂN"
       title="Lập Hóa Đơn & Thu Ngân Viện Phí"
-      subtitle="Tổng hợp chi phí khám, dịch vụ kỹ thuật và thuốc. Hỗ trợ thanh toán Tiền mặt (tự tính tiền thừa) và VietQR động."
+      subtitle="Tổng hợp chi phí khám, dịch vụ kỹ thuật và thuốc. Hỗ trợ thanh toán Tiền mặt (tự tính tiền thừa) và cổng thanh toán VNPay."
     >
       <div actions>
         <button class="btn-export-excel" (click)="exportCashierBook()" title="Xuất sổ theo dõi thu ngân viện phí & dược phẩm">
@@ -47,7 +47,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
       <app-stat-card
         title="Doanh thu đã thu hôm nay"
         [value]="paidTodayTotal() | vndCurrency"
-        subText="Bao gồm Tiền mặt & VietQR"
+        subText="Bao gồm Tiền mặt & VNPay"
         trendText="8.5%"
         [trendPositive]="true"
         iconName="wallet"
@@ -77,7 +77,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
       ></app-stat-card>
 
       <app-stat-card
-        title="Thanh toán qua VietQR"
+        title="Thanh toán qua VNPay"
         value="65%"
         subText="Tỷ lệ thanh toán không tiền mặt"
         iconName="credit-card"
@@ -167,10 +167,10 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
                   <span class="total-amount-val">{{ bill.totalAmount | vndCurrency }}</span>
                 </td>
                 <td class="col-method text-center">
-                  @if (bill.paymentMethod === 'VIETQR') {
-                    <span class="method-tag method-vietqr">
+                  @if (bill.paymentMethod === 'VNPAY') {
+                    <span class="method-tag method-vnpay">
                       <app-clinic-icon name="credit-card" [size]="13"></app-clinic-icon>
-                      <span>VietQR</span>
+                      <span>VNPay</span>
                     </span>
                   } @else if (bill.paymentMethod === 'CASH') {
                     <span class="method-tag method-cash">
@@ -322,9 +322,9 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
                     <span class="kpi-desc">{{ paidCount() }} hóa đơn đã thanh toán</span>
                   </div>
                   <div class="sheet-kpi-item">
-                    <span class="kpi-title">Thu qua VietQR động</span>
-                    <span class="kpi-number text-teal">{{ vietQrPaidTotal() | vndCurrency }}</span>
-                    <span class="kpi-desc">Chuyển khoản trực tiếp VCB</span>
+                    <span class="kpi-title">Thu qua cổng VNPay</span>
+                    <span class="kpi-number text-teal">{{ vnpayPaidTotal() | vndCurrency }}</span>
+                    <span class="kpi-desc">Thanh toán trực tuyến VNPay</span>
                   </div>
                   <div class="sheet-kpi-item">
                     <span class="kpi-title">Thu Tiền mặt tại quầy</span>
@@ -377,7 +377,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
                         <td class="text-right">{{ b.medicineFee | vndCurrency }}</td>
                         <td class="text-right font-bold text-teal">{{ b.totalAmount | vndCurrency }}</td>
                         <td class="text-center">
-                          {{ b.paymentMethod === 'VIETQR' ? 'VietQR' : b.paymentMethod === 'CASH' ? 'Tiền mặt' : '--' }}
+                          {{ b.paymentMethod === 'VNPAY' ? 'VNPay' : b.paymentMethod === 'CASH' ? 'Tiền mặt' : '--' }}
                         </td>
                         <td class="text-center">
                           <span [class.table-tag-success]="b.paymentStatus === 'PAID'" [class.table-tag-warn]="b.paymentStatus === 'UNPAID'">
@@ -728,7 +728,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
         white-space: nowrap;
       }
 
-      .method-vietqr {
+      .method-vnpay {
         background: rgba(14, 74, 85, 0.09);
         color: #0E4A55;
         border: 1px solid rgba(14, 74, 85, 0.2);
@@ -1279,9 +1279,9 @@ export class ReceptionBillingComponent {
       .reduce((sum, b) => sum + b.totalAmount, 0);
   });
 
-  vietQrPaidTotal = computed(() => {
+  vnpayPaidTotal = computed(() => {
     return this.bills()
-      .filter((b) => b.paymentStatus === 'PAID' && b.paymentMethod === 'VIETQR')
+      .filter((b) => b.paymentStatus === 'PAID' && b.paymentMethod === 'VNPAY')
       .reduce((sum, b) => sum + b.totalAmount, 0);
   });
 
@@ -1401,7 +1401,7 @@ export class ReceptionBillingComponent {
       totalMedicine += medicine;
       grandTotal += total;
 
-      const methodStr = b.paymentMethod === 'VIETQR' ? 'VietQR' : b.paymentMethod === 'CASH' ? 'Tiền mặt' : 'Chưa thu';
+      const methodStr = b.paymentMethod === 'VNPAY' ? 'VNPay' : b.paymentMethod === 'CASH' ? 'Tiền mặt' : 'Chưa thu';
       const statusStr = b.paymentStatus === 'PAID' ? 'ĐÃ THANH TOÁN' : b.paymentStatus === 'UNPAID' ? 'CHỜ THANH TOÁN' : 'ĐÃ HỦY';
 
       data.push([
@@ -1607,7 +1607,7 @@ export class ReceptionBillingComponent {
               <div class="meta-row"><span>Mã BN:</span> <span>${bill.patientCode}</span></div>
               <div class="meta-row"><span>Phòng khám:</span> <span>${bill.roomName || ''}</span></div>
               <div class="meta-row"><span>Bác sĩ chỉ định:</span> <span>${bill.doctorName || ''}</span></div>
-              <div class="meta-row"><span>Hình thức thanh toán:</span> <strong>${bill.paymentMethod === 'VIETQR' ? 'VietQR động' : 'Tiền mặt'}</strong></div>
+              <div class="meta-row"><span>Hình thức thanh toán:</span> <strong>${bill.paymentMethod === 'VNPAY' ? 'VNPay' : 'Tiền mặt'}</strong></div>
               <div class="meta-row"><span>Thu ngân tiếp nhận:</span> <span>${bill.cashierName || this.currentCashierName()}</span></div>
             </div>
             <table>

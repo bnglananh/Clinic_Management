@@ -49,6 +49,7 @@ const DEMO = {
   recordId: 'REC-SCRIPT-DEMO',
   billId: 'bill-script-demo',
   stockTxId: 'TX-SCRIPT-DEMO',
+  notificationId: 'NOTIF-SCRIPT-DEMO',
 };
 
 const cleanup = () => {
@@ -57,6 +58,7 @@ const cleanup = () => {
   db.queue_tickets.deleteOne({ _id: DEMO.ticketId });
   db.medical_records.deleteOne({ _id: DEMO.recordId });
   db.bills.deleteOne({ _id: DEMO.billId });
+  db.notifications.deleteOne({ _id: DEMO.notificationId });
   // Hoàn lại tồn kho nếu script đã xuất kho (dựa vào phiếu giao dịch kho demo)
   const tx = db.stock_transactions.findOne({ _id: DEMO.stockTxId });
   if (tx) {
@@ -483,6 +485,185 @@ showResult('7.3 Top 5 mã bệnh ICD-10 phổ biến nhất',
     { $sort: { soCaMac: -1 } },
     { $limit: 5 },
   ])
+);
+
+// ==============================================================================================
+// PHÂN HỆ 8 (NÂNG CAO - UC21 & UC24): DỰ BÁO NGÀY HẾT THUỐC & ĐỐI SOÁT VNPAY/TIỀN MẶT
+// ==============================================================================================
+printHeader('FEATURE 8', 'UC21 & UC24 – DỰ BÁO NGÀY HẾT THUỐC (DAYS OF SUPPLY) & ĐỐI SOÁT THANH TOÁN');
+
+// 8.1 Dự báo số ngày tồn kho còn đủ dùng (Days of Supply) dựa trên tốc độ xuất kho (EXPORT)
+showResult('8.1 Dự báo số ngày tồn kho còn đủ dùng theo tốc độ xuất kho 30 ngày',
+  db.pharmacy_drugs.aggregate([
+    { $match: { status: 'ACTIVE' } },
+    {
+      $lookup: {
+        from: 'stock_transactions',
+        let: { did: '$_id' },
+        pipeline: [
+          {
+            $match: {
+              $expr: {
+                $and: [
+                  { $eq: ['$drugId', '$$did'] },
+                  { $eq: ['$type', 'EXPORT'] },
+                ],
+              },
+            },
+          },
+          { $group: { _id: null, tongXuat: { $sum: { $abs: '$quantityChange' } }, soLanXuat: { $sum: 1 } } },
+        ],
+        as: 'exportStats',
+      },
+    },
+    {
+      $addFields: {
+        tongXuat30Ngay: { $ifNull: [{ $arrayElemAt: ['$exportStats.tongXuat', 0] }, 0] },
+      },
+    },
+    {
+      $addFields: {
+        tieuThuTrungBinhNgay: { $round: [{ $divide: ['$tongXuat30Ngay', 30] }, 2] },
+        soNgayConLai: {
+          $cond: [
+            { $gt: ['$tongXuat30Ngay', 0] },
+            { $round: [{ $divide: ['$stockQuantity', { $divide: ['$tongXuat30Ngay', 30] }] }, 1] },
+            999,
+          ],
+        },
+      },
+    },
+    {
+      $addFields: {
+        mucDoRuiRo: {
+          $switch: {
+            branches: [
+              { case: { $lte: ['$stockQuantity', 0] }, then: 'OUT_OF_STOCK' },
+              { case: { $lte: ['$soNgayConLai', 7] }, then: 'CRITICAL_UNDER_7_DAYS' },
+              { case: { $lte: ['$soNgayConLai', 14] }, then: 'WARNING_UNDER_14_DAYS' },
+            ],
+            default: 'SAFE',
+          },
+        },
+      },
+    },
+    {
+      $project: {
+        code: 1,
+        name: 1,
+        stockQuantity: 1,
+        minAlertThreshold: 1,
+        tongXuat30Ngay: 1,
+        tieuThuTrungBinhNgay: 1,
+        soNgayConLai: 1,
+        mucDoRuiRo: 1,
+      },
+    },
+    { $sort: { soNgayConLai: 1, stockQuantity: 1 } },
+  ])
+);
+
+// 8.2 Đối soát doanh thu theo phương thức (CASH vs VNPAY), ngân hàng VNPay & kiểm tra bất thường trừ kho
+showResult('8.2 Đối soát doanh thu theo phương thức thanh toán & ngân hàng VNPay',
+  db.bills.aggregate([
+    { $match: { paymentStatus: 'PAID' } },
+    {
+      $group: {
+        _id: {
+          paymentMethod: '$paymentMethod',
+          vnpayBankCode: { $ifNull: ['$vnpayBankCode', 'N/A'] },
+        },
+        soHoaDon: { $sum: 1 },
+        tongDoanhThu: { $sum: '$totalAmount' },
+        hoaDonChuaTruKho: {
+          $sum: {
+            $cond: [{ $and: [{ $gt: ['$medicineFee', 0] }, { $ne: ['$stockDeducted', true] }] }, 1, 0],
+          },
+        },
+      },
+    },
+    { $sort: { tongDoanhThu: -1 } },
+  ])
+);
+
+// ==============================================================================================
+// PHÂN HỆ 9 (NÂNG CAO - UC08): NHẮC LỊCH TÁI KHÁM TỰ ĐỘNG TỪ HỒ SƠ BỆNH ÁN
+// ==============================================================================================
+printHeader('FEATURE 9', 'UC08 – PHÁT HIỆN BỆNH NHÂN ĐẾN HẠN TÁI KHÁM & TẠO THÔNG BÁO');
+
+// 9.1 Tìm các bệnh án đã khóa có followUpDays > 0 nhưng bệnh nhân chưa đặt lịch hẹn mới
+showResult('9.1 Danh sách bệnh án có hẹn tái khám nhưng chưa có lịch hẹn sắp tới',
+  db.medical_records.aggregate([
+    { $match: { isLocked: true, followUpDays: { $gt: 0 }, visitDate: { $type: 'string' } } },
+    {
+      $addFields: {
+        expectedFollowUpDate: {
+          $dateToString: {
+            format: '%Y-%m-%d',
+            date: {
+              $dateAdd: {
+                startDate: { $dateFromString: { dateString: '$visitDate', format: '%Y-%m-%d' } },
+                unit: 'day',
+                amount: '$followUpDays',
+              },
+            },
+          },
+        },
+      },
+    },
+    {
+      $lookup: {
+        from: 'appointments',
+        let: { pid: '$patientId', vdate: '$visitDate' },
+        pipeline: [
+          {
+            $match: {
+              $expr: {
+                $and: [
+                  { $eq: ['$patientId', '$$pid'] },
+                  { $gt: ['$appointmentDate', '$$vdate'] },
+                  { $in: ['$status', ['PENDING', 'CONFIRMED']] },
+                ],
+              },
+            },
+          },
+        ],
+        as: 'upcomingAppointments',
+      },
+    },
+    { $match: { upcomingAppointments: { $size: 0 } } },
+    {
+      $project: {
+        visitCode: 1,
+        patientId: 1,
+        patientName: 1,
+        department: 1,
+        doctorName: 1,
+        visitDate: 1,
+        followUpDays: 1,
+        expectedFollowUpDate: 1,
+      },
+    },
+    { $sort: { expectedFollowUpDate: 1 } },
+  ])
+);
+
+// 9.2 Sinh thông báo nhắc tái khám mẫu vào collection notifications (UC08)
+db.notifications.insertOne({
+  _id: DEMO.notificationId,
+  userId: 'usr-pat-01',
+  title: 'Nhắc lịch tái khám định kỳ',
+  content: 'Bạn sắp đến hạn tái khám theo chỉ định của bác sĩ. Vui lòng đặt lịch trước để được ưu tiên khung giờ.',
+  type: 'APPOINTMENT',
+  referenceId: 'REC-01',
+  channel: 'IN_APP',
+  isRead: false,
+  readAt: null,
+  createdAt: nowIso().slice(0, 16).replace('T', ' '),
+  _class: 'vn.clinic.model.Notification',
+});
+showResult('9.2 Thông báo nhắc tái khám vừa tạo (demo)',
+  db.notifications.findOne({ _id: DEMO.notificationId })
 );
 
 // ----------------------------------------------------------------------------------------------

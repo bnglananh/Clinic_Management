@@ -120,52 +120,59 @@ class BillingControllerTest {
     }
 
     @Test
-    @DisplayName("POST /api/billing/{id}/vietqr: Tạo mã VietQR động thành công (UC013)")
-    void testGenerateVietQr() {
-        VietQrResponseDto qr = VietQrResponseDto.builder()
+    @DisplayName("POST /api/billing/{id}/vnpay: Tạo liên kết thanh toán VNPay thành công (UC013)")
+    void testCreateVnPayUrl() {
+        VnPayUrlResponseDto res = VnPayUrlResponseDto.builder()
                 .billId("bill-001")
                 .billCode("HD-2026-0041")
-                .amount(1020000)
-                .qrImageUrl("https://img.vietqr.io/image/VCB-1040394574-compact2.png")
-                .status("PENDING_CONFIRMATION")
+                .totalAmount(1020000)
+                .txnRef("HD-2026-0041")
+                .paymentUrl("http://localhost:4200/payment/vnpay-simulator?vnp_TxnRef=HD-2026-0041")
+                .mode("simulator")
                 .build();
 
-        when(billingService.generateVietQr("bill-001")).thenReturn(qr);
+        when(billingService.createVnPayPaymentUrl(eq("bill-001"), any())).thenReturn(res);
 
-        ResponseEntity<ApiResponse<VietQrResponseDto>> response = billingController.generateVietQr("bill-001");
+        jakarta.servlet.http.HttpServletRequest mockReq = org.mockito.Mockito.mock(jakarta.servlet.http.HttpServletRequest.class);
+        when(mockReq.getRemoteAddr()).thenReturn("127.0.0.1");
+
+        ResponseEntity<ApiResponse<VnPayUrlResponseDto>> response = billingController.createVnPayUrl("bill-001", mockReq);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
         assertTrue(response.getBody().isSuccess());
-        assertNotNull(response.getBody().getData().getQrImageUrl());
+        assertNotNull(response.getBody().getData().getPaymentUrl());
     }
 
     @Test
-    @DisplayName("POST /api/billing/{id}/confirm-vietqr: Thu ngân xác nhận VietQR (UC013 & UC021)")
-    void testConfirmVietQrPayment() {
-        ConfirmVietQrRequest confirmReq = ConfirmVietQrRequest.builder()
-                .vietQrReference("VCB-TEST-888")
-                .cashierName("Nguyễn Thị Mai")
-                .build();
+    @DisplayName("POST /api/billing/vnpay-return: Xử lý kết quả trả về từ cổng VNPay (UC013 & UC021)")
+    void testHandleVnPayReturn() {
+        java.util.Map<String, String> vnpParams = java.util.Map.of(
+                "vnp_TxnRef", "HD-2026-0041",
+                "vnp_ResponseCode", "00",
+                "vnp_TransactionNo", "14689999",
+                "vnp_BankCode", "NCB"
+        );
 
         BillDto confirmed = BillDto.builder()
                 .id("bill-001")
                 .billCode("HD-2026-0041")
                 .paymentStatus(PaymentStatus.PAID)
-                .paymentMethod(PaymentMethod.VIETQR)
-                .vietQrReference("VCB-TEST-888")
+                .paymentMethod(PaymentMethod.VNPAY)
+                .vnpayTransactionNo("14689999")
+                .vnpayBankCode("NCB")
                 .stockDeducted(true)
                 .build();
 
-        when(billingService.confirmVietQrPayment(eq("bill-001"), any())).thenReturn(confirmed);
+        when(billingService.handleVnPayReturn(any())).thenReturn(confirmed);
 
-        ResponseEntity<ApiResponse<BillDto>> response = billingController.confirmVietQrPayment("bill-001", confirmReq);
+        ResponseEntity<ApiResponse<BillDto>> response = billingController.handleVnPayReturn(vnpParams);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
         assertTrue(response.getBody().isSuccess());
         assertEquals(PaymentStatus.PAID, response.getBody().getData().getPaymentStatus());
-        assertEquals("VCB-TEST-888", response.getBody().getData().getVietQrReference());
+        assertEquals("14689999", response.getBody().getData().getVnpayTransactionNo());
         assertTrue(response.getBody().getData().isStockDeducted());
     }
 
@@ -197,7 +204,7 @@ class BillingControllerTest {
                 .paidTodayTotal(1520000)
                 .pendingCount(1)
                 .paidCount(2)
-                .vietQrPercentage(50.0)
+                .vnpayPercentage(50.0)
                 .build();
 
         when(billingService.getBillingSummary()).thenReturn(summary);

@@ -166,9 +166,41 @@ DEL auth:login-fail:usr-demo-lockout
 
 
 # ==============================================================================================
+# TÍNH NĂNG 7 (NÂNG CAO - UC01): QUẢN LÝ PHIÊN ĐĂNG NHẬP ĐA THIẾT BỊ & THU HỒI PHIÊN TỪ XA
+# Khi người dùng đăng nhập từ nhiều thiết bị (Web, Mobile), backend lưu tập hợp jti vào Set
+# auth:sessions:{userId} và metadata từng phiên vào Hash auth:session:meta:{jti} (TTL 8h = 28800s).
+# Hỗ trợ xem danh sách thiết bị đang đăng nhập và "Đăng xuất tất cả thiết bị" khi đổi mật khẩu.
+# ==============================================================================================
+
+# 7.1 Đăng nhập từ 2 thiết bị: Chrome Desktop (jti-web-01) và Mobile App (jti-mob-02)
+SADD auth:sessions:usr-demo-session "jti-web-01" "jti-mob-02"
+EXPIRE auth:sessions:usr-demo-session 28800
+HSET auth:session:meta:jti-web-01 device "Chrome Windows 11" ip "192.168.1.15" loginAt "2026-12-06T08:00:00Z"
+EXPIRE auth:session:meta:jti-web-01 28800
+HSET auth:session:meta:jti-mob-02 device "SmartClinic iOS App" ip "14.161.22.9" loginAt "2026-12-06T09:30:00Z"
+EXPIRE auth:session:meta:jti-mob-02 28800
+
+# 7.2 Liệt kê các phiên đang hoạt động và kiểm tra chi tiết từng thiết bị
+SMEMBERS auth:sessions:usr-demo-session
+SCARD auth:sessions:usr-demo-session
+HGETALL auth:session:meta:jti-web-01
+HGETALL auth:session:meta:jti-mob-02
+
+# 7.3 Đăng xuất riêng thiết bị Mobile (jti-mob-02): gỡ khỏi Set, xóa meta, đẩy vào blacklist
+SREM auth:sessions:usr-demo-session "jti-mob-02"
+DEL auth:session:meta:jti-mob-02
+SET auth:blacklist:jti-mob-02 "1" EX 28800
+
+# 7.4 Thu hồi TOÀN BỘ phiên còn lại của user (ví dụ khi đổi mật khẩu UC01) bằng Lua nguyên tử
+EVAL "local jtis = redis.call('SMEMBERS', KEYS[1]); for _, jti in ipairs(jtis) do redis.call('SET', 'auth:blacklist:' .. jti, '1', 'EX', ARGV[1]); redis.call('DEL', 'auth:session:meta:' .. jti); end; redis.call('DEL', KEYS[1]); return #jtis" 1 auth:sessions:usr-demo-session 28800
+EXISTS auth:blacklist:jti-web-01
+EXISTS auth:sessions:usr-demo-session
+
+
+# ==============================================================================================
 # CLEANUP: XÓA TOÀN BỘ KEY DEMO CỦA SCRIPT (không đụng key thật của ứng dụng)
 # ==============================================================================================
-DEL slot:lock:usr-doc-01:2099-12-31:08:30-09:00 counter:ticket:A:2099-12-31 counter:ticket:B:2099-12-31 otp:reset:patient.demo@example.com leaderboard:doctors:2099-12 auth:blacklist:3f2b8c1e-7a4d-4e9b-9c11-0d5e6f7a8b90 auth:login-fail:usr-demo-lockout
+DEL slot:lock:usr-doc-01:2099-12-31:08:30-09:00 counter:ticket:A:2099-12-31 counter:ticket:B:2099-12-31 otp:reset:patient.demo@example.com leaderboard:doctors:2099-12 auth:blacklist:3f2b8c1e-7a4d-4e9b-9c11-0d5e6f7a8b90 auth:login-fail:usr-demo-lockout auth:sessions:usr-demo-session auth:session:meta:jti-web-01 auth:session:meta:jti-mob-02 auth:blacklist:jti-web-01 auth:blacklist:jti-mob-02
 
 # Tình trạng keyspace sau khi dọn
 INFO keyspace

@@ -10,7 +10,7 @@ export interface BillItem {
   amount: number;
 }
 
-export type PaymentMethod = 'CASH' | 'VIETQR';
+export type PaymentMethod = 'CASH' | 'VNPAY';
 export type PaymentStatus = 'UNPAID' | 'PAID' | 'CANCELLED';
 
 export interface Bill {
@@ -34,9 +34,21 @@ export interface Bill {
   paymentStatus: PaymentStatus;
   cashReceived?: number;
   cashChange?: number;
-  vietQrReference?: string;
+  vnpayTransactionNo?: string;
+  vnpayBankCode?: string;
+  vnpayPayUrl?: string;
   paidAt?: string;
   cashierName?: string;
   notes?: string;
   createdAt: string;
+}
+
+export interface VnPayUrlResponse {
+  billId: string;
+  billCode: string;
+  totalAmount: number;
+  txnRef: string;
+  paymentUrl: string;
+  mode: string;
+  message: string;
 }

@@ -7,8 +7,8 @@ pytestmark = [pytest.mark.api, pytest.mark.uc13]
 
 
 @pytest.mark.p1
-def test_tc_uc13_001_003_billing_list_vietqr_and_cash(receptionist_client):
-    """TC-UC13-001, TC-UC13-003, TC-UC13-004: Xem hóa đơn, tạo VietQR động và thanh toán."""
+def test_tc_uc13_001_003_billing_list_vnpay_and_cash(receptionist_client):
+    """TC-UC13-001, TC-UC13-003, TC-UC13-004: Xem hóa đơn, tạo URL VNPay và thanh toán."""
     res_list = receptionist_client.get("/api/billing", params={"status": "UNPAID"})
     assert res_list.status_code == 200
     bills = ApiClient.unwrap(res_list)
@@ -32,13 +32,13 @@ def test_tc_uc13_001_003_billing_list_vietqr_and_cash(receptionist_client):
         bill = ApiClient.unwrap(res_create)
         bill_id = bill["id"]
 
-        # Phát sinh mã VietQR động
-        res_qr = receptionist_client.post(f"/api/billing/{bill_id}/vietqr")
-        assert res_qr.status_code == 200
-        qr_data = ApiClient.unwrap(res_qr)
-        assert qr_data.get("qrUrl") or qr_data.get("vietQrUrl") or qr_data.get("qrContent")
+        # Tạo URL thanh toán VNPay
+        res_vnp = receptionist_client.post(f"/api/billing/{bill_id}/vnpay")
+        assert res_vnp.status_code == 200
+        vnp_data = ApiClient.unwrap(res_vnp)
+        assert vnp_data.get("paymentUrl") and vnp_data.get("txnRef")
 
-        # Thanh toán tiền mặt (hoặc confirm vietqr)
+        # Thanh toán tiền mặt (hoặc callback vnpay-return)
         res_pay = receptionist_client.post(
             f"/api/billing/{bill_id}/pay-cash",
             json={"cashReceived": 500000, "cashierName": "Thu Ngân AutoTest"},
