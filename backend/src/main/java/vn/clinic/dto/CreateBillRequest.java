@@ -8,6 +8,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import vn.clinic.model.BillItemType;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Data
@@ -34,7 +35,7 @@ public class CreateBillRequest {
     private List<CreateBillItemRequest> items;
 
     @Builder.Default
-    private double discountAmount = 0.0;
+    private BigDecimal discountAmount = BigDecimal.ZERO;
 
     private String notes;
 
@@ -47,7 +48,7 @@ public class CreateBillRequest {
         private String name;
         private String unit;
         private int quantity;
-        private double unitPrice;
+        private BigDecimal unitPrice;
         private String drugId; // Tùy chọn nếu là thuốc để hỗ trợ trừ kho
     }
 }

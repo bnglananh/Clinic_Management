@@ -151,7 +151,7 @@ class MedicalRecordServiceTest {
             CreateBillRequest r = inv.getArgument(0);
             billRepository.save(Bill.builder().id("bill-new").billCode("HD-TEST")
                     .visitId(r.getVisitId()).recordId(r.getRecordId()).patientId(r.getPatientId()).build());
-            return BillDto.builder().id("bill-new").billCode("HD-TEST").totalAmount(0).build();
+            return BillDto.builder().id("bill-new").billCode("HD-TEST").totalAmount(java.math.BigDecimal.ZERO).build();
         });
 
         MedicalRecordDto created = medicalRecordService.createRecord(CreateMedicalRecordRequest.builder()
@@ -175,14 +175,14 @@ class MedicalRecordServiceTest {
 
         var items = bill.getItems();
         assertEquals(BillItemType.CONSULTATION, items.get(0).getType());
-        assertEquals(200000, items.get(0).getUnitPrice(), 0.01); // KB-TIMMACH – Phòng khám Nội 101
+        assertEquals(0, java.math.BigDecimal.valueOf(200000).compareTo(items.get(0).getUnitPrice())); // KB-TIMMACH – Phòng khám Nội 101
         assertEquals(BillItemType.SERVICE, items.get(1).getType());
-        assertEquals(100000, items.get(1).getUnitPrice(), 0.01);
+        assertEquals(0, java.math.BigDecimal.valueOf(100000).compareTo(items.get(1).getUnitPrice()));
 
         var medicines = items.stream().filter(i -> i.getType() == BillItemType.MEDICINE).toList();
         assertEquals(2, medicines.size(), "Thuốc không có trong kho không được tính tiền");
         assertEquals("DRUG-06", medicines.get(0).getDrugId());
-        assertEquals(530000, medicines.get(0).getUnitPrice(), 0.01);
+        assertEquals(0, java.math.BigDecimal.valueOf(530000).compareTo(medicines.get(0).getUnitPrice()));
         assertEquals(2, medicines.get(0).getQuantity());
         assertEquals("DRUG-03", medicines.get(1).getDrugId());
         assertTrue(bill.getNotes().contains("Thuốc ngoài danh mục"));

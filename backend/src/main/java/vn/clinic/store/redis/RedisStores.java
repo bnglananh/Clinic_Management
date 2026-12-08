@@ -229,5 +229,42 @@ public final class RedisStores {
         public boolean isRevoked(String jti) {
             return jti != null && Boolean.TRUE.equals(redis.hasKey("auth:blacklist:" + jti));
         }
+
+        @Override
+        public void trackUserToken(String userId, String jti, Duration ttl) {
+            if (userId == null || jti == null) return;
+            String key = "auth:sessions:" + userId;
+            redis.opsForSet().add(key, jti);
+            if (ttl != null && !ttl.isNegative() && !ttl.isZero()) {
+                redis.expire(key, ttl);
+            }
+        }
+
+        @Override
+        public void revokeAllForUser(String userId, Duration ttl) {
+            if (userId == null) return;
+            String key = "auth:sessions:" + userId;
+            Set<String> jtis = redis.opsForSet().members(key);
+            if (jtis != null) {
+                for (String jti : jtis) {
+                    revoke(jti, ttl != null ? ttl : Duration.ofHours(8));
+                }
+            }
+            redis.delete(key);
+        }
+
+        @Override
+        public void storeRefreshToken(String refreshToken, String userId, Duration ttl) {
+            if (refreshToken == null || userId == null) return;
+            redis.opsForValue().set("auth:refresh:" + refreshToken, userId, ttl != null ? ttl : Duration.ofDays(7));
+        }
+
+        @Override
+        public Optional<String> consumeRefreshToken(String refreshToken) {
+            if (refreshToken == null || refreshToken.isBlank()) return Optional.empty();
+            String key = "auth:refresh:" + refreshToken;
+            String userId = redis.opsForValue().getAndDelete(key);
+            return Optional.ofNullable(userId);
+        }
     }
 }

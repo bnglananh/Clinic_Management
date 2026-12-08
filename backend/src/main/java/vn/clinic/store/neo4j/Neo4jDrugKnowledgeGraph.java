@@ -64,6 +64,16 @@ public class Neo4jDrugKnowledgeGraph implements DrugKnowledgeGraph {
             LIMIT $limit
             """;
 
+    private static final String UPSERT_DRUG = """
+            MERGE (d:Drug {code: $code})
+            SET d.name = $name, d.source = 'pharmacy'
+            WITH d
+            FOREACH (_ IN CASE WHEN $ingredient <> '' THEN [1] ELSE [] END |
+              MERGE (a:ActiveIngredient {name: $ingredient})
+              MERGE (d)-[:CONTAINS]->(a)
+            )
+            """;
+
     private final Driver driver;
 
     public Neo4jDrugKnowledgeGraph(Driver driver) {
@@ -108,6 +118,13 @@ public class Neo4jDrugKnowledgeGraph implements DrugKnowledgeGraph {
                 .map(r -> new Alternative(r.get("code").asString(), r.get("drugName").asString(),
                         r.get("ingredient").asString(), r.get("icdCode").asString(), r.get("diseaseName").asString()))
                 .toList();
+    }
+
+    @Override
+    public void upsertDrug(String code, String name, String activeIngredient) {
+        if (code == null || code.isBlank() || name == null || name.isBlank()) return;
+        String ingredient = activeIngredient == null ? "" : activeIngredient.trim();
+        query(UPSERT_DRUG, Map.of("code", code.trim(), "name", name.trim(), "ingredient", ingredient));
     }
 
     private List<Record> query(String cypher, Map<String, Object> params) {

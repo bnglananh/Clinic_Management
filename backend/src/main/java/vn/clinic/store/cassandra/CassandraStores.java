@@ -34,9 +34,11 @@ public final class CassandraStores {
         private final CqlSession session;
         private final PreparedStatement insert;
         private final PreparedStatement selectLatest;
+        private final CassandraOutboxService outbox;
 
-        public CassandraVitalSignsHistoryStore(CqlSession session) {
+        public CassandraVitalSignsHistoryStore(CqlSession session, CassandraOutboxService outbox) {
             this.session = session;
+            this.outbox = outbox;
             this.insert = session.prepare("""
                     INSERT INTO patient_vital_signs (patient_id, recorded_at, visit_id, record_id, doctor_name,
                         blood_pressure_systolic, blood_pressure_diastolic, heart_rate, temperature,
@@ -48,6 +50,18 @@ public final class CassandraStores {
 
         @Override
         public void record(VitalSignsPoint p) {
+            try {
+                writeDirect(p);
+            } catch (RuntimeException ex) {
+                if (outbox != null) {
+                    outbox.enqueueVital(p);
+                } else {
+                    throw ex;
+                }
+            }
+        }
+
+        void writeDirect(VitalSignsPoint p) {
             VitalSigns v = p.vitals();
             int[] bp = parseBloodPressure(v.getBloodPressure());
             session.execute(insert.bind(
@@ -92,6 +106,7 @@ public final class CassandraStores {
     public static class CassandraAuditLogStore implements AuditLogStore {
 
         private final CqlSession session;
+        private final CassandraOutboxService outbox;
         private final PreparedStatement insertByEntity;
         private final PreparedStatement insertByActor;
         private final PreparedStatement insertByAction;
@@ -99,8 +114,11 @@ public final class CassandraStores {
         private final PreparedStatement selectByActor;
         private final PreparedStatement selectByAction;
 
-        public CassandraAuditLogStore(CqlSession session) {
+        public CassandraAuditLogStore(CqlSession session,
+                                      CassandraOutboxService outbox,
+                                      CassandraVitalSignsHistoryStore vitalStore) {
             this.session = session;
+            this.outbox = outbox;
             this.insertByEntity = session.prepare("""
                     INSERT INTO audit_logs_by_entity (entity_type, entity_id, event_id, action_type, actor_id,
                         actor_role, action_time, summary, client_ip) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""");
@@ -116,10 +134,25 @@ public final class CassandraStores {
                     "SELECT * FROM audit_logs_by_actor WHERE actor_id = ? AND log_date = ? LIMIT ?");
             this.selectByAction = session.prepare(
                     "SELECT * FROM audit_logs_by_action WHERE action_type = ? AND log_date = ? LIMIT ?");
+            if (outbox != null) {
+                outbox.registerStores(vitalStore, this);
+            }
         }
 
         @Override
         public void append(AuditEvent e) {
+            try {
+                writeDirect(e);
+            } catch (RuntimeException ex) {
+                if (outbox != null) {
+                    outbox.enqueueAudit(e);
+                } else {
+                    throw ex;
+                }
+            }
+        }
+
+        void writeDirect(AuditEvent e) {
             UUID eventId = Uuids.timeBased(); // timeuuid: duy nhất và tăng dần theo thời gian
             LocalDate day = e.actionTime().atZone(CLINIC_ZONE).toLocalDate();
             // Ghi cùng một sự kiện vào 3 bảng phục vụ 3 kiểu truy vấn – logged batch đảm bảo hoặc ghi đủ hoặc không.

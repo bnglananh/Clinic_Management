@@ -605,7 +605,7 @@ import {
                     <button class="btn-view-ddi" (click)="showDdiModal.set(true)">Chi tiết</button>
                   } @else {
                     <app-clinic-icon name="shield" [size]="15" class="ddi-icon"></app-clinic-icon>
-                    <span>An toàn tương tác thuốc (Neo4j Checked)</span>
+                    <span>An toàn tương tác thuốc (Đã kiểm tra)</span>
                   }
                 </div>
               </div>

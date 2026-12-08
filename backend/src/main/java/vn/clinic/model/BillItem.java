@@ -5,6 +5,11 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import org.springframework.data.mongodb.core.mapping.Field;
+import org.springframework.data.mongodb.core.mapping.FieldType;
+
+import java.math.BigDecimal;
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -15,7 +20,9 @@ public class BillItem {
     private String name;
     private String unit;
     private int quantity;
-    private double unitPrice;
-    private double amount;
+    @Field(targetType = FieldType.DECIMAL128)
+    private BigDecimal unitPrice;
+    @Field(targetType = FieldType.DECIMAL128)
+    private BigDecimal amount;
     private String drugId; // Tùy chọn: liên kết tới PharmacyDrug để trừ tồn kho khi là MEDICINE
 }

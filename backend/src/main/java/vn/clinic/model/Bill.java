@@ -5,6 +5,10 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import org.springframework.data.mongodb.core.mapping.Field;
+import org.springframework.data.mongodb.core.mapping.FieldType;
+
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -28,17 +32,34 @@ public class Bill {
     @Builder.Default
     private List<BillItem> items = new ArrayList<>();
 
-    private double consultationFee;        // Tiền khám chuyên khoa
-    private double serviceFee;             // Tiền dịch vụ kỹ thuật / cận lâm sàng
-    private double medicineFee;            // Tiền thuốc
-    private double discountAmount;          // Tiền miễn giảm / bảo hiểm
-    private double totalAmount;            // Tổng tiền thực thu
+    @Field(targetType = FieldType.DECIMAL128)
+    @Builder.Default
+    private BigDecimal consultationFee = BigDecimal.ZERO;   // Tiền khám chuyên khoa
+
+    @Field(targetType = FieldType.DECIMAL128)
+    @Builder.Default
+    private BigDecimal serviceFee = BigDecimal.ZERO;        // Tiền dịch vụ kỹ thuật / cận lâm sàng
+
+    @Field(targetType = FieldType.DECIMAL128)
+    @Builder.Default
+    private BigDecimal medicineFee = BigDecimal.ZERO;       // Tiền thuốc
+
+    @Field(targetType = FieldType.DECIMAL128)
+    @Builder.Default
+    private BigDecimal discountAmount = BigDecimal.ZERO;    // Tiền miễn giảm / bảo hiểm
+
+    @Field(targetType = FieldType.DECIMAL128)
+    @Builder.Default
+    private BigDecimal totalAmount = BigDecimal.ZERO;       // Tổng tiền thực thu
 
     private PaymentMethod paymentMethod;   // CASH / VNPAY
     private PaymentStatus paymentStatus;   // UNPAID / PENDING_CONFIRMATION / PAID / CANCELLED
 
-    private Double cashReceived;           // Tiền mặt khách đưa
-    private Double cashChange;             // Tiền thối lại cho khách
+    @Field(targetType = FieldType.DECIMAL128)
+    private BigDecimal cashReceived;       // Tiền mặt khách đưa
+
+    @Field(targetType = FieldType.DECIMAL128)
+    private BigDecimal cashChange;         // Tiền thối lại cho khách
     private String vnpayTransactionNo;     // Mã giao dịch đối soát VNPay (vnp_TransactionNo)
     private String vnpayBankCode;          // Ngân hàng thanh toán VNPay (NCB, VCB...)
     private String vnpayPayUrl;            // Đường dẫn thanh toán VNPay đã ký HMAC-SHA512

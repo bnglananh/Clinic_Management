@@ -119,7 +119,7 @@ const DEPT_COLORS = ['#0E4A55', '#5E8B7E', '#B8955A', '#1C2733', '#9B3D45'];
         <div class="clinic-card card-section">
           <div class="section-header">
             <h3 class="section-title font-serif">Hiệu Suất Tiếp Nhận & Doanh Thu Theo Chuyên Khoa</h3>
-            <span class="section-sub">Tổng hợp lũy kế từ hóa đơn trong MongoDB (doanh thu tính trên hóa đơn đã thu)</span>
+            <span class="section-sub">Tổng hợp lũy kế từ hóa đơn viện phí (doanh thu tính trên hóa đơn đã thu)</span>
           </div>
 
           <div class="dept-stats-list">

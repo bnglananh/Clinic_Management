@@ -3,6 +3,7 @@ package vn.clinic.service;
 import vn.clinic.audit.Audited;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import vn.clinic.dto.CheckinReceptionRequest;
 import vn.clinic.dto.PrintTicketDto;
@@ -142,7 +143,9 @@ public class QueueServiceImpl implements QueueService {
             log.warn("Could not dispatch queue notification: {}", e.getMessage());
         }
 
-        return QueueTicketDto.fromEntity(saved);
+        QueueTicketDto dto = QueueTicketDto.fromEntity(saved);
+        broadcastQueueChange("ISSUE", dto);
+        return dto;
     }
 
     @Override
@@ -167,6 +170,19 @@ public class QueueServiceImpl implements QueueService {
                 .build();
     }
 
+    private QueueEventBroadcaster broadcaster;
+
+    @Autowired(required = false)
+    public void setBroadcaster(QueueEventBroadcaster broadcaster) {
+        this.broadcaster = broadcaster;
+    }
+
+    private void broadcastQueueChange(String action, QueueTicketDto dto) {
+        if (broadcaster != null) {
+            broadcaster.broadcast(action, dto);
+        }
+    }
+
     @Audited(entity = "QUEUE", action = "PROMOTE", id = "ticketId", summary = "Điều phối ưu tiên lên đầu hàng")
     @Override
     public QueueTicketDto promoteToTop(String ticketId) {
@@ -182,22 +198,17 @@ public class QueueServiceImpl implements QueueService {
 
         QueueTicket updated = findOrThrow(ticketId);
         log.info("Promoted ticket {} to front of queue with EMERGENCY priority", updated.getTicketNumber());
-        return QueueTicketDto.fromEntity(updated);
+        QueueTicketDto dto = QueueTicketDto.fromEntity(updated);
+        broadcastQueueChange("PROMOTE", dto);
+        return dto;
     }
 
     @Audited(entity = "QUEUE", action = "CALL_NEXT", summary = "Gọi bệnh nhân kế tiếp")
     @Override
     public QueueTicketDto callNextPatient(String roomName, String doctorId) {
-        QueueTicket nextTicket = queueTicketRepository.findNextWaitingTicket(roomName)
+        // Nguyên tử tại tầng CSDL (MongoDB findAndModify): tránh 2 bác sĩ / 2 instance gọi trùng 1 vé
+        QueueTicket saved = queueTicketRepository.atomicClaimNextWaiting(roomName, doctorId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không còn bệnh nhân nào đang chờ khám tại " + (roomName != null ? roomName : "phòng khám")));
-
-        // WAITING -> IN_PROGRESS
-        nextTicket.setStatus(QueueStatus.IN_PROGRESS);
-        if (doctorId != null && !doctorId.isBlank()) {
-            nextTicket.setDoctorId(doctorId);
-        }
-
-        QueueTicket saved = queueTicketRepository.save(nextTicket);
         log.info("Called next patient: ticket={}, room={}, doctor={}", saved.getTicketNumber(), saved.getRoomName(), saved.getDoctorName());
 
         // Gửi thông báo loa gọi số vào phòng khám
@@ -214,7 +225,9 @@ public class QueueServiceImpl implements QueueService {
             log.warn("Could not dispatch call notification: {}", e.getMessage());
         }
 
-        return QueueTicketDto.fromEntity(saved);
+        QueueTicketDto dto = QueueTicketDto.fromEntity(saved);
+        broadcastQueueChange("ISSUE", dto);
+        return dto;
     }
 
     @Audited(entity = "QUEUE", action = "UPDATE_STATUS", id = "ticketId", summary = "Cập nhật trạng thái lượt khám")

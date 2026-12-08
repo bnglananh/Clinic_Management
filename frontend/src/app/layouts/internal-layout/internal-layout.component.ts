@@ -556,6 +556,7 @@ export class InternalLayoutComponent {
         { title: 'Danh mục & Tồn kho thuốc', path: '/admin/pharmacy', icon: 'pill', badge: 'Cảnh báo' },
         { title: 'Danh mục dịch vụ y tế', path: '/admin/services', icon: 'flask' },
         { title: 'Lịch làm việc bác sĩ', path: '/admin/schedules', icon: 'calendar' },
+        { title: 'Nhật ký kiểm toán', path: '/admin/audit-logs', icon: 'file-text' },
       ];
     }
     return [];

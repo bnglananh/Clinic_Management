@@ -14,6 +14,8 @@ import vn.clinic.repository.PharmacyDrugRepository;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -118,21 +120,22 @@ public class BillingServiceImpl implements BillingService {
         // Tạo mã hóa đơn định dạng HD-2026-xxxx
         String billCode = generateNextBillCode();
 
-        double consultationFee = 0.0;
-        double serviceFee = 0.0;
-        double medicineFee = 0.0;
+        BigDecimal consultationFee = BigDecimal.ZERO;
+        BigDecimal serviceFee = BigDecimal.ZERO;
+        BigDecimal medicineFee = BigDecimal.ZERO;
         List<BillItem> billItems = new ArrayList<>();
 
         if (request.getItems() != null) {
             int itemIndex = 1;
             for (CreateBillRequest.CreateBillItemRequest itemReq : request.getItems()) {
-                double amount = itemReq.getUnitPrice() * itemReq.getQuantity();
+                BigDecimal unitPrice = nz(itemReq.getUnitPrice());
+                BigDecimal amount = unitPrice.multiply(BigDecimal.valueOf(itemReq.getQuantity()));
                 if (itemReq.getType() == BillItemType.CONSULTATION) {
-                    consultationFee += amount;
+                    consultationFee = consultationFee.add(amount);
                 } else if (itemReq.getType() == BillItemType.SERVICE) {
-                    serviceFee += amount;
+                    serviceFee = serviceFee.add(amount);
                 } else if (itemReq.getType() == BillItemType.MEDICINE) {
-                    medicineFee += amount;
+                    medicineFee = medicineFee.add(amount);
                 }
 
                 billItems.add(BillItem.builder()
@@ -141,14 +144,16 @@ public class BillingServiceImpl implements BillingService {
                         .name(itemReq.getName())
                         .unit(itemReq.getUnit())
                         .quantity(itemReq.getQuantity())
-                        .unitPrice(itemReq.getUnitPrice())
+                        .unitPrice(unitPrice)
                         .amount(amount)
                         .drugId(itemReq.getDrugId())
                         .build());
             }
         }
 
-        double totalAmount = Math.max(0.0, consultationFee + serviceFee + medicineFee - request.getDiscountAmount());
+        BigDecimal discount = nz(request.getDiscountAmount());
+        BigDecimal gross = consultationFee.add(serviceFee).add(medicineFee).subtract(discount);
+        BigDecimal totalAmount = gross.compareTo(BigDecimal.ZERO) < 0 ? BigDecimal.ZERO : gross;
         String nowStr = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
 
         Bill bill = Bill.builder()
@@ -167,7 +172,7 @@ public class BillingServiceImpl implements BillingService {
                 .consultationFee(consultationFee)
                 .serviceFee(serviceFee)
                 .medicineFee(medicineFee)
-                .discountAmount(request.getDiscountAmount())
+                .discountAmount(discount)
                 .totalAmount(totalAmount)
                 .paymentStatus(PaymentStatus.UNPAID)
                 .stockDeducted(false)
@@ -192,7 +197,8 @@ public class BillingServiceImpl implements BillingService {
         }
 
         String txnRef = bill.getBillCode();
-        long amountVnp = Math.round(bill.getTotalAmount() * 100);
+        long amountVnp = nz(bill.getTotalAmount()).multiply(BigDecimal.valueOf(100))
+                .setScale(0, RoundingMode.HALF_UP).longValue();
         String createDate = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
         String expireDate = LocalDateTime.now().plusMinutes(15).format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
 
@@ -241,16 +247,17 @@ public class BillingServiceImpl implements BillingService {
             throw new BusinessRuleException("Hóa đơn " + bill.getBillCode() + " đã được thanh toán trước đó.");
         }
 
-        if (request.getCashReceived() == null || request.getCashReceived() < bill.getTotalAmount()) {
+        BigDecimal total = nz(bill.getTotalAmount());
+        if (request.getCashReceived() == null || request.getCashReceived().compareTo(total) < 0) {
             throw new BusinessRuleException(String.format("Số tiền khách đưa (%.0f ₫) không đủ để thanh toán tổng tiền hóa đơn (%.0f ₫)",
-                    request.getCashReceived() != null ? request.getCashReceived() : 0.0, bill.getTotalAmount()));
+                    request.getCashReceived() != null ? request.getCashReceived() : BigDecimal.ZERO, total));
         }
 
         // Trừ kho trước khi ghi nhận thu tiền: thiếu thuốc thì từ chối, hóa đơn vẫn chưa thanh toán (all-or-nothing)
         if (request.getCashierName() != null) bill.setCashierName(request.getCashierName());
         deductMedicineStockIfEligible(bill);
 
-        double cashChange = request.getCashReceived() - bill.getTotalAmount();
+        BigDecimal cashChange = request.getCashReceived().subtract(total);
         String nowStr = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
 
         bill.setPaymentMethod(PaymentMethod.CASH);
@@ -278,7 +285,9 @@ public class BillingServiceImpl implements BillingService {
             throw new BusinessRuleException("Thiếu tham số phản hồi từ cổng thanh toán VNPay.");
         }
 
-        if ("sandbox".equalsIgnoreCase(vnpayMode) && !VnPayHelper.verifySignature(vnpParams, vnpayHashSecret)) {
+        boolean verifyHash = "sandbox".equalsIgnoreCase(vnpayMode)
+                || (vnpParams.containsKey("vnp_SecureHash") && !vnpParams.get("vnp_SecureHash").isBlank());
+        if (verifyHash && !VnPayHelper.verifySignature(vnpParams, vnpayHashSecret)) {
             throw new BusinessRuleException("Chữ ký bảo mật VNPay (vnp_SecureHash) không hợp lệ.");
         }
 
@@ -335,10 +344,10 @@ public class BillingServiceImpl implements BillingService {
     @Override
     public BillingSummaryDto getBillingSummary() {
         List<Bill> all = billRepository.findAll();
-        double paidTodayTotal = all.stream()
+        BigDecimal paidTodayTotal = all.stream()
                 .filter(b -> b.getPaymentStatus() == PaymentStatus.PAID)
-                .mapToDouble(Bill::getTotalAmount)
-                .sum();
+                .map(b -> nz(b.getTotalAmount()))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         long pendingCount = all.stream()
                 .filter(b -> b.getPaymentStatus() == PaymentStatus.UNPAID || b.getPaymentStatus() == PaymentStatus.PENDING_CONFIRMATION)
@@ -354,10 +363,10 @@ public class BillingServiceImpl implements BillingService {
 
         double vnpayPercentage = (paidCount > 0) ? ((double) vnpayPaidCount / paidCount) * 100.0 : 0.0;
 
-        double totalOutstanding = all.stream()
+        BigDecimal totalOutstanding = all.stream()
                 .filter(b -> b.getPaymentStatus() == PaymentStatus.UNPAID || b.getPaymentStatus() == PaymentStatus.PENDING_CONFIRMATION)
-                .mapToDouble(Bill::getTotalAmount)
-                .sum();
+                .map(b -> nz(b.getTotalAmount()))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         return BillingSummaryDto.builder()
                 .paidTodayTotal(paidTodayTotal)
@@ -388,6 +397,10 @@ public class BillingServiceImpl implements BillingService {
     // =========================================================================
     // Nghiệp vụ trừ kho thuốc tự động & phòng ngừa trừ kho 2 lần
     // =========================================================================
+
+    private static BigDecimal nz(BigDecimal value) {
+        return value != null ? value : BigDecimal.ZERO;
+    }
 
     private void deductMedicineStockIfEligible(Bill bill) {
         // Kiểm tra cờ idempotency - Tránh trừ kho 2 lần

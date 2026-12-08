@@ -14,6 +14,7 @@ import vn.clinic.repository.InMemoryBillRepository;
 import vn.clinic.repository.PatientProfileRepository;
 import vn.clinic.repository.PharmacyDrugRepository;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -64,21 +65,21 @@ class BillingServiceTest {
                 .name("Khám Nội Tim Mạch")
                 .unit("Lượt")
                 .quantity(1)
-                .unitPrice(200000)
+                .unitPrice(BigDecimal.valueOf(200000))
                 .build());
         items.add(CreateBillRequest.CreateBillItemRequest.builder()
                 .type(BillItemType.SERVICE)
                 .name("Siêu âm ổ bụng")
                 .unit("Lần")
                 .quantity(1)
-                .unitPrice(300000)
+                .unitPrice(BigDecimal.valueOf(300000))
                 .build());
         items.add(CreateBillRequest.CreateBillItemRequest.builder()
                 .type(BillItemType.MEDICINE)
                 .name("Panadol Extra")
                 .unit("Vỉ")
                 .quantity(2)
-                .unitPrice(50000)
+                .unitPrice(BigDecimal.valueOf(50000))
                 .drugId("DRUG-02")
                 .build());
 
@@ -89,7 +90,7 @@ class BillingServiceTest {
                 .roomName("Phòng 101")
                 .doctorName("TS.BS Trần Minh Hoàng")
                 .items(items)
-                .discountAmount(50000)
+                .discountAmount(BigDecimal.valueOf(50000))
                 .notes("Hóa đơn test")
                 .build();
 
@@ -97,12 +98,12 @@ class BillingServiceTest {
 
         assertNotNull(created);
         assertNotNull(created.getBillCode());
-        assertEquals(200000, created.getConsultationFee());
-        assertEquals(300000, created.getServiceFee());
-        assertEquals(100000, created.getMedicineFee());
-        assertEquals(50000, created.getDiscountAmount());
+        assertEquals(0, BigDecimal.valueOf(200000).compareTo(created.getConsultationFee()));
+        assertEquals(0, BigDecimal.valueOf(300000).compareTo(created.getServiceFee()));
+        assertEquals(0, BigDecimal.valueOf(100000).compareTo(created.getMedicineFee()));
+        assertEquals(0, BigDecimal.valueOf(50000).compareTo(created.getDiscountAmount()));
         // 200k + 300k + 100k - 50k = 550k
-        assertEquals(550000, created.getTotalAmount());
+        assertEquals(0, BigDecimal.valueOf(550000).compareTo(created.getTotalAmount()));
         assertEquals(PaymentStatus.UNPAID, created.getPaymentStatus());
         assertFalse(created.isStockDeducted());
     }
@@ -112,7 +113,7 @@ class BillingServiceTest {
     void testProcessCashPayment_SuccessAndCalculatesChange() {
         ProcessPaymentRequest payReq = ProcessPaymentRequest.builder()
                 .paymentMethod(PaymentMethod.CASH)
-                .cashReceived(1100000.0) // Tổng bill-001 là 1.020.000 ₫
+                .cashReceived(BigDecimal.valueOf(1100000)) // Tổng bill-001 là 1.020.000 ₫
                 .cashierName("Lê Thu Ngân")
                 .build();
 
@@ -121,8 +122,8 @@ class BillingServiceTest {
         assertNotNull(paidBill);
         assertEquals(PaymentStatus.PAID, paidBill.getPaymentStatus());
         assertEquals(PaymentMethod.CASH, paidBill.getPaymentMethod());
-        assertEquals(1100000.0, paidBill.getCashReceived());
-        assertEquals(80000.0, paidBill.getCashChange()); // 1.100.000 - 1.020.000 = 80.000
+        assertEquals(0, BigDecimal.valueOf(1100000).compareTo(paidBill.getCashReceived()));
+        assertEquals(0, BigDecimal.valueOf(80000).compareTo(paidBill.getCashChange())); // 1.100.000 - 1.020.000 = 80.000
         assertTrue(paidBill.isStockDeducted());
         verify(pharmacyService, times(1)).batchDeductStock(any());
     }
@@ -132,7 +133,7 @@ class BillingServiceTest {
     void testProcessCashPayment_InsufficientCashThrowsException() {
         ProcessPaymentRequest payReq = ProcessPaymentRequest.builder()
                 .paymentMethod(PaymentMethod.CASH)
-                .cashReceived(500000.0) // Nhỏ hơn 1.020.000 ₫
+                .cashReceived(BigDecimal.valueOf(500000)) // Nhỏ hơn 1.020.000 ₫
                 .build();
 
         assertThrows(BusinessRuleException.class, () -> billingService.processCashPayment("bill-001", payReq));
@@ -146,7 +147,7 @@ class BillingServiceTest {
         assertNotNull(res);
         assertEquals("bill-001", res.getBillId());
         assertEquals("HD-2026-0041", res.getBillCode());
-        assertEquals(1020000.0, res.getTotalAmount());
+        assertEquals(0, BigDecimal.valueOf(1020000).compareTo(res.getTotalAmount()));
         assertTrue(res.getPaymentUrl().contains("vnp_TxnRef=HD-2026-0041"));
         assertTrue(res.getPaymentUrl().contains("vnp_SecureHash="));
 
@@ -224,7 +225,7 @@ class BillingServiceTest {
         BillingSummaryDto summary = billingService.getBillingSummary();
 
         assertNotNull(summary);
-        assertTrue(summary.getPaidTodayTotal() > 0); // 880k (bill-002) + 640k (bill-003) = 1.520.000 ₫
+        assertTrue(summary.getPaidTodayTotal().compareTo(BigDecimal.ZERO) > 0); // 880k (bill-002) + 640k (bill-003) = 1.520.000 ₫
         assertEquals(1, summary.getPendingCount()); // bill-001 (UNPAID)
         assertEquals(2, summary.getPaidCount());    // bill-002, bill-003 (PAID)
         assertEquals(50.0, summary.getVnpayPercentage()); // 1/2 = 50%

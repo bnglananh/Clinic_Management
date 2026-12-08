@@ -1,8 +1,11 @@
 package vn.clinic.repository.mongo;
 
 import org.springframework.data.domain.Sort;
+import org.springframework.data.mongodb.core.FindAndModifyOptions;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Repository;
 import vn.clinic.config.StorageMode;
 import vn.clinic.model.DrugStatus;
@@ -88,5 +91,29 @@ public class MongoPharmacyDrugRepository extends MongoSupport<PharmacyDrug> impl
     @Override
     public List<PharmacyDrug> findCriticalStock() {
         return findLowStock(CRITICAL_THRESHOLD);
+    }
+
+    @Override
+    public Optional<PharmacyDrug> atomicDeductStock(String drugId, int quantity) {
+        Query q = Query.query(Criteria.where("_id").is(drugId)
+                .and("status").ne(DrugStatus.DISCONTINUED)
+                .and("stockQuantity").gte(quantity));
+        Update u = new Update()
+                .inc("stockQuantity", -quantity)
+                .set("updatedAt", LocalDateTime.now());
+        PharmacyDrug updated = mongo.findAndModify(
+                q, u, FindAndModifyOptions.options().returnNew(true), PharmacyDrug.class, COLLECTION);
+        return Optional.ofNullable(updated);
+    }
+
+    @Override
+    public Optional<PharmacyDrug> atomicRestoreStock(String drugId, int quantity) {
+        Query q = Query.query(Criteria.where("_id").is(drugId));
+        Update u = new Update()
+                .inc("stockQuantity", quantity)
+                .set("updatedAt", LocalDateTime.now());
+        PharmacyDrug updated = mongo.findAndModify(
+                q, u, FindAndModifyOptions.options().returnNew(true), PharmacyDrug.class, COLLECTION);
+        return Optional.ofNullable(updated);
     }
 }
