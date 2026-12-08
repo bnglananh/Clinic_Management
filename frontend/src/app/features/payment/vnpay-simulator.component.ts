@@ -1,7 +1,9 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
+import { ApiResponse, unwrap } from '../../core/services/api';
 
 @Component({
   selector: 'app-vnpay-simulator',
@@ -433,6 +435,7 @@ import { ActivatedRoute } from '@angular/router';
 })
 export class VnPaySimulatorComponent implements OnInit {
   private route = inject(ActivatedRoute);
+  private http = inject(HttpClient);
 
   readonly banks = [
     { code: 'NCB', name: 'Ngân hàng NCB (Test)' },
@@ -472,20 +475,36 @@ export class VnPaySimulatorComponent implements OnInit {
   }
 
   private redirectBack(responseCode: string, transactionNo: string): void {
-    const target = this.returnUrl();
-    const url = new URL(target, window.location.origin);
-    url.searchParams.set('vnp_TmnCode', this.tmnCode());
-    url.searchParams.set('vnp_TxnRef', this.txnRef());
-    url.searchParams.set('vnp_Amount', String(this.rawAmount()));
-    url.searchParams.set('vnp_OrderInfo', this.orderInfo());
-    url.searchParams.set('vnp_BankCode', this.selectedBank());
-    url.searchParams.set('vnp_ResponseCode', responseCode);
-    url.searchParams.set('vnp_TransactionStatus', responseCode);
+    const params: Record<string, string> = {
+      vnp_TmnCode: this.tmnCode(),
+      vnp_TxnRef: this.txnRef(),
+      vnp_Amount: String(this.rawAmount()),
+      vnp_OrderInfo: this.orderInfo(),
+      vnp_BankCode: this.selectedBank(),
+      vnp_ResponseCode: responseCode,
+      vnp_TransactionStatus: responseCode,
+      vnp_PayDate: this.formatNow(),
+    };
     if (transactionNo) {
-      url.searchParams.set('vnp_TransactionNo', transactionNo);
+      params['vnp_TransactionNo'] = transactionNo;
     }
-    url.searchParams.set('vnp_PayDate', this.formatNow());
-    window.location.href = url.toString();
+
+    const target = this.returnUrl();
+    const base = new URL(target, window.location.origin);
+    const cleanBase = `${base.origin}${base.pathname}`;
+
+    // Yêu cầu backend ký HMAC-SHA512 cho callback simulator để kiểm chứng đầy đủ chữ ký ở /vnpay-return
+    unwrap(
+      this.http.post<ApiResponse<{ signedQuery: string }>>('/api/billing/vnpay-simulator/sign', params)
+    ).subscribe({
+      next: (res) => {
+        window.location.href = `${cleanBase}?${res.signedQuery}`;
+      },
+      error: () => {
+        Object.entries(params).forEach(([k, v]) => base.searchParams.set(k, v));
+        window.location.href = base.toString();
+      },
+    });
   }
 
   private formatNow(): string {

@@ -1,11 +1,26 @@
 import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
 import { AdminService } from '../../../core/services/admin.service';
+import { ApiResponse, unwrap } from '../../../core/services/api';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { StockBadgeComponent } from '../../../shared/components/stock-badge/stock-badge.component';
 import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clinic-icon.component';
 import { PharmacyDrugItem } from '../../../core/models/admin.model';
+
+interface StockForecastItem {
+  drugId: string;
+  code: string;
+  name: string;
+  unit: string;
+  stockQuantity: number;
+  minAlertThreshold: number;
+  exportedInWindow: number;
+  avgDailyUsage: number;
+  daysRemaining: number;
+  riskLevel: 'OUT_OF_STOCK' | 'CRITICAL' | 'WARNING' | 'SAFE';
+}
 
 @Component({
   selector: 'app-admin-pharmacy',
@@ -17,7 +32,11 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
       title="Quản Lý Kho Dược & Danh Mục Thuốc Phòng Khám"
       subtitle="Giám sát tồn kho thời gian thực, cảnh báo thuốc nguy cấp dưới ngưỡng an toàn và quản lý xuất nhập kho."
     >
-      <div actions>
+      <div actions class="pharmacy-header-actions">
+        <button class="btn-forecast" (click)="toggleForecastPanel()">
+          <app-clinic-icon name="activity" [size]="16"></app-clinic-icon>
+          <span>{{ showForecast() ? 'Ẩn dự báo tồn kho' : 'Dự báo ngày hết thuốc' }}</span>
+        </button>
         <button class="btn-gold" (click)="openCreateDrugModal()">
           <app-clinic-icon name="plus" [size]="16"></app-clinic-icon>
           <span>Thêm thuốc mới</span>
@@ -63,6 +82,68 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
         <div class="kpi-icon slate"><app-clinic-icon name="lock" [size]="22"></app-clinic-icon></div>
       </div>
     </div>
+
+    <!-- Stock Forecast Panel (Days of Supply) -->
+    @if (showForecast()) {
+      <div class="clinic-card forecast-card">
+        <div class="forecast-head">
+          <div>
+            <h3 class="forecast-title font-serif">Dự Báo Số Ngày Tồn Kho Còn Đủ Dùng (30 ngày gần nhất)</h3>
+            <span class="forecast-sub">Tính dựa trên tốc độ xuất kho thực tế của từng mặt hàng đang kinh doanh.</span>
+          </div>
+          <button type="button" class="btn-refresh-forecast" (click)="loadForecast()" [disabled]="forecastLoading()">
+            {{ forecastLoading() ? 'Đang tính toán...' : 'Cập nhật dự báo' }}
+          </button>
+        </div>
+
+        <div class="forecast-table-wrap">
+          <table class="forecast-table">
+            <thead>
+              <tr>
+                <th>Mã thuốc</th>
+                <th>Tên thuốc</th>
+                <th class="num">Tồn hiện tại</th>
+                <th class="num">Xuất 30 ngày</th>
+                <th class="num">TB / ngày</th>
+                <th class="num">Dự kiến còn</th>
+                <th>Mức độ</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of forecastItems(); track item.drugId) {
+                <tr>
+                  <td class="mono">{{ item.code }}</td>
+                  <td><strong>{{ item.name }}</strong></td>
+                  <td class="num">{{ item.stockQuantity }} {{ item.unit }}</td>
+                  <td class="num">{{ item.exportedInWindow }}</td>
+                  <td class="num">{{ item.avgDailyUsage }}</td>
+                  <td class="num">
+                    <strong>{{ item.daysRemaining >= 999 ? 'Ổn định' : (item.daysRemaining + ' ngày') }}</strong>
+                  </td>
+                  <td>
+                    <span class="risk-pill" [class]="'risk-' + item.riskLevel.toLowerCase()">
+                      {{
+                        item.riskLevel === 'OUT_OF_STOCK'
+                          ? 'Hết hàng'
+                          : item.riskLevel === 'CRITICAL'
+                            ? 'Nguy cấp'
+                            : item.riskLevel === 'WARNING'
+                              ? 'Cần nhập sớm'
+                              : 'An toàn'
+                      }}
+                    </span>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="7" class="forecast-empty">Chưa có dữ liệu dự báo tồn kho.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
 
     <!-- Filters & Search Toolbar -->
     <div class="clinic-card toolbar-card">
@@ -987,11 +1068,163 @@ import { PharmacyDrugItem } from '../../../core/models/admin.model';
           }
         }
       }
+      .pharmacy-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .btn-forecast {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border-radius: 10px;
+        border: 1.5px solid #0e4a55;
+        background: #ffffff;
+        color: #0e4a55;
+        font-size: 0.86rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .btn-forecast:hover {
+        background: rgba(14, 74, 85, 0.06);
+      }
+
+      .forecast-card {
+        padding: 18px 20px;
+        margin-bottom: 18px;
+      }
+
+      .forecast-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+        flex-wrap: wrap;
+      }
+
+      .forecast-title {
+        margin: 0;
+        font-size: 1.02rem;
+        color: #1c2733;
+      }
+
+      .forecast-sub {
+        font-size: 0.8rem;
+        color: #64748b;
+      }
+
+      .btn-refresh-forecast {
+        padding: 7px 14px;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        background: #faf8f5;
+        color: #1c2733;
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .forecast-table-wrap {
+        overflow-x: auto;
+      }
+
+      .forecast-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.84rem;
+      }
+
+      .forecast-table th {
+        text-align: left;
+        padding: 10px 12px;
+        background: #faf8f5;
+        border-bottom: 1px solid #e8e2d8;
+        font-size: 0.74rem;
+        text-transform: uppercase;
+        color: #64748b;
+      }
+
+      .forecast-table td {
+        padding: 10px 12px;
+        border-bottom: 1px solid #f1ede6;
+        color: #1c2733;
+      }
+
+      .forecast-table .num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .forecast-table .mono {
+        font-family: 'Consolas', monospace;
+        font-size: 0.8rem;
+      }
+
+      .risk-pill {
+        display: inline-block;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 0.74rem;
+        font-weight: 700;
+      }
+
+      .risk-out_of_stock,
+      .risk-critical {
+        background: rgba(155, 61, 69, 0.14);
+        color: #9b3d45;
+      }
+
+      .risk-warning {
+        background: rgba(184, 149, 90, 0.18);
+        color: #7a571b;
+      }
+
+      .risk-safe {
+        background: rgba(94, 139, 126, 0.16);
+        color: #2f6f5e;
+      }
+
+      .forecast-empty {
+        text-align: center;
+        padding: 24px;
+        color: #94a3b8;
+      }
     `,
   ],
 })
 export class AdminPharmacyComponent {
   private adminService = inject(AdminService);
+  private http = inject(HttpClient);
+
+  showForecast = signal<boolean>(false);
+  forecastLoading = signal<boolean>(false);
+  forecastItems = signal<StockForecastItem[]>([]);
+
+  toggleForecastPanel(): void {
+    const next = !this.showForecast();
+    this.showForecast.set(next);
+    if (next && this.forecastItems().length === 0) {
+      this.loadForecast();
+    }
+  }
+
+  loadForecast(): void {
+    this.forecastLoading.set(true);
+    unwrap(this.http.get<ApiResponse<StockForecastItem[]>>('/api/admin/pharmacy/drugs/stock-forecast?days=30')).subscribe({
+      next: (list) => {
+        this.forecastItems.set(list || []);
+        this.forecastLoading.set(false);
+      },
+      error: () => {
+        this.forecastLoading.set(false);
+      },
+    });
+  }
 
   allDrugs = this.adminService.pharmacyDrugs;
   searchQuery = signal<string>('');

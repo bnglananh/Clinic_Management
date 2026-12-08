@@ -101,6 +101,13 @@ public class PharmacyController {
         return ResponseEntity.ok(ApiResponse.success(drugs, "Lấy danh sách thuốc tồn kho nguy cấp (<= 10) thành công"));
     }
 
+    @GetMapping("/drugs/stock-forecast")
+    public ResponseEntity<ApiResponse<List<StockForecastDto>>> getStockForecast(
+            @RequestParam(required = false, defaultValue = "30") int days) {
+        List<StockForecastDto> forecast = pharmacyService.getStockForecast(days);
+        return ResponseEntity.ok(ApiResponse.success(forecast, "Dự báo số ngày tồn kho còn đủ dùng thành công"));
+    }
+
     @GetMapping("/drugs/{id}/transactions")
     public ResponseEntity<ApiResponse<List<StockTransactionDto>>> getStockTransactions(@PathVariable String id) {
         List<StockTransactionDto> list = pharmacyService.getStockTransactions(id);

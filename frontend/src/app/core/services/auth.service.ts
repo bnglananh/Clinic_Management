@@ -1,7 +1,7 @@
 import { Injectable, signal, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Observable, throwError } from 'rxjs';
+import { Observable, throwError, finalize, shareReplay } from 'rxjs';
 import { tap, map, catchError } from 'rxjs/operators';
 import { User, UserRole } from '../models/user.model';
 
@@ -29,6 +29,7 @@ interface ApiResponse<T> {
 
 interface LoginResponseDto {
   accessToken: string;
+  refreshToken?: string;
   tokenType: string;
   expiresInSeconds: number;
   user: User;
@@ -36,6 +37,7 @@ interface LoginResponseDto {
 
 const USER_KEY = 'smart_clinic_user';
 const TOKEN_KEY = 'smart_clinic_token';
+const REFRESH_TOKEN_KEY = 'smart_clinic_refresh_token';
 
 /** Lấy thông báo lỗi tiếng Việt từ response của backend. */
 export function apiErrorMessage(err: unknown, fallback = 'Đã xảy ra lỗi. Vui lòng thử lại.'): string {
@@ -55,9 +57,12 @@ export class AuthService {
 
   private currentUserSignal = signal<User | null>(this.read<User>(USER_KEY));
   private tokenSignal = signal<string | null>(localStorage.getItem(TOKEN_KEY));
+  private refreshTokenSignal = signal<string | null>(localStorage.getItem(REFRESH_TOKEN_KEY));
+  private refreshInFlight$: Observable<string> | null = null;
 
   public readonly currentUser = this.currentUserSignal.asReadonly();
   public readonly token = this.tokenSignal.asReadonly();
+  public readonly refreshToken = this.refreshTokenSignal.asReadonly();
   public readonly isAuthenticated = computed(() => !!this.currentUserSignal() && !!this.tokenSignal());
   public readonly currentRole = computed(() => this.currentUserSignal()?.role ?? null);
 
@@ -101,6 +106,45 @@ export class AuthService {
     this.revokeCurrentToken();
     this.clearSession();
     this.router.navigate(['/']);
+  }
+
+  /** Đăng xuất khỏi toàn bộ thiết bị đang đăng nhập (thu hồi mọi JWT của tài khoản). */
+  logoutAllDevices(): void {
+    const token = this.tokenSignal();
+    if (token) {
+      this.http
+        .post('/api/auth/logout-all', {}, { headers: { Authorization: `Bearer ${token}` } })
+        .subscribe({ error: () => undefined });
+    }
+    this.clearSession();
+    this.router.navigate(['/auth/login']);
+  }
+
+  /**
+   * Tự động đổi refreshToken lấy accessToken mới (rotation).
+   * Dùng chung 1 luồng in-flight để nhiều request 401 đồng thời không gọi xoay vòng trùng nhau.
+   */
+  refreshAccessToken(): Observable<string> {
+    if (this.refreshInFlight$) {
+      return this.refreshInFlight$;
+    }
+    const rt = this.refreshTokenSignal();
+    if (!rt) {
+      return throwError(() => new Error('Không có refresh token.'));
+    }
+    this.refreshInFlight$ = this.http
+      .post<ApiResponse<LoginResponseDto>>('/api/auth/refresh', { refreshToken: rt })
+      .pipe(
+        map((res) => {
+          this.startSession(res.data);
+          return res.data.accessToken;
+        }),
+        finalize(() => {
+          this.refreshInFlight$ = null;
+        }),
+        shareReplay(1)
+      );
+    return this.refreshInFlight$;
   }
 
   /** Gọi khi backend trả 401: token hết hạn hoặc đã bị thu hồi. */
@@ -183,6 +227,10 @@ export class AuthService {
 
   private startSession(res: LoginResponseDto): User {
     localStorage.setItem(TOKEN_KEY, res.accessToken);
+    if (res.refreshToken) {
+      localStorage.setItem(REFRESH_TOKEN_KEY, res.refreshToken);
+      this.refreshTokenSignal.set(res.refreshToken);
+    }
     localStorage.setItem(USER_KEY, JSON.stringify(res.user));
     this.tokenSignal.set(res.accessToken);
     this.currentUserSignal.set(res.user);
@@ -191,8 +239,10 @@ export class AuthService {
 
   private clearSession(): void {
     localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(REFRESH_TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
     this.tokenSignal.set(null);
+    this.refreshTokenSignal.set(null);
     this.currentUserSignal.set(null);
   }
 

@@ -314,6 +314,65 @@ public class PharmacyServiceImpl implements PharmacyService {
     }
 
     @Override
+    public List<StockForecastDto> getStockForecast(int windowDays) {
+        int days = Math.max(1, Math.min(windowDays, 365));
+        LocalDateTime cutoff = LocalDateTime.now().minusDays(days);
+
+        // Tính tổng lượng xuất kho (EXPORT / PRESCRIPTION_DISPENSE) theo drugId trong cửa sổ ngày
+        java.util.Map<String, Integer> exportedByDrug = new java.util.HashMap<>();
+        for (PharmacyDrug drug : pharmacyDrugRepository.findAll()) {
+            if (drug.getStatus() == DrugStatus.DISCONTINUED) continue;
+            int totalOut = 0;
+            for (StockTransaction tx : stockTransactionRepository.findByDrugId(drug.getId())) {
+                if (tx.getType() != StockTransactionType.EXPORT
+                        && tx.getType() != StockTransactionType.PRESCRIPTION_DISPENSE) {
+                    continue;
+                }
+                if (tx.getTimestamp() != null && tx.getTimestamp().isBefore(cutoff)) {
+                    continue;
+                }
+                totalOut += Math.abs(tx.getQuantityChange());
+            }
+            exportedByDrug.put(drug.getId(), totalOut);
+        }
+
+        return pharmacyDrugRepository.findAll().stream()
+                .filter(d -> d.getStatus() != DrugStatus.DISCONTINUED)
+                .map(d -> {
+                    int out = exportedByDrug.getOrDefault(d.getId(), 0);
+                    double avgDaily = Math.round(((double) out / days) * 100.0) / 100.0;
+                    double daysLeft = out > 0
+                            ? Math.round((d.getStockQuantity() / ((double) out / days)) * 10.0) / 10.0
+                            : 999.0;
+                    String risk;
+                    if (d.getStockQuantity() <= 0) {
+                        risk = "OUT_OF_STOCK";
+                    } else if (daysLeft <= 7.0 || d.getStockQuantity() <= 10) {
+                        risk = "CRITICAL";
+                    } else if (daysLeft <= 14.0 || d.getStockQuantity() <= d.getMinAlertThreshold()) {
+                        risk = "WARNING";
+                    } else {
+                        risk = "SAFE";
+                    }
+                    return StockForecastDto.builder()
+                            .drugId(d.getId())
+                            .code(d.getCode())
+                            .name(d.getName())
+                            .unit(d.getUnit())
+                            .stockQuantity(d.getStockQuantity())
+                            .minAlertThreshold(d.getMinAlertThreshold())
+                            .exportedInWindow(out)
+                            .avgDailyUsage(avgDaily)
+                            .daysRemaining(daysLeft)
+                            .riskLevel(risk)
+                            .build();
+                })
+                .sorted(java.util.Comparator.comparingDouble(StockForecastDto::getDaysRemaining)
+                        .thenComparingInt(StockForecastDto::getStockQuantity))
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public List<StockTransactionDto> getStockTransactions(String drugId) {
         List<StockTransaction> list = (drugId != null && !drugId.isBlank())
                 ? stockTransactionRepository.findByDrugId(drugId)

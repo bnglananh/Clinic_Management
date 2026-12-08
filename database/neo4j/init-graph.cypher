@@ -193,6 +193,59 @@ MERGE (a)-[r:INTERACTS_WITH]->(b)
 SET r.severity = row.severity, r.title = row.title, r.mechanism = row.mechanism,
     r.clinicalEffect = row.clinicalEffect, r.recommendation = row.recommendation;
 
+// ---------- 8b. Mở rộng tri thức dược lý (Nhóm thuốc, Bệnh lý, Chống chỉ định & DDI phổ biến) ----------
+UNWIND [
+  {name: 'Pantoprazole', group: 'PPI'},
+  {name: 'Clarithromycin', group: 'Macrolide'},
+  {name: 'Spironolactone', group: 'Potassium-sparing diuretic'},
+  {name: 'Propranolol', group: 'Beta-blocker'}
+] AS ing
+MERGE (a:ActiveIngredient {name: ing.name})
+MERGE (c:DrugClass {name: ing.group})
+MERGE (a)-[:BELONGS_TO]->(c);
+
+UNWIND [
+  {code: 'PAN40', name: 'Pantoprazole 40mg', ingredient: 'Pantoprazole'},
+  {code: 'CLA500', name: 'Klacid (Clarithromycin) 500mg', ingredient: 'Clarithromycin'},
+  {code: 'SPI25', name: 'Aldactone (Spironolactone) 25mg', ingredient: 'Spironolactone'},
+  {code: 'PRO40', name: 'Inderal (Propranolol) 40mg', ingredient: 'Propranolol'}
+] AS d
+MERGE (drug:Drug {code: d.code})
+SET drug.name = d.name, drug.source = 'reference'
+WITH drug, d
+MATCH (a:ActiveIngredient {name: d.ingredient})
+MERGE (drug)-[:CONTAINS]->(a);
+
+MERGE (j45:Disease {icdCode: 'J45'}) SET j45.name = 'Hen phế quản';
+MERGE (k21:Disease {icdCode: 'K21'}) SET k21.name = 'Trào ngược dạ dày - thực quản';
+MATCH (pan:ActiveIngredient {name: 'Pantoprazole'}), (k21:Disease {icdCode: 'K21'})
+MERGE (pan)-[:TREATS]->(k21);
+MATCH (pro:ActiveIngredient {name: 'Propranolol'}), (j45:Disease {icdCode: 'J45'})
+MERGE (pro)-[r:CONTRAINDICATED_IN]->(j45)
+SET r.reason = 'Chẹn beta không chọn lọc gây co thắt phế quản nặng ở bệnh nhân hen.';
+
+UNWIND [
+  {a: 'Clarithromycin', b: 'Simvastatin', severity: 'CRITICAL',
+   title: 'Nguy cơ tiêu cơ vân cấp khi phối hợp Clarithromycin và Simvastatin',
+   mechanism: 'Clarithromycin ức chế rất mạnh CYP3A4 làm tăng nồng độ Simvastatin gấp nhiều lần.',
+   clinicalEffect: 'Đau cơ dữ dội, tăng men CK, tiêu cơ vân và suy thận cấp.',
+   recommendation: 'Chống chỉ định phối hợp. Tạm ngừng Simvastatin trong thời gian dùng Clarithromycin hoặc đổi sang Azithromycin.'},
+  {a: 'Losartan', b: 'Spironolactone', severity: 'MAJOR',
+   title: 'Nguy cơ tăng Kali máu nặng',
+   mechanism: 'Cả hai thuốc đều làm giảm thải trừ Kali qua thận.',
+   clinicalEffect: 'Tăng Kali máu gây rối loạn nhịp tim nguy hiểm.',
+   recommendation: 'Theo dõi sát điện giải đồ (K+) và chức năng thận; tránh bổ sung thêm Kali.'},
+  {a: 'Ciprofloxacin', b: 'Warfarin', severity: 'MAJOR',
+   title: 'Tăng tác dụng chống đông của Warfarin',
+   mechanism: 'Ciprofloxacin ức chế chuyển hóa Warfarin và giảm hệ vi khuẩn ruột tổng hợp vitamin K.',
+   clinicalEffect: 'Tăng chỉ số INR, tăng nguy cơ xuất huyết.',
+   recommendation: 'Theo dõi chặt chỉ số INR và chỉnh liều Warfarin nếu cần.'}
+] AS row
+MATCH (a:ActiveIngredient {name: row.a}), (b:ActiveIngredient {name: row.b})
+MERGE (a)-[r:INTERACTS_WITH]->(b)
+SET r.severity = row.severity, r.title = row.title, r.mechanism = row.mechanism,
+    r.clinicalEffect = row.clinicalEffect, r.recommendation = row.recommendation;
+
 // ---------- 9. Kiểm tra nhanh ----------
 MATCH (n) RETURN labels(n)[0] AS loaiNode, count(*) AS soLuong ORDER BY loaiNode;
 MATCH ()-[r]->() RETURN type(r) AS loaiQuanHe, count(*) AS soLuong ORDER BY loaiQuanHe;
