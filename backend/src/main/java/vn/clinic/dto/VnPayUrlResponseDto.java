@@ -5,6 +5,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -12,7 +14,7 @@ import lombok.NoArgsConstructor;
 public class VnPayUrlResponseDto {
     private String billId;
     private String billCode;
-    private double totalAmount;
+    private BigDecimal totalAmount;
     private String txnRef;
     private String paymentUrl;
     private String mode; // simulator | sandbox

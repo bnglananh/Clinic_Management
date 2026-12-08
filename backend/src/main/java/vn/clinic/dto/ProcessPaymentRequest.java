@@ -7,6 +7,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import vn.clinic.model.PaymentMethod;
 
+import java.math.BigDecimal;
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -16,7 +18,7 @@ public class ProcessPaymentRequest {
     @NotNull(message = "Phương thức thanh toán không được để trống")
     private PaymentMethod paymentMethod;
 
-    private Double cashReceived; // Bắt buộc đối với phương thức CASH
+    private BigDecimal cashReceived; // Bắt buộc đối với phương thức CASH
 
     private String cashierName;
 

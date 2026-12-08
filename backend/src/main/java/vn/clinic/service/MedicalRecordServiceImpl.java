@@ -201,15 +201,15 @@ public class MedicalRecordServiceImpl implements MedicalRecordService {
     @Audited(entity = "EMR", action = "LOCK", id = "id", summary = "Khóa bệnh án (không cho sửa)")
     @Override
     public MedicalRecordDto lockRecord(String id) {
-        MedicalRecord record = medicalRecordRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ bệnh án ID: " + id));
-
-        MedicalRecord saved = record;
-        if (!record.isLocked()) {
-            record.setLocked(true);
-            record.setUpdatedAt(LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
-            saved = medicalRecordRepository.save(record);
-            log.info("Locked medical record: id={}, visitCode={}", saved.getId(), saved.getVisitCode());
+        String nowStr = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+        Optional<MedicalRecord> lockedOpt = medicalRecordRepository.atomicLock(id, nowStr);
+        MedicalRecord saved;
+        if (lockedOpt.isPresent()) {
+            saved = lockedOpt.get();
+            log.info("Locked medical record atomically: id={}, visitCode={}", saved.getId(), saved.getVisitCode());
+        } else {
+            saved = medicalRecordRepository.findById(id)
+                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ bệnh án ID: " + id));
         }
 
         // Khám xong -> chuyển sang thu ngân: lập hóa đơn từ phí khám, dịch vụ đã chỉ định và đơn thuốc.
@@ -233,7 +233,7 @@ public class MedicalRecordServiceImpl implements MedicalRecordService {
                 .unit("Lượt")
                 .quantity(1)
                 .unitPrice(consultation != null && consultation.getPrice() != null
-                        ? consultation.getPrice().doubleValue() : DEFAULT_CONSULTATION_FEE)
+                        ? consultation.getPrice() : java.math.BigDecimal.valueOf(DEFAULT_CONSULTATION_FEE))
                 .build());
 
         if (record.getServices() != null) {
@@ -243,7 +243,7 @@ public class MedicalRecordServiceImpl implements MedicalRecordService {
                         .name(service.getName())
                         .unit("Lần")
                         .quantity(1)
-                        .unitPrice(service.getPrice() != null ? service.getPrice() : 0)
+                        .unitPrice(service.getPrice() != null ? java.math.BigDecimal.valueOf(service.getPrice()) : java.math.BigDecimal.ZERO)
                         .build());
             }
         }
@@ -264,7 +264,7 @@ public class MedicalRecordServiceImpl implements MedicalRecordService {
                         .name(d.getName())
                         .unit(d.getUnit())
                         .quantity(rx.getQuantity())
-                        .unitPrice(d.getSalePrice() != null ? d.getSalePrice().doubleValue() : 0)
+                        .unitPrice(d.getSalePrice() != null ? d.getSalePrice() : java.math.BigDecimal.ZERO)
                         .drugId(d.getId())
                         .build());
             }

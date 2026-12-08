@@ -76,13 +76,33 @@ export class QueueService {
     this.queueTicketsSignal().filter((t) => t.status === 'IN_PROGRESS')
   );
 
+  private eventSource: EventSource | null = null;
+
   constructor() {
     // Nạp lại khi đăng nhập / đổi tài khoản
     effect(() => {
       this.auth.currentUser();
       this.refresh();
     });
-    setInterval(() => this.refresh(), REFRESH_INTERVAL_MS);
+    // Kết nối kênh Server-Sent Events (/api/queue/stream) để cập nhật hàng đợi tức thì
+    this.connectRealtimeStream();
+    // Polling dự phòng nếu SSE mất kết nối
+    setInterval(() => this.refresh(), REFRESH_INTERVAL_MS * 3);
+  }
+
+  private connectRealtimeStream(): void {
+    if (typeof window === 'undefined' || typeof EventSource === 'undefined') return;
+    try {
+      this.eventSource = new EventSource('/api/queue/stream');
+      this.eventSource.addEventListener('queue-update', () => {
+        this.refresh();
+      });
+      this.eventSource.onerror = () => {
+        // Trình duyệt tự reconnect EventSource; trong lúc đó polling dự phòng vẫn chạy
+      };
+    } catch {
+      // Bỏ qua nếu môi trường không hỗ trợ EventSource
+    }
   }
 
   /** Tải lại hàng đợi (chỉ nhân viên) và lịch hẹn (theo vai trò người dùng). */

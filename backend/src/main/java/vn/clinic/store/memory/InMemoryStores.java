@@ -15,6 +15,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.LongSupplier;
 
@@ -175,6 +176,8 @@ public final class InMemoryStores {
     @StorageMode.Memory
     public static class InMemoryTokenBlacklist implements TokenBlacklist {
         private final Map<String, Instant> revoked = new ConcurrentHashMap<>();
+        private final Map<String, Set<String>> userSessions = new ConcurrentHashMap<>();
+        private final Map<String, Expiring<String>> refreshTokens = new ConcurrentHashMap<>();
 
         @Override
         public void revoke(String jti, Duration remaining) {
@@ -190,6 +193,38 @@ public final class InMemoryStores {
                 return false;
             }
             return true;
+        }
+
+        @Override
+        public void trackUserToken(String userId, String jti, Duration ttl) {
+            if (userId == null || jti == null) return;
+            userSessions.computeIfAbsent(userId, k -> ConcurrentHashMap.newKeySet()).add(jti);
+        }
+
+        @Override
+        public void revokeAllForUser(String userId, Duration ttl) {
+            if (userId == null) return;
+            Set<String> jtis = userSessions.remove(userId);
+            if (jtis != null) {
+                Duration d = ttl != null ? ttl : Duration.ofHours(8);
+                for (String jti : jtis) {
+                    revoke(jti, d);
+                }
+            }
+        }
+
+        @Override
+        public void storeRefreshToken(String refreshToken, String userId, Duration ttl) {
+            if (refreshToken == null || userId == null) return;
+            refreshTokens.put(refreshToken, new Expiring<>(userId, Instant.now().plus(ttl != null ? ttl : Duration.ofDays(7))));
+        }
+
+        @Override
+        public Optional<String> consumeRefreshToken(String refreshToken) {
+            if (refreshToken == null) return Optional.empty();
+            Expiring<String> e = refreshTokens.remove(refreshToken);
+            if (e == null || e.expired()) return Optional.empty();
+            return Optional.of(e.value());
         }
     }
 }

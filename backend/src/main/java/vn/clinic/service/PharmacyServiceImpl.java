@@ -3,7 +3,9 @@ package vn.clinic.service;
 import vn.clinic.audit.Audited;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import vn.clinic.store.DrugKnowledgeGraph;
 import vn.clinic.dto.*;
 import vn.clinic.exception.BusinessRuleException;
 import vn.clinic.exception.DuplicateResourceException;
@@ -26,12 +28,27 @@ public class PharmacyServiceImpl implements PharmacyService {
 
     private final PharmacyDrugRepository pharmacyDrugRepository;
     private final StockTransactionRepository stockTransactionRepository;
+    private DrugKnowledgeGraph drugKnowledgeGraph;
 
     public PharmacyServiceImpl(
             PharmacyDrugRepository pharmacyDrugRepository,
             StockTransactionRepository stockTransactionRepository) {
         this.pharmacyDrugRepository = pharmacyDrugRepository;
         this.stockTransactionRepository = stockTransactionRepository;
+    }
+
+    @Autowired(required = false)
+    public void setDrugKnowledgeGraph(DrugKnowledgeGraph drugKnowledgeGraph) {
+        this.drugKnowledgeGraph = drugKnowledgeGraph;
+    }
+
+    private void syncDrugToKnowledgeGraph(PharmacyDrug drug) {
+        if (drugKnowledgeGraph == null || drug == null) return;
+        try {
+            drugKnowledgeGraph.upsertDrug(drug.getCode(), drug.getName(), drug.getActiveIngredient());
+        } catch (Exception e) {
+            log.warn("Không thể đồng bộ thuốc {} sang Neo4j: {}", drug.getCode(), e.getMessage());
+        }
     }
 
     // =========================================================================
@@ -87,6 +104,7 @@ public class PharmacyServiceImpl implements PharmacyService {
 
         PharmacyDrug saved = pharmacyDrugRepository.save(drug);
         log.info("Created new pharmacy drug: id={}, code={}, name={}", saved.getId(), saved.getCode(), saved.getName());
+        syncDrugToKnowledgeGraph(saved);
 
         // Nếu có số lượng tồn khởi tạo ban đầu, ghi nhận transaction
         if (saved.getStockQuantity() > 0) {
@@ -128,6 +146,7 @@ public class PharmacyServiceImpl implements PharmacyService {
 
         PharmacyDrug updated = pharmacyDrugRepository.save(drug);
         log.info("Updated pharmacy drug: id={}, name={}", updated.getId(), updated.getName());
+        syncDrugToKnowledgeGraph(updated);
         return mapToDto(updated);
     }
 
@@ -239,36 +258,44 @@ public class PharmacyServiceImpl implements PharmacyService {
     @Audited(entity = "PHARMACY", action = "DEDUCT_STOCK", id = "request.invoiceId", summary = "Trừ kho theo đơn thuốc")
     @Override
     public void batchDeductStock(BatchDeductStockRequest request) {
-        // Kiểm tra tồn kho của toàn bộ danh sách trước để đảm bảo tính nguyên tử (All or Nothing)
+        // Trừ kho nguyên tử từng thuốc ở tầng CSDL (MongoDB findAndModify: stockQuantity >= qty)
+        // kèm cơ chế bù trừ (compensating rollback) nếu 1 thuốc trong đơn không đủ tồn hoặc bị trừ đồng thời.
+        List<StockDeductionItem> deductedItems = new java.util.ArrayList<>();
+        List<PharmacyDrug> updatedDrugs = new java.util.ArrayList<>();
+
         for (StockDeductionItem item : request.getItems()) {
-            PharmacyDrug drug = findDrugOrThrow(item.getDrugId());
-            if (item.getQuantity() > drug.getStockQuantity()) {
+            PharmacyDrug existing = findDrugOrThrow(item.getDrugId());
+            java.util.Optional<PharmacyDrug> deductedOpt = pharmacyDrugRepository.atomicDeductStock(item.getDrugId(), item.getQuantity());
+            if (deductedOpt.isEmpty()) {
+                // Bù trừ hoàn kho toàn bộ các thuốc đã trừ trước đó trong cùng lô
+                for (StockDeductionItem prev : deductedItems) {
+                    pharmacyDrugRepository.atomicRestoreStock(prev.getDrugId(), prev.getQuantity());
+                }
                 throw new BusinessRuleException(
                         String.format("Không đủ thuốc '%s' trong kho để trừ đơn viện phí. Tồn kho: %d, yêu cầu trừ: %d",
-                                drug.getName(), drug.getStockQuantity(), item.getQuantity()));
+                                existing.getName(), existing.getStockQuantity(), item.getQuantity()));
             }
+            deductedItems.add(item);
+            updatedDrugs.add(deductedOpt.get());
         }
 
-        // Thực hiện trừ kho từng thuốc
-        for (StockDeductionItem item : request.getItems()) {
-            PharmacyDrug drug = findDrugOrThrow(item.getDrugId());
-            int newBalance = drug.getStockQuantity() - item.getQuantity();
-            drug.setStockQuantity(newBalance);
-            pharmacyDrugRepository.save(drug);
-
+        // Ghi nhật ký biến động kho sau khi toàn bộ lô đã trừ thành công
+        for (int i = 0; i < deductedItems.size(); i++) {
+            StockDeductionItem item = deductedItems.get(i);
+            PharmacyDrug drug = updatedDrugs.get(i);
             stockTransactionRepository.save(StockTransaction.builder()
                     .drugId(drug.getId())
                     .drugName(drug.getName())
                     .type(StockTransactionType.PRESCRIPTION_DISPENSE)
                     .quantityChange(-item.getQuantity())
-                    .balanceAfter(newBalance)
+                    .balanceAfter(drug.getStockQuantity())
                     .reason("Tự động trừ kho thuốc sau khi thanh toán hóa đơn: " + (request.getInvoiceId() != null ? request.getInvoiceId() : "N/A"))
                     .batchNumber(drug.getBatchNumber())
                     .performedBy(request.getPerformedBy() != null ? request.getPerformedBy() : "cashier")
                     .timestamp(LocalDateTime.now())
                     .build());
         }
-        log.info("Batch deducted stock for {} items for invoice={}", request.getItems().size(), request.getInvoiceId());
+        log.info("Batch deducted stock atomically for {} items for invoice={}", request.getItems().size(), request.getInvoiceId());
     }
 
     @Override

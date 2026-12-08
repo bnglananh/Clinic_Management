@@ -162,11 +162,55 @@ public class LoginService {
         log.info("Đăng xuất: {} (jti={})", jwt.getSubject(), jwt.getId());
     }
 
+    /** Thu hồi toàn bộ phiên đăng nhập đang hoạt động của người dùng (Đăng xuất tất cả thiết bị). */
+    public void logoutAll(Jwt jwt) {
+        if (jwt == null) return;
+        String uid = jwt.getClaimAsString("uid");
+        if (uid != null && !uid.isBlank()) {
+            blacklist.revokeAllForUser(uid, tokenTtl);
+        }
+        logout(jwt);
+    }
+
+    /** Đổi refresh token hợp lệ lấy accessToken mới + refreshToken xoay vòng (rotation). */
+    public LoginResponse refresh(String refreshToken) {
+        String userId = blacklist.consumeRefreshToken(refreshToken)
+                .orElseThrow(() -> new BusinessRuleException("Refresh token không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại."));
+
+        Optional<StaffAccount> staff = staffRepository.findById(userId);
+        if (staff.isPresent()) {
+            StaffAccount s = staff.get();
+            if (s.getStatus() == AccountStatus.LOCKED) {
+                throw new BusinessRuleException("Tài khoản đang bị tạm khóa. Vui lòng liên hệ quản trị viên.");
+            }
+            return issue(AuthUserDto.builder()
+                    .id(s.getId()).username(s.getUsername()).fullName(s.getFullName()).role(s.getRole().name())
+                    .email(s.getEmail()).phone(s.getPhone()).title(s.getTitle()).department(s.getDepartment())
+                    .build());
+        }
+
+        Optional<PatientProfile> patient = patientRepository.findById(userId);
+        if (patient.isPresent()) {
+            PatientProfile p = patient.get();
+            if (p.getStatus() == AccountStatus.LOCKED) {
+                throw new BusinessRuleException("Tài khoản đang bị tạm khóa. Vui lòng liên hệ quản trị viên.");
+            }
+            return issue(AuthUserDto.builder()
+                    .id(p.getId()).username(p.getUsername()).fullName(p.getFullName()).role("PATIENT")
+                    .email(p.getEmail()).phone(p.getPhone())
+                    .title(p.getMembershipTier() != null ? "Bệnh nhân – " + p.getMembershipTier() : "Bệnh nhân")
+                    .avatarUrl(p.getAvatarUrl())
+                    .build());
+        }
+        throw new BusinessRuleException("Không tìm thấy tài khoản tương ứng với refresh token.");
+    }
+
     private LoginResponse issue(AuthUserDto user) {
         Instant now = Instant.now();
+        String jti = UUID.randomUUID().toString();
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer("smart-clinic")
-                .id(UUID.randomUUID().toString())
+                .id(jti)
                 .subject(user.getUsername())
                 .issuedAt(now)
                 .expiresAt(now.plus(tokenTtl))
@@ -176,9 +220,15 @@ public class LoginService {
                 .build();
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
         String token = jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
+        blacklist.trackUserToken(user.getId(), jti, tokenTtl);
+
+        String refreshToken = UUID.randomUUID().toString() + "-" + UUID.randomUUID().toString().substring(0, 8);
+        blacklist.storeRefreshToken(refreshToken, user.getId(), Duration.ofDays(7));
+
         log.info("Đăng nhập thành công: {} ({})", user.getUsername(), user.getRole());
         return LoginResponse.builder()
                 .accessToken(token)
+                .refreshToken(refreshToken)
                 .tokenType("Bearer")
                 .expiresInSeconds(tokenTtl.toSeconds())
                 .user(user)

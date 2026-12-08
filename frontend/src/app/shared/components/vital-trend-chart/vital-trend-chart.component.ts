@@ -11,7 +11,7 @@ import { VitalHistoryPoint } from '../../../core/models/medical-record.model';
       <div class="chart-header">
         <div class="chart-title-block">
           <span class="chart-title font-serif">Diễn Tiến Huyết Áp & Nhịp Tim</span>
-          <span class="db-source-tag">Cassandra Time-Series EMR</span>
+          <span class="db-source-tag">Theo dõi chuỗi thời gian EMR</span>
         </div>
         <div class="legend-row">
           <span class="legend-item"><span class="dot systolic-dot"></span> HA Tâm thu</span>

@@ -6,6 +6,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import vn.clinic.model.BillItemType;
 
+import java.math.BigDecimal;
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -16,7 +18,7 @@ public class BillItemDto {
     private String name;
     private String unit;
     private int quantity;
-    private double unitPrice;
-    private double amount;
+    private BigDecimal unitPrice;
+    private BigDecimal amount;
     private String drugId;
 }

@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import vn.clinic.model.PaymentMethod;
 import vn.clinic.model.PaymentStatus;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Data
@@ -28,17 +29,17 @@ public class BillDto {
 
     private List<BillItemDto> items;
 
-    private double consultationFee;
-    private double serviceFee;
-    private double medicineFee;
-    private double discountAmount;
-    private double totalAmount;
+    private BigDecimal consultationFee;
+    private BigDecimal serviceFee;
+    private BigDecimal medicineFee;
+    private BigDecimal discountAmount;
+    private BigDecimal totalAmount;
 
     private PaymentMethod paymentMethod;
     private PaymentStatus paymentStatus;
 
-    private Double cashReceived;
-    private Double cashChange;
+    private BigDecimal cashReceived;
+    private BigDecimal cashChange;
     private String vnpayTransactionNo;
     private String vnpayBankCode;
     private String vnpayPayUrl;

@@ -17,4 +17,17 @@ public interface QueueTicketRepository {
     QueueTicket save(QueueTicket ticket);
     boolean promoteToTop(String ticketId);
     long countByRoomPrefix(String prefix);
+
+    /** Gọi vé WAITING tiếp theo và chuyển sang IN_PROGRESS nguyên tử tại tầng CSDL. */
+    default Optional<QueueTicket> atomicClaimNextWaiting(String roomName, String doctorId) {
+        synchronized (this) {
+            return findNextWaitingTicket(roomName).map(ticket -> {
+                ticket.setStatus(QueueStatus.IN_PROGRESS);
+                if (doctorId != null && !doctorId.isBlank()) {
+                    ticket.setDoctorId(doctorId);
+                }
+                return save(ticket);
+            });
+        }
+    }
 }

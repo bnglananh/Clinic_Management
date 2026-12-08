@@ -1,9 +1,11 @@
 package vn.clinic.repository.mongo;
 
 import org.springframework.data.domain.Sort;
+import org.springframework.data.mongodb.core.FindAndModifyOptions;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Repository;
 import vn.clinic.config.StorageMode;
 import vn.clinic.model.PriorityLevel;
@@ -72,6 +74,20 @@ public class MongoQueueTicketRepository extends MongoSupport<QueueTicket> implem
         if (hasText(roomName)) c = c.andOperator(eqIgnoreCase("roomName", roomName));
         Query q = Query.query(c).with(QUEUE_ORDER).limit(1);
         return Optional.ofNullable(mongo.findOne(q, QueueTicket.class, COLLECTION));
+    }
+
+    @Override
+    public Optional<QueueTicket> atomicClaimNextWaiting(String roomName, String doctorId) {
+        Criteria c = Criteria.where("status").is(QueueStatus.WAITING);
+        if (hasText(roomName)) c = c.andOperator(eqIgnoreCase("roomName", roomName));
+        Query q = Query.query(c).with(QUEUE_ORDER);
+        Update u = new Update().set("status", QueueStatus.IN_PROGRESS);
+        if (hasText(doctorId)) {
+            u.set("doctorId", doctorId);
+        }
+        QueueTicket claimed = mongo.findAndModify(
+                q, u, FindAndModifyOptions.options().returnNew(true), QueueTicket.class, COLLECTION);
+        return Optional.ofNullable(claimed);
     }
 
     @Override

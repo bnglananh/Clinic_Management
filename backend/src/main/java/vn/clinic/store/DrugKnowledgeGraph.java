@@ -25,6 +25,11 @@ public interface DrugKnowledgeGraph {
      */
     List<Alternative> alternatives(String drugTerm, List<String> avoidIngredients, int limit);
 
+    /** Đồng bộ thuốc từ kho MongoDB sang nút (:Drug)-[:CONTAINS]->(:ActiveIngredient) trên Neo4j. */
+    default void upsertDrug(String code, String name, String activeIngredient) {
+        // Mặc định no-op cho bản InMemory
+    }
+
     record ResolvedDrug(String term, String code, String drugName, String ingredient, List<String> drugClasses) {
     }
 

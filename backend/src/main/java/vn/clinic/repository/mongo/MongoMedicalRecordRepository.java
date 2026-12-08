@@ -1,8 +1,11 @@
 package vn.clinic.repository.mongo;
 
 import org.springframework.data.domain.Sort;
+import org.springframework.data.mongodb.core.FindAndModifyOptions;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Repository;
 import vn.clinic.config.StorageMode;
 import vn.clinic.model.MedicalRecord;
@@ -86,6 +89,15 @@ public class MongoMedicalRecordRepository extends MongoSupport<MedicalRecord> im
     @Override
     public void deleteById(String id) {
         removeById(id);
+    }
+
+    @Override
+    public Optional<MedicalRecord> atomicLock(String id, String updatedAt) {
+        Query q = Query.query(Criteria.where("_id").is(id).and("isLocked").ne(true));
+        Update u = new Update().set("isLocked", true).set("updatedAt", updatedAt);
+        MedicalRecord locked = mongo.findAndModify(
+                q, u, FindAndModifyOptions.options().returnNew(true), MedicalRecord.class, COLLECTION);
+        return Optional.ofNullable(locked);
     }
 
     private static Criteria patientMatch(String patientId) {

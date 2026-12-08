@@ -190,6 +190,13 @@ export const routes: Routes = [
             (m) => m.AdminSchedulesComponent
           ),
       },
+      {
+        path: 'audit-logs',
+        loadComponent: () =>
+          import('./features/admin/admin-audit-logs/admin-audit-logs.component').then(
+            (m) => m.AdminAuditLogsComponent
+          ),
+      },
     ],
   },
 
