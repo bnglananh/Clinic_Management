@@ -22,4 +22,8 @@ public interface PharmacyService {
     List<PharmacyDrugDto> getLowStockDrugs(Integer threshold);
     List<PharmacyDrugDto> getCriticalStockDrugs(); // Tồn kho <= 10
     List<StockTransactionDto> getStockTransactions(String drugId);
+
+    default List<StockForecastDto> getStockForecast(int windowDays) {
+        return List.of();
+    }
 }

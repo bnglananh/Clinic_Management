@@ -278,6 +278,14 @@ public class BillingServiceImpl implements BillingService {
         return mapToDto(saved);
     }
 
+    @Override
+    public String signSimulatorQuery(Map<String, String> vnpParams) {
+        if (!"simulator".equalsIgnoreCase(vnpayMode)) {
+            throw new BusinessRuleException("Endpoint ký simulator chỉ hoạt động khi clinic.vnpay.mode=simulator.");
+        }
+        return VnPayHelper.buildSignedQuery(vnpParams, vnpayHashSecret);
+    }
+
     @Audited(entity = "BILL", action = "PAY_VNPAY", summary = "Thanh toán qua cổng VNPay")
     @Override
     public BillDto handleVnPayReturn(Map<String, String> vnpParams) {

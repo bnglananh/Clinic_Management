@@ -61,7 +61,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/queue/**").hasAnyRole(RECEPTIONIST, DOCTOR, ADMIN)
                         .requestMatchers(HttpMethod.GET, "/api/billing/**").authenticated()
                         // Bệnh nhân được tạo link VNPay để tự thanh toán và gửi kết quả trả về từ VNPay
-                        .requestMatchers(HttpMethod.POST, "/api/billing/*/vnpay", "/api/billing/vnpay-return").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/billing/*/vnpay", "/api/billing/vnpay-return",
+                                "/api/billing/vnpay-simulator/sign").authenticated()
                         .requestMatchers("/api/billing/**").hasAnyRole(RECEPTIONIST, ADMIN)
 
                         // Khám bệnh & kê đơn
