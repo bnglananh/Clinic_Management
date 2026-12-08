@@ -129,6 +129,13 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'clinical-room',
+        loadComponent: () =>
+          import('./features/doctor/doctor-clinical-room/doctor-clinical-room.component').then(
+            (m) => m.DoctorClinicalRoomComponent
+          ),
+      },
+      {
         path: 'history',
         loadComponent: () =>
           import('./features/doctor/doctor-history/doctor-history.component').then(

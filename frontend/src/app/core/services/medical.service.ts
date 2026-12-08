@@ -170,8 +170,12 @@ export class MedicalService {
    */
   loadRecordForTicket(ticketNumber: string, patientName: string, patientId: string): void {
     const current = this.activeRecordSignal();
-    // If same ticket, don't re-create
+    const visitId = `VISIT-${ticketNumber}`;
+    // Nếu đang mở cùng vé, vẫn đồng bộ lại kết quả CLS mới nhất từ backend nếu đang chờ/đã có kết quả CLS
     if (current.ticketNumber === ticketNumber && current.patientId === patientId && !current.isLocked) {
+      if (current.services.length > 0) {
+        this.syncDraftFromBackend(visitId, current.id);
+      }
       return;
     }
 
@@ -248,6 +252,46 @@ export class MedicalService {
           );
         });
     }
+    // Đồng bộ hồ sơ nháp & kết quả cận lâm sàng từ backend (nếu bệnh nhân vừa đi CLS quay lại)
+    this.syncDraftFromBackend(visitId, newRecord.id);
+  }
+
+  private syncDraftFromBackend(visitId: string, localRecordId: string): void {
+    unwrap(this.http.get<ApiResponse<{
+      id: string;
+      chiefComplaint?: string;
+      clinicalSymptoms?: string;
+      services?: Array<{ category: string; name: string; result?: string; price?: number; status?: string; performedBy?: string; completedAt?: string }>;
+      diagnoses?: Array<{ code: string; nameVi: string; isPrimary?: boolean }>;
+      locked?: boolean;
+    }>>(`/api/records/visit/${visitId}`))
+      .pipe(catchError(() => of(null)))
+      .subscribe((backendRec) => {
+        if (!backendRec || backendRec.locked) return;
+        this.activeRecordSignal.update((r) => {
+          if (r.id !== localRecordId && r.visitId !== visitId) return r;
+          const mappedServices: ClinicalServiceOrder[] = (backendRec.services || []).map((sv, idx) => ({
+            id: r.services[idx]?.id || `CLS-${Date.now()}-${idx}`,
+            serviceCode: r.services[idx]?.serviceCode || `CLS-${idx + 1}`,
+            serviceName: sv.name,
+            category: (r.services[idx]?.category || 'LAB') as ClinicalServiceOrder['category'],
+            price: sv.price || 0,
+            status: (sv.status === 'COMPLETED' ? 'COMPLETED' : 'ORDERED') as ClinicalServiceOrder['status'],
+            resultSummary: sv.result || '',
+            performedBy: sv.performedBy,
+            completedAt: sv.completedAt,
+          }));
+          const allDone = mappedServices.length > 0 && mappedServices.every((s) => s.status === 'COMPLETED');
+          return {
+            ...r,
+            id: backendRec.id || r.id,
+            chiefComplaint: backendRec.chiefComplaint ?? r.chiefComplaint,
+            clinicalSymptoms: backendRec.clinicalSymptoms ?? r.clinicalSymptoms,
+            services: mappedServices.length > 0 ? mappedServices : r.services,
+            status: allDone ? 'RESULTS_READY' : r.status,
+          };
+        });
+      });
   }
 
   /**
@@ -348,6 +392,46 @@ export class MedicalService {
     }));
 
     this.queueService.sendToClinicalServices(record.ticketNumber, record.services.length);
+
+    // Lưu nháp bệnh án kèm danh sách chỉ định CLS lên backend (MongoDB) để phòng tiếp nhận CLS thấy ngay bệnh nhân
+    if (record.patientId) {
+      const v = record.vitals;
+      const draftPayload = {
+        visitId: record.visitId,
+        patientId: record.patientId,
+        department: record.department,
+        doctorName: record.doctorName,
+        roomName: record.roomName,
+        chiefComplaint: record.chiefComplaint,
+        clinicalSymptoms: record.clinicalSymptoms,
+        vitals: {
+          bloodPressure: `${v.bloodPressureSystolic}/${v.bloodPressureDiastolic}`,
+          heartRate: v.heartRate,
+          temperature: v.temperature,
+          weight: v.weight,
+          height: v.height,
+          bmi: v.bmi,
+          spo2: v.spo2,
+        },
+        diagnoses: record.diagnoses.map((d) => ({ code: d.code, nameVi: d.nameVi, isPrimary: !!d.isPrimary })),
+        services: record.services.map((sv) => ({
+          category: sv.category,
+          name: sv.serviceName,
+          result: sv.resultSummary,
+          price: sv.price,
+          status: sv.status || 'PENDING',
+        })),
+        prescriptions: [],
+      };
+      this.http.post<ApiResponse<{ id: string }>>('/api/records', draftPayload).subscribe({
+        next: (res) => {
+          if (res?.data?.id) {
+            this.activeRecordSignal.update((r) => ({ ...r, id: res.data.id }));
+          }
+        },
+        error: () => undefined,
+      });
+    }
 
     this.notifService.sendNotification({
       userId: record.patientId || 'usr-pat-01',

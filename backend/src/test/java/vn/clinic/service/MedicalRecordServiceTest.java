@@ -191,4 +191,42 @@ class MedicalRecordServiceTest {
         medicalRecordService.lockRecord(created.getId());
         verify(billingService, times(1)).createBill(any());
     }
+
+    @Test
+    @DisplayName("UC016 & BR-07: Đẩy đi 2 phòng CLS -> hoàn tất 1/2 giữ WAITING_RESULTS, xong 2/2 tự chuyển RESULTS_READY")
+    void testCompleteClinicalOrders_TwoRoomsSequentialToResultsReady() {
+        var queueRepo = new vn.clinic.repository.InMemoryQueueTicketRepository();
+        queueRepo.save(vn.clinic.model.QueueTicket.builder()
+                .id("q-cls-2")
+                .ticketNumber("A-055")
+                .patientId("p-cls-2")
+                .patientName("Nguyễn Văn Hai Phòng")
+                .status(vn.clinic.model.QueueStatus.WAITING_RESULTS)
+                .roomName("Phòng Khám Nội 101")
+                .build());
+        ((MedicalRecordServiceImpl) medicalRecordService).setQueueTicketRepository(queueRepo);
+
+        CreateMedicalRecordRequest req = CreateMedicalRecordRequest.builder()
+                .visitId("VISIT-A-055")
+                .patientId("p-cls-2")
+                .roomName("Phòng Khám Nội 101")
+                .doctorName("TS.BS Trần Minh Hoàng")
+                .services(List.of(
+                        new ClinicalServiceOrder("XÉT NGHIỆM", "Tổng phân tích tế bào máu", null, 120000.0, "PENDING"),
+                        new ClinicalServiceOrder("CHẨN ĐOÁN HÌNH ẢNH", "Siêu âm ổ bụng tổng quát", null, 250000.0, "PENDING")
+                ))
+                .build();
+
+        MedicalRecordDto draft = medicalRecordService.createRecord(req);
+
+        // Phòng Xét Nghiệm trả kết quả dịch vụ 1/2 -> vẫn WAITING_RESULTS
+        medicalRecordService.completeClinicalOrder(draft.getId(), 0, "BC 6.8 G/L, HC 4.5 T/L bình thường", "BS.CKI Nguyễn Minh Khoa");
+        assertEquals(vn.clinic.model.QueueStatus.WAITING_RESULTS, queueRepo.findById("q-cls-2").orElseThrow().getStatus());
+
+        // Phòng CĐHA trả kết quả dịch vụ 2/2 -> tự động chuyển sang RESULTS_READY
+        MedicalRecordDto afterSecond = medicalRecordService.completeClinicalOrder(draft.getId(), 1, "Gan mật tụy lách thận bình thường", "BS.CKI Nguyễn Minh Khoa");
+        assertEquals(vn.clinic.model.QueueStatus.RESULTS_READY, queueRepo.findById("q-cls-2").orElseThrow().getStatus());
+        assertEquals("COMPLETED", afterSecond.getServices().get(0).getStatus());
+        assertEquals("COMPLETED", afterSecond.getServices().get(1).getStatus());
+    }
 }

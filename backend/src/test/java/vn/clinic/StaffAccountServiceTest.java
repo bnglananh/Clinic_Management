@@ -37,10 +37,10 @@ class StaffAccountServiceTest {
     void testGetAllAccountsAndFilter() {
         List<StaffAccountDto> all = service.getAllAccounts(null, null);
         assertNotNull(all);
-        assertEquals(7, all.size(), "Dữ liệu mock ban đầu phải có 7 tài khoản nhân viên");
+        assertEquals(8, all.size(), "Dữ liệu mock ban đầu phải có 8 tài khoản nhân viên");
 
         List<StaffAccountDto> doctors = service.getAllAccounts(UserRole.DOCTOR, null);
-        assertEquals(3, doctors.size(), "Phải có đúng 3 bác sĩ");
+        assertEquals(4, doctors.size(), "Phải có đúng 4 bác sĩ");
 
         List<StaffAccountDto> searchResult = service.getAllAccounts(null, "Trần Minh Hoàng");
         assertEquals(1, searchResult.size());

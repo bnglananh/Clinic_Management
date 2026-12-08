@@ -545,6 +545,7 @@ export class InternalLayoutComponent {
       return [
         { title: 'Bệnh nhân chờ khám', path: '/doctor/queue', icon: 'stethoscope', badge: '6' },
         { title: 'Workspace khám bệnh', path: '/doctor/workspace', icon: 'clipboard' },
+        { title: 'Tiếp nhận Cận lâm sàng', path: '/doctor/clinical-room', icon: 'flask' },
         { title: 'Lịch sử lượt khám', path: '/doctor/history', icon: 'file-text' },
       ];
     }

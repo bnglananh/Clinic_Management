@@ -92,4 +92,31 @@ public class MedicalRecordController {
                 medicalRecordService.getVitalSignsHistory(patientId, limit),
                 "Lấy lịch sử sinh hiệu thành công"));
     }
+
+    /** Danh sách bệnh nhân được bác sĩ chuyển sang các phòng cận lâm sàng (thuộc role DOCTOR). */
+    @GetMapping("/clinical-orders")
+    public ResponseEntity<ApiResponse<List<vn.clinic.dto.ClinicalRoomOrderDto>>> getClinicalOrders(
+            @RequestParam(required = false) String roomName,
+            @RequestParam(defaultValue = "PENDING") String status) {
+        return ResponseEntity.ok(ApiResponse.success(
+                medicalRecordService.getClinicalOrdersByRoom(roomName, status),
+                "Lấy danh sách tiếp nhận cận lâm sàng thành công"));
+    }
+
+    /** Phòng tiếp nhận cận lâm sàng nhập & trả kết quả về cho bác sĩ chỉ định. */
+    @PatchMapping("/{id}/services/{index}/result")
+    public ResponseEntity<ApiResponse<MedicalRecordDto>> completeClinicalOrder(
+            @PathVariable String id,
+            @PathVariable int index,
+            @RequestBody java.util.Map<String, String> body,
+            org.springframework.security.core.Authentication auth) {
+        String performer = body != null ? body.get("performedBy") : null;
+        if ((performer == null || performer.isBlank()) && auth != null
+                && auth.getPrincipal() instanceof org.springframework.security.oauth2.jwt.Jwt jwt) {
+            performer = jwt.getClaimAsString("name");
+        }
+        String resultText = body != null ? body.get("result") : "";
+        MedicalRecordDto updated = medicalRecordService.completeClinicalOrder(id, index, resultText, performer);
+        return ResponseEntity.ok(ApiResponse.success(updated, "Đã trả kết quả cận lâm sàng về phòng khám"));
+    }
 }
