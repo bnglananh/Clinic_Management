@@ -458,5 +458,65 @@
     "createdAt": "2026-11-18T09:15:00",
     "updatedAt": "2026-11-18T09:50:00",
     "_class": "vn.clinic.model.MedicalRecord"
+  },
+  {
+    "_id": "REC-07",
+    "visitCode": "EMR-2026-1208",
+    "visitId": "VISIT-A-012",
+    "patientId": "p-004",
+    "patientCode": "BN-2026-0885",
+    "patientName": "Đặng Kim Chi",
+    "patientGender": "NU",
+    "patientDob": "1989-07-12",
+    "department": "Khoa Nội Tổng Quát",
+    "doctorName": "ThS.BS Nguyễn Thị Mai Lan",
+    "doctorTitle": "ThS.BS",
+    "roomName": "Phòng Khám Nội 102",
+    "visitDate": "2026-12-05",
+    "chiefComplaint": "Sốt nhẹ, mệt mỏi, đau âm ỉ vùng thượng vị 3 ngày nay.",
+    "clinicalSymptoms": "Tỉnh, tiếp xúc tốt. Nhiệt độ 37.8°C, ấn tức nhẹ thượng vị. Chỉ định xét nghiệm máu và siêu âm ổ bụng.",
+    "allergies": [],
+    "vitals": {
+      "bloodPressure": "118/76 mmHg",
+      "heartRate": 86,
+      "temperature": 37.8,
+      "weight": 54.0,
+      "height": 159.0,
+      "spo2": 99.0,
+      "bmi": 21.4
+    },
+    "diagnoses": [
+      {
+        "code": "R50.9",
+        "nameVi": "Sốt, không đặc hiệu",
+        "isPrimary": true
+      }
+    ],
+    "services": [
+      {
+        "category": "XÉT NGHIỆM",
+        "name": "Tổng phân tích tế bào máu ngoại vi (CBC 24 thông số)",
+        "roomName": "Phòng Xét Nghiệm",
+        "result": null,
+        "price": 120000.0,
+        "status": "PENDING"
+      },
+      {
+        "category": "CHẨN ĐOÁN HÌNH ẢNH",
+        "name": "Siêu âm ổ bụng tổng quát",
+        "roomName": "Phòng Chẩn Đoán Hình Ảnh",
+        "result": null,
+        "price": 250000.0,
+        "status": "PENDING"
+      }
+    ],
+    "prescriptions": [],
+    "doctorAdvice": null,
+    "followUpDays": null,
+    "isLocked": false,
+    "version": 1,
+    "createdAt": "2026-12-05T08:15:00",
+    "updatedAt": "2026-12-05T08:20:00",
+    "_class": "vn.clinic.model.MedicalRecord"
   }
 ]

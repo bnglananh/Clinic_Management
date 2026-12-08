@@ -54,8 +54,8 @@
   {
     "_id": "NOTIF-05",
     "userId": "usr-pat-02",
-    "title": "Thanh toán VietQR thành công",
-    "content": "Hóa đơn HD-2026-0112 đã được xác nhận thanh toán qua VietQR.",
+    "title": "Thanh toán VNPay thành công",
+    "content": "Hóa đơn HD-2026-0112 đã được xác nhận thanh toán qua cổng VNPay.",
     "type": "BILLING",
     "referenceId": "bill-003",
     "channel": "IN_APP",

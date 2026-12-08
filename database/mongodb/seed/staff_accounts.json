@@ -220,5 +220,27 @@
     "createdAt": "2024-09-01",
     "updatedAt": "2026-08-31",
     "_class": "vn.clinic.model.StaffAccount"
+  },
+  {
+    "_id": "usr-doc-cls",
+    "username": "bs.canlamsang",
+    "password": "$2a$10$rYefvOqBw2YNakgq0tqPheQHQdAMXj7fje00qB.fhzVIz.ZLsi7dW",
+    "fullName": "BS.CKI Nguyễn Minh Khoa",
+    "email": "khoa.cls@smartclinic.vn",
+    "phone": "0909887766",
+    "role": "DOCTOR",
+    "department": "Khoa Cận Lâm Sàng (Xét nghiệm & CĐHA)",
+    "title": "Bác sĩ CKI Cận lâm sàng & Chẩn đoán hình ảnh",
+    "status": "ACTIVE",
+    "permissions": [
+      "EXAMINE_PATIENT",
+      "ORDER_TESTS",
+      "PRESCRIBE_MEDICATION",
+      "VIEW_MEDICAL_HISTORY"
+    ],
+    "lastLoginAt": "2026-12-08 08:00",
+    "createdAt": "2025-01-10",
+    "updatedAt": "2026-12-08",
+    "_class": "vn.clinic.model.StaffAccount"
   }
 ]

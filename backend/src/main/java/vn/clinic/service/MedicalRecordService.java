@@ -24,4 +24,14 @@ public interface MedicalRecordService {
 
     /** Lịch sử sinh hiệu theo thời gian (Cassandra patient_vital_signs), mới nhất trước. */
     java.util.List<vn.clinic.dto.VitalSignsPointDto> getVitalSignsHistory(String patientId, int limit);
+
+    /** Danh sách bệnh nhân được chuyển tới phòng cận lâm sàng để thực hiện và trả kết quả. */
+    default List<vn.clinic.dto.ClinicalRoomOrderDto> getClinicalOrdersByRoom(String roomName, String status) {
+        return List.of();
+    }
+
+    /** Bác sĩ tại phòng cận lâm sàng nhập kết quả; tự động chuyển vé sang RESULTS_READY khi đủ dịch vụ. */
+    default MedicalRecordDto completeClinicalOrder(String recordId, int serviceIndex, String result, String performedBy) {
+        return getRecordById(recordId);
+    }
 }

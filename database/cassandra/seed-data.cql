@@ -106,11 +106,11 @@ APPLY BATCH;
 
 BEGIN BATCH
   INSERT INTO audit_logs_by_entity (entity_type, entity_id, event_id, action_type, actor_id, actor_role, action_time, summary, client_ip)
-  VALUES ('BILL', 'bill-002', 6c314400-e2fc-11f1-b566-fa22727c311f, 'PAY_VIETQR', 'huong.pham', 'RECEPTIONIST', '2026-11-18 10:02:00+0700', 'Xác nhận thanh toán VietQR HD-2026-0108: 871.000đ', '10.0.0.21');
+  VALUES ('BILL', 'bill-002', 6c314400-e2fc-11f1-b566-fa22727c311f, 'PAY_VNPAY', 'huong.pham', 'RECEPTIONIST', '2026-11-18 10:02:00+0700', 'Thanh toán VNPay HD-2026-0108: 871.000đ (NCB)', '10.0.0.21');
   INSERT INTO audit_logs_by_actor (actor_id, log_date, event_id, actor_role, entity_type, entity_id, action_type, action_time, summary, client_ip)
-  VALUES ('huong.pham', '2026-11-18', 6c314400-e2fc-11f1-b566-fa22727c311f, 'RECEPTIONIST', 'BILL', 'bill-002', 'PAY_VIETQR', '2026-11-18 10:02:00+0700', 'Xác nhận thanh toán VietQR HD-2026-0108: 871.000đ', '10.0.0.21');
+  VALUES ('huong.pham', '2026-11-18', 6c314400-e2fc-11f1-b566-fa22727c311f, 'RECEPTIONIST', 'BILL', 'bill-002', 'PAY_VNPAY', '2026-11-18 10:02:00+0700', 'Thanh toán VNPay HD-2026-0108: 871.000đ (NCB)', '10.0.0.21');
   INSERT INTO audit_logs_by_action (action_type, log_date, event_id, actor_id, actor_role, entity_type, entity_id, action_time, summary, client_ip)
-  VALUES ('PAY_VIETQR', '2026-11-18', 6c314400-e2fc-11f1-b566-fa22727c311f, 'huong.pham', 'RECEPTIONIST', 'BILL', 'bill-002', '2026-11-18 10:02:00+0700', 'Xác nhận thanh toán VietQR HD-2026-0108: 871.000đ', '10.0.0.21');
+  VALUES ('PAY_VNPAY', '2026-11-18', 6c314400-e2fc-11f1-b566-fa22727c311f, 'huong.pham', 'RECEPTIONIST', 'BILL', 'bill-002', '2026-11-18 10:02:00+0700', 'Thanh toán VNPay HD-2026-0108: 871.000đ (NCB)', '10.0.0.21');
 APPLY BATCH;
 
 BEGIN BATCH
@@ -133,11 +133,11 @@ APPLY BATCH;
 
 BEGIN BATCH
   INSERT INTO audit_logs_by_entity (entity_type, entity_id, event_id, action_type, actor_id, actor_role, action_time, summary, client_ip)
-  VALUES ('BILL', 'bill-003', 9f0e4000-e494-11f1-b698-830b473d0ab8, 'PAY_VIETQR', 'letan', 'RECEPTIONIST', '2026-11-20 10:44:00+0700', 'Xác nhận thanh toán VietQR HD-2026-0112: 721.000đ', '10.0.0.21');
+  VALUES ('BILL', 'bill-003', 9f0e4000-e494-11f1-b698-830b473d0ab8, 'PAY_VNPAY', 'letan', 'RECEPTIONIST', '2026-11-20 10:44:00+0700', 'Thanh toán VNPay HD-2026-0112: 721.000đ (VIETCOMBANK)', '10.0.0.21');
   INSERT INTO audit_logs_by_actor (actor_id, log_date, event_id, actor_role, entity_type, entity_id, action_type, action_time, summary, client_ip)
-  VALUES ('letan', '2026-11-20', 9f0e4000-e494-11f1-b698-830b473d0ab8, 'RECEPTIONIST', 'BILL', 'bill-003', 'PAY_VIETQR', '2026-11-20 10:44:00+0700', 'Xác nhận thanh toán VietQR HD-2026-0112: 721.000đ', '10.0.0.21');
+  VALUES ('letan', '2026-11-20', 9f0e4000-e494-11f1-b698-830b473d0ab8, 'RECEPTIONIST', 'BILL', 'bill-003', 'PAY_VNPAY', '2026-11-20 10:44:00+0700', 'Thanh toán VNPay HD-2026-0112: 721.000đ (VIETCOMBANK)', '10.0.0.21');
   INSERT INTO audit_logs_by_action (action_type, log_date, event_id, actor_id, actor_role, entity_type, entity_id, action_time, summary, client_ip)
-  VALUES ('PAY_VIETQR', '2026-11-20', 9f0e4000-e494-11f1-b698-830b473d0ab8, 'letan', 'RECEPTIONIST', 'BILL', 'bill-003', '2026-11-20 10:44:00+0700', 'Xác nhận thanh toán VietQR HD-2026-0112: 721.000đ', '10.0.0.21');
+  VALUES ('PAY_VNPAY', '2026-11-20', 9f0e4000-e494-11f1-b698-830b473d0ab8, 'letan', 'RECEPTIONIST', 'BILL', 'bill-003', '2026-11-20 10:44:00+0700', 'Thanh toán VNPay HD-2026-0112: 721.000đ (VIETCOMBANK)', '10.0.0.21');
 APPLY BATCH;
 
 BEGIN BATCH

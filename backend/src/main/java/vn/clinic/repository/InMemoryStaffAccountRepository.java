@@ -148,6 +148,24 @@ public class InMemoryStaffAccountRepository implements StaffAccountRepository {
                 .createdAt("2024-04-12")
                 .updatedAt("2024-04-12")
                 .build());
+
+        save(StaffAccount.builder()
+                .id("STAFF-08")
+                .username("bs.canlamsang")
+                .password("$2a$10$rYefvOqBw2YNakgq0tqPheQHQdAMXj7fje00qB.fhzVIz.ZLsi7dW")
+                .fullName("BS.CKI Nguyễn Minh Khoa")
+                .email("khoa.cls@smartclinic.vn")
+                .phone("0909887766")
+                .role(UserRole.DOCTOR)
+                .department("Khoa Cận Lâm Sàng (Xét nghiệm & CĐHA)")
+                .title("Bác sĩ CKI Cận lâm sàng & Chẩn đoán hình ảnh")
+                .status(AccountStatus.ACTIVE)
+                .permissions(Permission.getDefaultPermissions(UserRole.DOCTOR).stream()
+                        .map(Enum::name).collect(Collectors.toSet()))
+                .lastLoginAt("2026-12-08 08:00")
+                .createdAt("2025-01-10")
+                .updatedAt("2026-12-08")
+                .build());
     }
 
     @Override
