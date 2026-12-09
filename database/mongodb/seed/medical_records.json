@@ -518,5 +518,960 @@
     "createdAt": "2026-12-05T08:15:00",
     "updatedAt": "2026-12-05T08:20:00",
     "_class": "vn.clinic.model.MedicalRecord"
+  },
+  {
+    "_id": "REC-08",
+    "visitCode": "EMR-2026-1208",
+    "visitId": "VISIT-D-008",
+    "patientId": "p-015",
+    "patientCode": "BN-2026-0915",
+    "patientName": "Đỗ Thị Hương Giang",
+    "patientGender": "NU",
+    "patientDob": "1988-12-05",
+    "department": "Khoa Tim Mạch",
+    "doctorName": "Trần Minh Hoàng",
+    "doctorTitle": "BS",
+    "roomName": "Phòng Khám Nội 101",
+    "visitDate": "2026-11-27",
+    "chiefComplaint": "Khám định kỳ theo dõi bệnh trào ngược dạ dày - thực quản có viêm thực quản.",
+    "clinicalSymptoms": "Tỉnh, tiếp xúc tốt, dấu hiệu sinh tồn ổn định.",
+    "allergies": [
+      "Hải sản"
+    ],
+    "vitals": {
+      "bloodPressure": "126/82 mmHg",
+      "heartRate": 80,
+      "temperature": 36.6,
+      "weight": 62.0,
+      "height": 166.0,
+      "spo2": 98.0,
+      "bmi": 22.4
+    },
+    "diagnoses": [
+      {
+        "code": "K21.0",
+        "nameVi": "Bệnh trào ngược dạ dày - thực quản có viêm thực quản",
+        "isPrimary": true
+      }
+    ],
+    "services": [
+      {
+        "category": "XÉT NGHIỆM",
+        "name": "Định lượng Glucose máu lúc đói",
+        "roomName": "Phòng Xét Nghiệm Trung Tâm",
+        "result": "Kết quả trong giới hạn bình thường.",
+        "price": 50000.0,
+        "status": "COMPLETED"
+      }
+    ],
+    "prescriptions": [
+      {
+        "drugId": "DRUG-09",
+        "code": "WAR02",
+        "name": "Sintrom (Warfarin)",
+        "strength": "2mg",
+        "dosage": "1 viên x 2 lần/ngày sau ăn",
+        "quantity": 22,
+        "unit": "Viên",
+        "instructions": "Uống đủ liều và tái khám đúng hẹn"
+      }
+    ],
+    "doctorAdvice": "Tuân thủ chế độ ăn uống, vận động và uống thuốc đều đặn.",
+    "followUpDays": 28,
+    "isLocked": true,
+    "version": 1,
+    "createdAt": "2026-11-27T08:30:00",
+    "updatedAt": "2026-11-27T09:05:00",
+    "_class": "vn.clinic.model.MedicalRecord"
+  },
+  {
+    "_id": "REC-09",
+    "visitCode": "EMR-2026-1209",
+    "visitId": "VISIT-D-009",
+    "patientId": "p-016",
+    "patientCode": "BN-2026-0916",
+    "patientName": "Bùi Đức Mạnh",
+    "patientGender": "NAM",
+    "patientDob": "1993-04-17",
+    "department": "Khoa Nội Tổng Quát",
+    "doctorName": "Nguyễn Thị Mai Lan",
+    "doctorTitle": "BS",
+    "roomName": "Phòng Khám Nội 102",
+    "visitDate": "2026-11-26",
+    "chiefComplaint": "Khám định kỳ theo dõi nhiễm trùng đường hô hấp trên cấp tính.",
+    "clinicalSymptoms": "Tỉnh, tiếp xúc tốt, dấu hiệu sinh tồn ổn định.",
+    "allergies": [],
+    "vitals": {
+      "bloodPressure": "127/83 mmHg",
+      "heartRate": 81,
+      "temperature": 36.7,
+      "weight": 63.0,
+      "height": 167.0,
+      "spo2": 98.0,
+      "bmi": 22.4
+    },
+    "diagnoses": [
+      {
+        "code": "J06.9",
+        "nameVi": "Nhiễm trùng đường hô hấp trên cấp tính",
+        "isPrimary": true
+      }
+    ],
+    "services": [
+      {
+        "category": "XÉT NGHIỆM",
+        "name": "Định lượng CRP (protein phản ứng C)",
+        "roomName": "Phòng Xét Nghiệm Trung Tâm",
+        "result": "Kết quả trong giới hạn bình thường.",
+        "price": 100000.0,
+        "status": "COMPLETED"
+      }
+    ],
+    "prescriptions": [
+      {
+        "drugId": "DRUG-10",
+        "code": "LOS50",
+        "name": "Cozaar 50mg",
+        "strength": "50mg",
+        "dosage": "1 viên x 2 lần/ngày sau ăn",
+        "quantity": 23,
+        "unit": "Viên",
+        "instructions": "Uống đủ liều và tái khám đúng hẹn"
+      }
+    ],
+    "doctorAdvice": "Tuân thủ chế độ ăn uống, vận động và uống thuốc đều đặn.",
+    "followUpDays": 14,
+    "isLocked": true,
+    "version": 1,
+    "createdAt": "2026-11-26T08:30:00",
+    "updatedAt": "2026-11-26T09:05:00",
+    "_class": "vn.clinic.model.MedicalRecord"
+  },
+  {
+    "_id": "REC-10",
+    "visitCode": "EMR-2026-1210",
+    "visitId": "VISIT-D-010",
+    "patientId": "p-017",
+    "patientCode": "BN-2026-0917",
+    "patientName": "Hoàng Mai Phương",
+    "patientGender": "NU",
+    "patientDob": "2001-08-11",
+    "department": "Khoa Tiêu Hóa",
+    "doctorName": "Lê Quốc Hưng",
+    "doctorTitle": "BS",
+    "roomName": "Phòng Khám Tiêu Hóa 202",
+    "visitDate": "2026-11-25",
+    "chiefComplaint": "Khám định kỳ theo dõi rối loạn lipid máu, không đặc hiệu.",
+    "clinicalSymptoms": "Tỉnh, tiếp xúc tốt, dấu hiệu sinh tồn ổn định.",
+    "allergies": [],
+    "vitals": {
+      "bloodPressure": "128/84 mmHg",
+      "heartRate": 82,
+      "temperature": 36.8,
+      "weight": 64.0,
+      "height": 168.0,
+      "spo2": 98.0,
+      "bmi": 22.4
+    },
+    "diagnoses": [
+      {
+        "code": "E78.5",
+        "nameVi": "Rối loạn lipid máu, không đặc hiệu",
+        "isPrimary": true
+      }
+    ],
+    "services": [
+      {
+        "category": "XÉT NGHIỆM",
+        "name": "Định lượng HbA1c",
+        "roomName": "Phòng Xét Nghiệm",
+        "result": "Kết quả trong giới hạn bình thường.",
+        "price": 140000.0,
+        "status": "COMPLETED"
+      }
+    ],
+    "prescriptions": [
+      {
+        "drugId": "DRUG-11",
+        "code": "PAN40",
+        "name": "Pantoprazole 40mg",
+        "strength": "40mg",
+        "dosage": "1 viên x 2 lần/ngày sau ăn",
+        "quantity": 24,
+        "unit": "Viên",
+        "instructions": "Uống đủ liều và tái khám đúng hẹn"
+      }
+    ],
+    "doctorAdvice": "Tuân thủ chế độ ăn uống, vận động và uống thuốc đều đặn.",
+    "followUpDays": 21,
+    "isLocked": true,
+    "version": 1,
+    "createdAt": "2026-11-25T08:30:00",
+    "updatedAt": "2026-11-25T09:05:00",
+    "_class": "vn.clinic.model.MedicalRecord"
+  },
+  {
+    "_id": "REC-11",
+    "visitCode": "EMR-2026-1211",
+    "visitId": "VISIT-D-011",
+    "patientId": "p-018",
+    "patientCode": "BN-2026-0918",
+    "patientName": "Phan Văn Khải",
+    "patientGender": "NAM",
+    "patientDob": "1959-01-25",
+    "department": "Khoa Tai Mũi Họng",
+    "doctorName": "Phạm Đức Trí",
+    "doctorTitle": "BS",
+    "roomName": "Phòng Tai Mũi Họng 104",
+    "visitDate": "2026-11-24",
+    "chiefComplaint": "Khám định kỳ theo dõi đau vùng lưng dưới (đau thắt lưng).",
+    "clinicalSymptoms": "Tỉnh, tiếp xúc tốt, dấu hiệu sinh tồn ổn định.",
+    "allergies": [
+      "NSAIDs"
+    ],
+    "vitals": {
+      "bloodPressure": "129/85 mmHg",
+      "heartRate": 83,
+      "temperature": 36.9,
+      "weight": 65.0,
+      "height": 169.0,
+      "spo2": 98.0,
+      "bmi": 22.4
+    },
+    "diagnoses": [
+      {
+        "code": "M54.5",
+        "nameVi": "Đau vùng lưng dưới (Đau thắt lưng)",
+        "isPrimary": true
+      }
+    ],
+    "services": [
+      {
+        "category": "XÉT NGHIỆM",
+        "name": "Định lượng Acid Uric máu",
+        "roomName": "Phòng Xét Nghiệm",
+        "result": "Kết quả trong giới hạn bình thường.",
+        "price": 65000.0,
+        "status": "COMPLETED"
+      }
+    ],
+    "prescriptions": [
+      {
+        "drugId": "DRUG-12",
+        "code": "CLA500",
+        "name": "Klacid 500mg",
+        "strength": "500mg",
+        "dosage": "1 viên x 2 lần/ngày sau ăn",
+        "quantity": 25,
+        "unit": "Viên",
+        "instructions": "Uống đủ liều và tái khám đúng hẹn"
+      }
+    ],
+    "doctorAdvice": "Tuân thủ chế độ ăn uống, vận động và uống thuốc đều đặn.",
+    "followUpDays": 28,
+    "isLocked": true,
+    "version": 1,
+    "createdAt": "2026-11-24T08:30:00",
+    "updatedAt": "2026-11-24T09:05:00",
+    "_class": "vn.clinic.model.MedicalRecord"
+  },
+  {
+    "_id": "REC-12",
+    "visitCode": "EMR-2026-1212",
+    "visitId": "VISIT-D-012",
+    "patientId": "p-019",
+    "patientCode": "BN-2026-0919",
+    "patientName": "Dương Thúy Vy",
+    "patientGender": "NU",
+    "patientDob": "1994-06-03",
+    "department": "Khoa Tim Mạch",
+    "doctorName": "Trần Minh Hoàng",
+    "doctorTitle": "BS",
+    "roomName": "Phòng Khám Nội 101",
+    "visitDate": "2026-12-05",
+    "chiefComplaint": "Khám định kỳ theo dõi tăng huyết áp vô căn (nguyên phát).",
+    "clinicalSymptoms": "Tỉnh, tiếp xúc tốt, dấu hiệu sinh tồn ổn định.",
+    "allergies": [],
+    "vitals": {
+      "bloodPressure": "130/86 mmHg",
+      "heartRate": 84,
+      "temperature": 36.4,
+      "weight": 66.0,
+      "height": 170.0,
+      "spo2": 98.0,
+      "bmi": 22.4
+    },
+    "diagnoses": [
+      {
+        "code": "I10",
+        "nameVi": "Tăng huyết áp vô căn (nguyên phát)",
+        "isPrimary": true
+      }
+    ],
+    "services": [
+      {
+        "category": "XÉT NGHIỆM",
+        "name": "Bộ xét nghiệm tuyến giáp (TSH, FT4)",
+        "roomName": "Phòng Xét Nghiệm",
+        "result": "Kết quả trong giới hạn bình thường.",
+        "price": 280000.0,
+        "status": "COMPLETED"
+      }
+    ],
+    "prescriptions": [
+      {
+        "drugId": "DRUG-13",
+        "code": "SPI25",
+        "name": "Aldactone 25mg",
+        "strength": "25mg",
+        "dosage": "1 viên x 2 lần/ngày sau ăn",
+        "quantity": 26,
+        "unit": "Viên",
+        "instructions": "Uống đủ liều và tái khám đúng hẹn"
+      }
+    ],
+    "doctorAdvice": "Tuân thủ chế độ ăn uống, vận động và uống thuốc đều đặn.",
+    "followUpDays": 14,
+    "isLocked": true,
+    "version": 1,
+    "createdAt": "2026-12-05T08:30:00",
+    "updatedAt": "2026-12-05T09:05:00",
+    "_class": "vn.clinic.model.MedicalRecord"
+  },
+  {
+    "_id": "REC-13",
+    "visitCode": "EMR-2026-1213",
+    "visitId": "VISIT-D-013",
+    "patientId": "p-020",
+    "patientCode": "BN-2026-0920",
+    "patientName": "Ngô Gia Huy",
+    "patientGender": "NAM",
+    "patientDob": "2004-10-12",
+    "department": "Khoa Nội Tổng Quát",
+    "doctorName": "Nguyễn Thị Mai Lan",
+    "doctorTitle": "BS",
+    "roomName": "Phòng Khám Nội 102",
+    "visitDate": "2026-12-04",
+    "chiefComplaint": "Khám định kỳ theo dõi đái tháo đường type 2 không có biến chứng.",
+    "clinicalSymptoms": "Tỉnh, tiếp xúc tốt, dấu hiệu sinh tồn ổn định.",
+    "allergies": [],
+    "vitals": {
+      "bloodPressure": "131/87 mmHg",
+      "heartRate": 85,
+      "temperature": 36.5,
+      "weight": 67.0,
+      "height": 171.0,
+      "spo2": 98.0,
+      "bmi": 22.4
+    },
+    "diagnoses": [
+      {
+        "code": "E11.9",
+        "nameVi": "Đái tháo đường type 2 không có biến chứng",
+        "isPrimary": true
+      }
+    ],
+    "services": [
+      {
+        "category": "XÉT NGHIỆM",
+        "name": "Tổng phân tích nước tiểu 10 thông số",
+        "roomName": "Phòng Xét Nghiệm",
+        "result": "Kết quả trong giới hạn bình thường.",
+        "price": 70000.0,
+        "status": "COMPLETED"
+      }
+    ],
+    "prescriptions": [
+      {
+        "drugId": "DRUG-14",
+        "code": "PRO40",
+        "name": "Inderal 40mg",
+        "strength": "40mg",
+        "dosage": "1 viên x 2 lần/ngày sau ăn",
+        "quantity": 27,
+        "unit": "Viên",
+        "instructions": "Uống đủ liều và tái khám đúng hẹn"
+      }
+    ],
+    "doctorAdvice": "Tuân thủ chế độ ăn uống, vận động và uống thuốc đều đặn.",
+    "followUpDays": 21,
+    "isLocked": true,
+    "version": 1,
+    "createdAt": "2026-12-04T08:30:00",
+    "updatedAt": "2026-12-04T09:05:00",
+    "_class": "vn.clinic.model.MedicalRecord"
+  },
+  {
+    "_id": "REC-14",
+    "visitCode": "EMR-2026-1214",
+    "visitId": "VISIT-D-014",
+    "patientId": "p-021",
+    "patientCode": "BN-2026-0921",
+    "patientName": "Đinh Thị Bích Ngọc",
+    "patientGender": "NU",
+    "patientDob": "1979-05-28",
+    "department": "Khoa Tiêu Hóa",
+    "doctorName": "Lê Quốc Hưng",
+    "doctorTitle": "BS",
+    "roomName": "Phòng Khám Tiêu Hóa 202",
+    "visitDate": "2026-12-03",
+    "chiefComplaint": "Khám định kỳ theo dõi bệnh trào ngược dạ dày - thực quản có viêm thực quản.",
+    "clinicalSymptoms": "Tỉnh, tiếp xúc tốt, dấu hiệu sinh tồn ổn định.",
+    "allergies": [
+      "Cephalosporin"
+    ],
+    "vitals": {
+      "bloodPressure": "132/74 mmHg",
+      "heartRate": 86,
+      "temperature": 36.6,
+      "weight": 68.0,
+      "height": 172.0,
+      "spo2": 98.0,
+      "bmi": 22.4
+    },
+    "diagnoses": [
+      {
+        "code": "K21.0",
+        "nameVi": "Bệnh trào ngược dạ dày - thực quản có viêm thực quản",
+        "isPrimary": true
+      }
+    ],
+    "services": [
+      {
+        "category": "CHẨN ĐOÁN HÌNH ẢNH",
+        "name": "Siêu âm tuyến giáp",
+        "roomName": "Phòng Chẩn Đoán Hình Ảnh",
+        "result": "Kết quả trong giới hạn bình thường.",
+        "price": 220000.0,
+        "status": "COMPLETED"
+      }
+    ],
+    "prescriptions": [
+      {
+        "drugId": "DRUG-15",
+        "code": "LOS50",
+        "name": "Cozaar 50mg",
+        "strength": "50mg",
+        "dosage": "1 viên x 2 lần/ngày sau ăn",
+        "quantity": 28,
+        "unit": "Viên",
+        "instructions": "Uống đủ liều và tái khám đúng hẹn"
+      }
+    ],
+    "doctorAdvice": "Tuân thủ chế độ ăn uống, vận động và uống thuốc đều đặn.",
+    "followUpDays": 28,
+    "isLocked": true,
+    "version": 1,
+    "createdAt": "2026-12-03T08:30:00",
+    "updatedAt": "2026-12-03T09:05:00",
+    "_class": "vn.clinic.model.MedicalRecord"
+  },
+  {
+    "_id": "REC-15",
+    "visitCode": "EMR-2026-1215",
+    "visitId": "VISIT-D-015",
+    "patientId": "p-022",
+    "patientCode": "BN-2026-0922",
+    "patientName": "Trịnh Công Sơn",
+    "patientGender": "NAM",
+    "patientDob": "1970-03-09",
+    "department": "Khoa Tai Mũi Họng",
+    "doctorName": "Phạm Đức Trí",
+    "doctorTitle": "BS",
+    "roomName": "Phòng Tai Mũi Họng 104",
+    "visitDate": "2026-12-02",
+    "chiefComplaint": "Khám định kỳ theo dõi nhiễm trùng đường hô hấp trên cấp tính.",
+    "clinicalSymptoms": "Tỉnh, tiếp xúc tốt, dấu hiệu sinh tồn ổn định.",
+    "allergies": [],
+    "vitals": {
+      "bloodPressure": "133/75 mmHg",
+      "heartRate": 87,
+      "temperature": 36.7,
+      "weight": 69.0,
+      "height": 173.0,
+      "spo2": 98.0,
+      "bmi": 22.4
+    },
+    "diagnoses": [
+      {
+        "code": "J06.9",
+        "nameVi": "Nhiễm trùng đường hô hấp trên cấp tính",
+        "isPrimary": true
+      }
+    ],
+    "services": [
+      {
+        "category": "CHẨN ĐOÁN HÌNH ẢNH",
+        "name": "Chụp X-Quang tim phổi thẳng",
+        "roomName": "Phòng Chẩn Đoán Hình Ảnh",
+        "result": "Kết quả trong giới hạn bình thường.",
+        "price": 180000.0,
+        "status": "COMPLETED"
+      }
+    ],
+    "prescriptions": [
+      {
+        "drugId": "DRUG-16",
+        "code": "ATOR20",
+        "name": "Lipitor 20mg",
+        "strength": "20mg",
+        "dosage": "1 viên x 2 lần/ngày sau ăn",
+        "quantity": 29,
+        "unit": "Viên",
+        "instructions": "Uống đủ liều và tái khám đúng hẹn"
+      }
+    ],
+    "doctorAdvice": "Tuân thủ chế độ ăn uống, vận động và uống thuốc đều đặn.",
+    "followUpDays": 14,
+    "isLocked": true,
+    "version": 1,
+    "createdAt": "2026-12-02T08:30:00",
+    "updatedAt": "2026-12-02T09:05:00",
+    "_class": "vn.clinic.model.MedicalRecord"
+  },
+  {
+    "_id": "REC-16",
+    "visitCode": "EMR-2026-1216",
+    "visitId": "VISIT-D-016",
+    "patientId": "p-023",
+    "patientCode": "BN-2026-0923",
+    "patientName": "Lý Hải Yến",
+    "patientGender": "NU",
+    "patientDob": "1985-11-16",
+    "department": "Khoa Tim Mạch",
+    "doctorName": "Trần Minh Hoàng",
+    "doctorTitle": "BS",
+    "roomName": "Phòng Khám Nội 101",
+    "visitDate": "2026-12-01",
+    "chiefComplaint": "Khám định kỳ theo dõi rối loạn lipid máu, không đặc hiệu.",
+    "clinicalSymptoms": "Tỉnh, tiếp xúc tốt, dấu hiệu sinh tồn ổn định.",
+    "allergies": [],
+    "vitals": {
+      "bloodPressure": "134/76 mmHg",
+      "heartRate": 72,
+      "temperature": 36.8,
+      "weight": 70.0,
+      "height": 174.0,
+      "spo2": 98.0,
+      "bmi": 22.4
+    },
+    "diagnoses": [
+      {
+        "code": "E78.5",
+        "nameVi": "Rối loạn lipid máu, không đặc hiệu",
+        "isPrimary": true
+      }
+    ],
+    "services": [
+      {
+        "category": "CHẨN ĐOÁN HÌNH ẢNH",
+        "name": "Chụp X-Quang cột sống thắt lưng",
+        "roomName": "Phòng Chẩn Đoán Hình Ảnh",
+        "result": "Kết quả trong giới hạn bình thường.",
+        "price": 200000.0,
+        "status": "COMPLETED"
+      }
+    ],
+    "prescriptions": [
+      {
+        "drugId": "DRUG-17",
+        "code": "CET10",
+        "name": "Zyrtec 10mg",
+        "strength": "10mg",
+        "dosage": "1 viên x 2 lần/ngày sau ăn",
+        "quantity": 14,
+        "unit": "Viên",
+        "instructions": "Uống đủ liều và tái khám đúng hẹn"
+      }
+    ],
+    "doctorAdvice": "Tuân thủ chế độ ăn uống, vận động và uống thuốc đều đặn.",
+    "followUpDays": 21,
+    "isLocked": true,
+    "version": 1,
+    "createdAt": "2026-12-01T08:30:00",
+    "updatedAt": "2026-12-01T09:05:00",
+    "_class": "vn.clinic.model.MedicalRecord"
+  },
+  {
+    "_id": "REC-17",
+    "visitCode": "EMR-2026-1217",
+    "visitId": "VISIT-D-017",
+    "patientId": "p-024",
+    "patientCode": "BN-2026-0924",
+    "patientName": "Huỳnh Tấn Tài",
+    "patientGender": "NAM",
+    "patientDob": "1990-07-04",
+    "department": "Khoa Nội Tổng Quát",
+    "doctorName": "Nguyễn Thị Mai Lan",
+    "doctorTitle": "BS",
+    "roomName": "Phòng Khám Nội 102",
+    "visitDate": "2026-11-30",
+    "chiefComplaint": "Khám định kỳ theo dõi đau vùng lưng dưới (đau thắt lưng).",
+    "clinicalSymptoms": "Tỉnh, tiếp xúc tốt, dấu hiệu sinh tồn ổn định.",
+    "allergies": [],
+    "vitals": {
+      "bloodPressure": "135/77 mmHg",
+      "heartRate": 73,
+      "temperature": 36.9,
+      "weight": 71.0,
+      "height": 175.0,
+      "spo2": 98.0,
+      "bmi": 22.4
+    },
+    "diagnoses": [
+      {
+        "code": "M54.5",
+        "nameVi": "Đau vùng lưng dưới (Đau thắt lưng)",
+        "isPrimary": true
+      }
+    ],
+    "services": [
+      {
+        "category": "CHẨN ĐOÁN HÌNH ẢNH",
+        "name": "Nội soi thực quản - dạ dày - tá tràng",
+        "roomName": "Phòng Chẩn Đoán Hình Ảnh",
+        "result": "Kết quả trong giới hạn bình thường.",
+        "price": 650000.0,
+        "status": "COMPLETED"
+      }
+    ],
+    "prescriptions": [
+      {
+        "drugId": "DRUG-18",
+        "code": "SAL100",
+        "name": "Ventolin Inhaler",
+        "strength": "100mcg",
+        "dosage": "1 viên x 2 lần/ngày sau ăn",
+        "quantity": 15,
+        "unit": "Bình xịt",
+        "instructions": "Uống đủ liều và tái khám đúng hẹn"
+      }
+    ],
+    "doctorAdvice": "Tuân thủ chế độ ăn uống, vận động và uống thuốc đều đặn.",
+    "followUpDays": 28,
+    "isLocked": true,
+    "version": 1,
+    "createdAt": "2026-11-30T08:30:00",
+    "updatedAt": "2026-11-30T09:05:00",
+    "_class": "vn.clinic.model.MedicalRecord"
+  },
+  {
+    "_id": "REC-18",
+    "visitCode": "EMR-2026-1218",
+    "visitId": "VISIT-D-018",
+    "patientId": "p-025",
+    "patientCode": "BN-2026-0925",
+    "patientName": "Cao Mỹ Duyên",
+    "patientGender": "NU",
+    "patientDob": "1998-09-21",
+    "department": "Khoa Tiêu Hóa",
+    "doctorName": "Lê Quốc Hưng",
+    "doctorTitle": "BS",
+    "roomName": "Phòng Khám Tiêu Hóa 202",
+    "visitDate": "2026-11-29",
+    "chiefComplaint": "Khám định kỳ theo dõi tăng huyết áp vô căn (nguyên phát).",
+    "clinicalSymptoms": "Tỉnh, tiếp xúc tốt, dấu hiệu sinh tồn ổn định.",
+    "allergies": [
+      "Phấn hoa"
+    ],
+    "vitals": {
+      "bloodPressure": "136/78 mmHg",
+      "heartRate": 74,
+      "temperature": 36.4,
+      "weight": 72.0,
+      "height": 158.0,
+      "spo2": 98.0,
+      "bmi": 22.4
+    },
+    "diagnoses": [
+      {
+        "code": "I10",
+        "nameVi": "Tăng huyết áp vô căn (nguyên phát)",
+        "isPrimary": true
+      }
+    ],
+    "services": [
+      {
+        "category": "CẬN LÂM SÀNG",
+        "name": "Đo chức năng hô hấp (Hô hấp ký)",
+        "roomName": "Phòng Thăm Dò Chức Năng",
+        "result": "Kết quả trong giới hạn bình thường.",
+        "price": 210000.0,
+        "status": "COMPLETED"
+      }
+    ],
+    "prescriptions": [
+      {
+        "drugId": "DRUG-19",
+        "code": "AZI500",
+        "name": "Zithromax 500mg",
+        "strength": "500mg",
+        "dosage": "1 viên x 2 lần/ngày sau ăn",
+        "quantity": 16,
+        "unit": "Viên",
+        "instructions": "Uống đủ liều và tái khám đúng hẹn"
+      }
+    ],
+    "doctorAdvice": "Tuân thủ chế độ ăn uống, vận động và uống thuốc đều đặn.",
+    "followUpDays": 14,
+    "isLocked": true,
+    "version": 1,
+    "createdAt": "2026-11-29T08:30:00",
+    "updatedAt": "2026-11-29T09:05:00",
+    "_class": "vn.clinic.model.MedicalRecord"
+  },
+  {
+    "_id": "REC-19",
+    "visitCode": "EMR-2026-1219",
+    "visitId": "VISIT-D-019",
+    "patientId": "p-026",
+    "patientCode": "BN-2026-0926",
+    "patientName": "Tạ Quang Thắng",
+    "patientGender": "NAM",
+    "patientDob": "1967-12-14",
+    "department": "Khoa Tai Mũi Họng",
+    "doctorName": "Phạm Đức Trí",
+    "doctorTitle": "BS",
+    "roomName": "Phòng Tai Mũi Họng 104",
+    "visitDate": "2026-11-28",
+    "chiefComplaint": "Khám định kỳ theo dõi đái tháo đường type 2 không có biến chứng.",
+    "clinicalSymptoms": "Tỉnh, tiếp xúc tốt, dấu hiệu sinh tồn ổn định.",
+    "allergies": [],
+    "vitals": {
+      "bloodPressure": "137/79 mmHg",
+      "heartRate": 75,
+      "temperature": 36.5,
+      "weight": 73.0,
+      "height": 159.0,
+      "spo2": 98.0,
+      "bmi": 22.4
+    },
+    "diagnoses": [
+      {
+        "code": "E11.9",
+        "nameVi": "Đái tháo đường type 2 không có biến chứng",
+        "isPrimary": true
+      }
+    ],
+    "services": [
+      {
+        "category": "KHÁM BỆNH",
+        "name": "Khám Nội tổng quát",
+        "roomName": "Phòng Khám Nội 102",
+        "result": "Kết quả trong giới hạn bình thường.",
+        "price": 180000.0,
+        "status": "COMPLETED"
+      }
+    ],
+    "prescriptions": [
+      {
+        "drugId": "DRUG-20",
+        "code": "DOM10",
+        "name": "Motilium-M 10mg",
+        "strength": "10mg",
+        "dosage": "1 viên x 2 lần/ngày sau ăn",
+        "quantity": 17,
+        "unit": "Viên",
+        "instructions": "Uống đủ liều và tái khám đúng hẹn"
+      }
+    ],
+    "doctorAdvice": "Tuân thủ chế độ ăn uống, vận động và uống thuốc đều đặn.",
+    "followUpDays": 21,
+    "isLocked": true,
+    "version": 1,
+    "createdAt": "2026-11-28T08:30:00",
+    "updatedAt": "2026-11-28T09:05:00",
+    "_class": "vn.clinic.model.MedicalRecord"
+  },
+  {
+    "_id": "REC-20",
+    "visitCode": "EMR-2026-1220",
+    "visitId": "VISIT-D-020",
+    "patientId": "p-027",
+    "patientCode": "BN-2026-0927",
+    "patientName": "Mai Thị Kim Liên",
+    "patientGender": "NU",
+    "patientDob": "1973-04-02",
+    "department": "Khoa Tim Mạch",
+    "doctorName": "Trần Minh Hoàng",
+    "doctorTitle": "BS",
+    "roomName": "Phòng Khám Nội 101",
+    "visitDate": "2026-11-27",
+    "chiefComplaint": "Khám định kỳ theo dõi bệnh trào ngược dạ dày - thực quản có viêm thực quản.",
+    "clinicalSymptoms": "Tỉnh, tiếp xúc tốt, dấu hiệu sinh tồn ổn định.",
+    "allergies": [
+      "Aspirin"
+    ],
+    "vitals": {
+      "bloodPressure": "138/80 mmHg",
+      "heartRate": 76,
+      "temperature": 36.6,
+      "weight": 54.0,
+      "height": 160.0,
+      "spo2": 98.0,
+      "bmi": 22.4
+    },
+    "diagnoses": [
+      {
+        "code": "K21.0",
+        "nameVi": "Bệnh trào ngược dạ dày - thực quản có viêm thực quản",
+        "isPrimary": true
+      }
+    ],
+    "services": [
+      {
+        "category": "KHÁM BỆNH",
+        "name": "Khám chuyên khoa Tim mạch",
+        "roomName": "Phòng Khám Nội 101",
+        "result": "Kết quả trong giới hạn bình thường.",
+        "price": 300000.0,
+        "status": "COMPLETED"
+      }
+    ],
+    "prescriptions": [
+      {
+        "drugId": "DRUG-21",
+        "code": "ORS01",
+        "name": "Oresol 245",
+        "strength": "Gói",
+        "dosage": "1 viên x 2 lần/ngày sau ăn",
+        "quantity": 18,
+        "unit": "Gói",
+        "instructions": "Uống đủ liều và tái khám đúng hẹn"
+      }
+    ],
+    "doctorAdvice": "Tuân thủ chế độ ăn uống, vận động và uống thuốc đều đặn.",
+    "followUpDays": 28,
+    "isLocked": true,
+    "version": 1,
+    "createdAt": "2026-11-27T08:30:00",
+    "updatedAt": "2026-11-27T09:05:00",
+    "_class": "vn.clinic.model.MedicalRecord"
+  },
+  {
+    "_id": "REC-21",
+    "visitCode": "EMR-2026-1221",
+    "visitId": "VISIT-D-021",
+    "patientId": "p-028",
+    "patientCode": "BN-2026-0928",
+    "patientName": "Lương Thế Vinh",
+    "patientGender": "NAM",
+    "patientDob": "1986-08-27",
+    "department": "Khoa Nội Tổng Quát",
+    "doctorName": "Nguyễn Thị Mai Lan",
+    "doctorTitle": "BS",
+    "roomName": "Phòng Khám Nội 102",
+    "visitDate": "2026-11-26",
+    "chiefComplaint": "Khám định kỳ theo dõi nhiễm trùng đường hô hấp trên cấp tính.",
+    "clinicalSymptoms": "Tỉnh, tiếp xúc tốt, dấu hiệu sinh tồn ổn định.",
+    "allergies": [],
+    "vitals": {
+      "bloodPressure": "139/81 mmHg",
+      "heartRate": 77,
+      "temperature": 36.7,
+      "weight": 55.0,
+      "height": 161.0,
+      "spo2": 98.0,
+      "bmi": 22.4
+    },
+    "diagnoses": [
+      {
+        "code": "J06.9",
+        "nameVi": "Nhiễm trùng đường hô hấp trên cấp tính",
+        "isPrimary": true
+      }
+    ],
+    "services": [
+      {
+        "category": "KHÁM BỆNH",
+        "name": "Khám Nội tổng quát",
+        "roomName": "Phòng Khám Nội 102",
+        "result": "Kết quả trong giới hạn bình thường.",
+        "price": 200000.0,
+        "status": "COMPLETED"
+      }
+    ],
+    "prescriptions": [
+      {
+        "drugId": "DRUG-22",
+        "code": "MET500",
+        "name": "Glucophage 500mg",
+        "strength": "500mg",
+        "dosage": "1 viên x 2 lần/ngày sau ăn",
+        "quantity": 19,
+        "unit": "Viên",
+        "instructions": "Uống đủ liều và tái khám đúng hẹn"
+      }
+    ],
+    "doctorAdvice": "Tuân thủ chế độ ăn uống, vận động và uống thuốc đều đặn.",
+    "followUpDays": 14,
+    "isLocked": true,
+    "version": 1,
+    "createdAt": "2026-11-26T08:30:00",
+    "updatedAt": "2026-11-26T09:05:00",
+    "_class": "vn.clinic.model.MedicalRecord"
+  },
+  {
+    "_id": "REC-22",
+    "visitCode": "EMR-2026-1222",
+    "visitId": "VISIT-D-022",
+    "patientId": "p-029",
+    "patientCode": "BN-2026-0929",
+    "patientName": "Đoàn Minh Thư",
+    "patientGender": "NU",
+    "patientDob": "1999-01-30",
+    "department": "Khoa Tiêu Hóa",
+    "doctorName": "Lê Quốc Hưng",
+    "doctorTitle": "BS",
+    "roomName": "Phòng Khám Tiêu Hóa 202",
+    "visitDate": "2026-11-25",
+    "chiefComplaint": "Khám định kỳ theo dõi rối loạn lipid máu, không đặc hiệu.",
+    "clinicalSymptoms": "Tỉnh, tiếp xúc tốt, dấu hiệu sinh tồn ổn định.",
+    "allergies": [],
+    "vitals": {
+      "bloodPressure": "140/82 mmHg",
+      "heartRate": 78,
+      "temperature": 36.8,
+      "weight": 56.0,
+      "height": 162.0,
+      "spo2": 98.0,
+      "bmi": 22.4
+    },
+    "diagnoses": [
+      {
+        "code": "E78.5",
+        "nameVi": "Rối loạn lipid máu, không đặc hiệu",
+        "isPrimary": true
+      }
+    ],
+    "services": [
+      {
+        "category": "KHÁM BỆNH",
+        "name": "Khám chuyên khoa Tiêu hóa - Gan mật",
+        "roomName": "Phòng Khám Tiêu Hóa 202",
+        "result": "Kết quả trong giới hạn bình thường.",
+        "price": 250000.0,
+        "status": "COMPLETED"
+      }
+    ],
+    "prescriptions": [
+      {
+        "drugId": "DRUG-23",
+        "code": "MON10",
+        "name": "Singulair 10mg",
+        "strength": "10mg",
+        "dosage": "1 viên x 2 lần/ngày sau ăn",
+        "quantity": 20,
+        "unit": "Viên",
+        "instructions": "Uống đủ liều và tái khám đúng hẹn"
+      }
+    ],
+    "doctorAdvice": "Tuân thủ chế độ ăn uống, vận động và uống thuốc đều đặn.",
+    "followUpDays": 21,
+    "isLocked": true,
+    "version": 1,
+    "createdAt": "2026-11-25T08:30:00",
+    "updatedAt": "2026-11-25T09:05:00",
+    "_class": "vn.clinic.model.MedicalRecord"
   }
 ]
