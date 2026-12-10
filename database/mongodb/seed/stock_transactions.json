@@ -258,7 +258,7 @@
   {
     "_id": "TX-019",
     "drugId": "DRUG-15",
-    "drugName": "Cozaar 50mg",
+    "drugName": "Pariet 20mg",
     "type": "EXPORT",
     "quantityChange": -22,
     "balanceAfter": 138,
@@ -323,7 +323,7 @@
   {
     "_id": "TX-024",
     "drugId": "DRUG-15",
-    "drugName": "Cozaar 50mg",
+    "drugName": "Pariet 20mg",
     "type": "EXPORT",
     "quantityChange": -24,
     "balanceAfter": 136,

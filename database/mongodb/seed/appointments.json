@@ -103,7 +103,7 @@
   },
   {
     "_id": "apt-0007",
-    "appointmentCode": "LH-2026-1207",
+    "appointmentCode": "LH-2026-1225",
     "patientId": "p-006",
     "patientCode": "BN-2025-0905",
     "patientName": "Phạm Thị Mỹ Linh",
@@ -115,7 +115,7 @@
     "appointmentDate": "2026-12-05",
     "timeSlot": "08:00 - 08:30",
     "reasonForVisit": "Khám và tư vấn định kỳ chuyên khoa",
-    "status": "COMPLETED",
+    "status": "CHECKED_IN",
     "createdAt": "2026-12-01T08:00:00",
     "updatedAt": "2026-12-05T08:00:00",
     "_class": "vn.clinic.model.Appointment"
@@ -210,7 +210,7 @@
     "appointmentDate": "2026-12-05",
     "timeSlot": "14:00 - 14:30",
     "reasonForVisit": "Khám và tư vấn định kỳ chuyên khoa",
-    "status": "COMPLETED",
+    "status": "CHECKED_IN",
     "createdAt": "2026-12-01T08:00:00",
     "updatedAt": "2026-12-05T08:00:00",
     "_class": "vn.clinic.model.Appointment"
@@ -305,7 +305,7 @@
     "appointmentDate": "2026-12-05",
     "timeSlot": "09:30 - 10:00",
     "reasonForVisit": "Khám và tư vấn định kỳ chuyên khoa",
-    "status": "COMPLETED",
+    "status": "CHECKED_IN",
     "createdAt": "2026-12-01T08:00:00",
     "updatedAt": "2026-12-05T08:00:00",
     "_class": "vn.clinic.model.Appointment"
@@ -400,7 +400,7 @@
     "appointmentDate": "2026-12-05",
     "timeSlot": "08:30 - 09:00",
     "reasonForVisit": "Khám và tư vấn định kỳ chuyên khoa",
-    "status": "COMPLETED",
+    "status": "CHECKED_IN",
     "createdAt": "2026-12-01T08:00:00",
     "updatedAt": "2026-12-05T08:00:00",
     "_class": "vn.clinic.model.Appointment"

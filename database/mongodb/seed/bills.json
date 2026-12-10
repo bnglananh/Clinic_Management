@@ -409,7 +409,7 @@
     "cashChange": null,
     "paidAt": "2026-11-27T09:15:00",
     "cashierName": "Nguyễn Thị Mai",
-    "notes": "Lập tự động từ bệnh án EMR-2026-1208",
+    "notes": "Lập tự động từ bệnh án EMR-2026-1223",
     "stockDeducted": true,
     "createdAt": "2026-11-27T09:05:00",
     "updatedAt": "2026-11-27T09:15:00",
@@ -501,7 +501,7 @@
       {
         "_id": "bi-2",
         "type": "SERVICE",
-        "name": "Định lượng HbA1c",
+        "name": "Xét nghiệm chức năng gan (AST, ALT, GGT)",
         "unit": "Lần",
         "quantity": 1,
         "unitPrice": 140000.0,
@@ -754,7 +754,7 @@
       {
         "_id": "bi-3",
         "type": "MEDICINE",
-        "name": "Cozaar 50mg",
+        "name": "Pariet 20mg",
         "unit": "Viên",
         "quantity": 28,
         "unitPrice": 14000.0,

@@ -521,7 +521,7 @@
   },
   {
     "_id": "REC-08",
-    "visitCode": "EMR-2026-1208",
+    "visitCode": "EMR-2026-1223",
     "visitId": "VISIT-D-008",
     "patientId": "p-015",
     "patientCode": "BN-2026-0915",
@@ -683,7 +683,7 @@
     "services": [
       {
         "category": "XÉT NGHIỆM",
-        "name": "Định lượng HbA1c",
+        "name": "Xét nghiệm chức năng gan (AST, ALT, GGT)",
         "roomName": "Phòng Xét Nghiệm",
         "result": "Kết quả trong giới hạn bình thường.",
         "price": 140000.0,
@@ -949,9 +949,9 @@
     "prescriptions": [
       {
         "drugId": "DRUG-15",
-        "code": "LOS50",
-        "name": "Cozaar 50mg",
-        "strength": "50mg",
+        "code": "RAB20",
+        "name": "Pariet 20mg",
+        "strength": "20mg",
         "dosage": "1 viên x 2 lần/ngày sau ăn",
         "quantity": 28,
         "unit": "Viên",

@@ -241,8 +241,8 @@
   },
   {
     "_id": "SVC-13",
-    "serviceCode": "XN-HBA1C",
-    "serviceName": "Định lượng HbA1c",
+    "serviceCode": "XN-GAN",
+    "serviceName": "Xét nghiệm chức năng gan (AST, ALT, GGT)",
     "category": "XÉT NGHIỆM",
     "price": 140000.0,
     "roomName": "Phòng Xét Nghiệm",
