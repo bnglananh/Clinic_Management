@@ -67,6 +67,8 @@ public class SecurityConfig {
 
                         // Khám bệnh & kê đơn
                         .requestMatchers("/api/prescriptions/**").hasAnyRole(DOCTOR, ADMIN)
+                        // Danh sách chỉ định CLS chứa họ tên mọi bệnh nhân: chỉ bác sĩ (phòng CLS) và quản trị
+                        .requestMatchers(HttpMethod.GET, "/api/records/clinical-orders").hasAnyRole(DOCTOR, ADMIN)
                         .requestMatchers(HttpMethod.GET, "/api/records/**").authenticated()
                         .requestMatchers("/api/records/**").hasRole(DOCTOR)
 
@@ -74,6 +76,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/patients/*/history").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/patients/**").hasAnyRole(RECEPTIONIST, DOCTOR, ADMIN)
                         .requestMatchers("/api/patients/**").hasAnyRole(RECEPTIONIST, ADMIN)
+
+                        // Nhắc tái khám liệt kê bệnh nhân của cả phòng khám và gửi thông báo hàng loạt: chỉ quản trị
+                        .requestMatchers("/api/notifications/follow-up-due",
+                                "/api/notifications/send-follow-up-reminders").hasRole(ADMIN)
 
                         // Còn lại (lịch hẹn, thông báo, hồ sơ cá nhân, đăng xuất...): chỉ cần đăng nhập
                         .anyRequest().authenticated()
