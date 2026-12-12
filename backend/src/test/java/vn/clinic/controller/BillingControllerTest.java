@@ -14,6 +14,7 @@ import vn.clinic.model.PaymentMethod;
 import vn.clinic.model.PaymentStatus;
 import vn.clinic.service.BillingService;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -41,7 +42,7 @@ class BillingControllerTest {
                 .id("bill-001")
                 .billCode("HD-2026-0041")
                 .patientName("Đặng Kim Chi")
-                .totalAmount(1020000)
+                .totalAmount(BigDecimal.valueOf(1020000))
                 .paymentStatus(PaymentStatus.UNPAID)
                 .build();
 
@@ -66,7 +67,7 @@ class BillingControllerTest {
                         .type(BillItemType.CONSULTATION)
                         .name("Khám Nội")
                         .quantity(1)
-                        .unitPrice(200000)
+                        .unitPrice(BigDecimal.valueOf(200000))
                         .unit("Lượt")
                         .build()))
                 .build();
@@ -74,7 +75,7 @@ class BillingControllerTest {
         BillDto created = BillDto.builder()
                 .id("bill-new")
                 .billCode("HD-2026-0045")
-                .totalAmount(200000)
+                .totalAmount(BigDecimal.valueOf(200000))
                 .paymentStatus(PaymentStatus.UNPAID)
                 .build();
 
@@ -93,7 +94,7 @@ class BillingControllerTest {
     void testProcessCashPayment() {
         ProcessPaymentRequest payReq = ProcessPaymentRequest.builder()
                 .paymentMethod(PaymentMethod.CASH)
-                .cashReceived(1100000.0)
+                .cashReceived(BigDecimal.valueOf(1100000))
                 .cashierName("Lê Thu Ngân")
                 .build();
 
@@ -102,8 +103,8 @@ class BillingControllerTest {
                 .billCode("HD-2026-0041")
                 .paymentStatus(PaymentStatus.PAID)
                 .paymentMethod(PaymentMethod.CASH)
-                .cashReceived(1100000.0)
-                .cashChange(80000.0)
+                .cashReceived(BigDecimal.valueOf(1100000))
+                .cashChange(BigDecimal.valueOf(80000))
                 .stockDeducted(true)
                 .build();
 
@@ -115,7 +116,7 @@ class BillingControllerTest {
         assertNotNull(response.getBody());
         assertTrue(response.getBody().isSuccess());
         assertEquals(PaymentStatus.PAID, response.getBody().getData().getPaymentStatus());
-        assertEquals(80000.0, response.getBody().getData().getCashChange());
+        assertEquals(0, BigDecimal.valueOf(80000).compareTo(response.getBody().getData().getCashChange()));
         assertTrue(response.getBody().getData().isStockDeducted());
     }
 
@@ -125,7 +126,7 @@ class BillingControllerTest {
         VnPayUrlResponseDto res = VnPayUrlResponseDto.builder()
                 .billId("bill-001")
                 .billCode("HD-2026-0041")
-                .totalAmount(1020000)
+                .totalAmount(BigDecimal.valueOf(1020000))
                 .txnRef("HD-2026-0041")
                 .paymentUrl("http://localhost:4200/payment/vnpay-simulator?vnp_TxnRef=HD-2026-0041")
                 .mode("simulator")
@@ -183,7 +184,7 @@ class BillingControllerTest {
                 .id("bill-001")
                 .patientId("p-004")
                 .billCode("HD-2026-0041")
-                .totalAmount(1020000)
+                .totalAmount(BigDecimal.valueOf(1020000))
                 .build();
 
         when(billingService.getBillsByPatientId("p-004")).thenReturn(List.of(b));
@@ -201,7 +202,7 @@ class BillingControllerTest {
     @DisplayName("GET /api/billing/summary: Thống kê thu ngân viện phí")
     void testGetBillingSummary() {
         BillingSummaryDto summary = BillingSummaryDto.builder()
-                .paidTodayTotal(1520000)
+                .paidTodayTotal(BigDecimal.valueOf(1520000))
                 .pendingCount(1)
                 .paidCount(2)
                 .vnpayPercentage(50.0)
@@ -214,6 +215,6 @@ class BillingControllerTest {
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
         assertTrue(response.getBody().isSuccess());
-        assertEquals(1520000.0, response.getBody().getData().getPaidTodayTotal());
+        assertEquals(0, BigDecimal.valueOf(1520000).compareTo(response.getBody().getData().getPaidTodayTotal()));
     }
 }

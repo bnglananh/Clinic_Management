@@ -1,7 +1,11 @@
 package vn.clinic.controller;
 
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+import vn.clinic.service.QueueEventBroadcaster;
 import org.springframework.web.bind.annotation.*;
 import vn.clinic.dto.ApiResponse;
 import vn.clinic.dto.QueueSummaryDto;
@@ -20,9 +24,21 @@ import java.util.Map;
 public class QueueController {
 
     private final QueueService queueService;
+    private QueueEventBroadcaster broadcaster;
 
     public QueueController(QueueService queueService) {
         this.queueService = queueService;
+    }
+
+    @Autowired(required = false)
+    public void setBroadcaster(QueueEventBroadcaster broadcaster) {
+        this.broadcaster = broadcaster;
+    }
+
+    /** Kênh đẩy sự kiện hàng đợi thời gian thực (Server-Sent Events) cho sảnh chờ TV và màn hình nhân viên. */
+    @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public SseEmitter streamQueueUpdates() {
+        return broadcaster != null ? broadcaster.subscribe() : new SseEmitter(0L);
     }
 
     // =========================================================================

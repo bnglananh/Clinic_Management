@@ -63,9 +63,11 @@ public class ReportServiceImpl implements ReportService {
                 .toList();
         double revenueToday = paidBills.stream()
                 .filter(b -> startsWith(b.getPaidAt() != null ? b.getPaidAt() : b.getUpdatedAt(), day))
-                .mapToDouble(Bill::getTotalAmount)
+                .mapToDouble(b -> b.getTotalAmount() != null ? b.getTotalAmount().doubleValue() : 0.0)
                 .sum();
-        double revenueTotal = paidBills.stream().mapToDouble(Bill::getTotalAmount).sum();
+        double revenueTotal = paidBills.stream()
+                .mapToDouble(b -> b.getTotalAmount() != null ? b.getTotalAmount().doubleValue() : 0.0)
+                .sum();
 
         // 2. Lượt khám trong ngày: phiếu hàng đợi có giờ check-in thuộc hôm nay
         List<QueueTicket> todayTickets = queueTicketRepository.findAll().stream()
@@ -136,7 +138,8 @@ public class ReportServiceImpl implements ReportService {
             if (b.getPaymentStatus() == PaymentStatus.CANCELLED) continue;
             String dept = departmentOf(b);
             visits.computeIfAbsent(dept, k -> new int[1])[0]++;
-            double paid = b.getPaymentStatus() == PaymentStatus.PAID ? b.getTotalAmount() : 0.0;
+            double paid = (b.getPaymentStatus() == PaymentStatus.PAID && b.getTotalAmount() != null)
+                    ? b.getTotalAmount().doubleValue() : 0.0;
             revenue.merge(dept, paid, Double::sum);
         }
         double total = revenue.values().stream().mapToDouble(Double::doubleValue).sum();

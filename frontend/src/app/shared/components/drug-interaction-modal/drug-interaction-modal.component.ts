@@ -1,8 +1,18 @@
-import { Component, Input, Output, EventEmitter, signal } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { DrugInteractionWarning } from '../../../core/models/medical-record.model';
+import { ApiResponse, unwrap } from '../../../core/services/api';
 import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
+
+interface DrugAlternative {
+  code: string;
+  drugName: string;
+  ingredient: string;
+  icdCode: string;
+  diseaseName: string;
+}
 
 @Component({
   selector: 'app-drug-interaction-modal',
@@ -22,7 +32,7 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
             <div class="header-text">
               <h3 class="modal-title font-serif">CẢNH BÁO TƯƠNG TÁC THUỐC (DDI)</h3>
               <span class="modal-subtitle">
-                Được phát hiện bởi Engine Phân Tích Đồ Thị Tri Thức Dược (Neo4j Graph Database)
+                Được phát hiện bởi Hệ thống Phân tích An toàn Kê đơn & Tương tác Thuốc
               </span>
             </div>
           </div>
@@ -63,6 +73,39 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
                     <div class="detail-row highlight-rec">
                       <span class="dt-label">Khuyến nghị xử trí:</span>
                       <span class="dt-val">{{ item.recommendation }}</span>
+                    </div>
+
+                    <!-- Neo4j Safe Alternative Drug Suggestions -->
+                    <div class="alt-suggest-wrap">
+                      <button
+                        type="button"
+                        class="btn-suggest-alt"
+                        (click)="loadAlternatives(item)"
+                        [disabled]="loadingAlt()[item.id]"
+                      >
+                        <app-clinic-icon name="sparkle" [size]="13" color="#0E4A55"></app-clinic-icon>
+                        <span>
+                          {{ loadingAlt()[item.id] ? 'Đang tìm thuốc thay thế...' : 'Gợi ý thuốc thay thế an toàn' }}
+                        </span>
+                      </button>
+
+                      @if (alternativesMap()[item.id]; as alts) {
+                        <div class="alt-results">
+                          @if (alts.length > 0) {
+                            <div class="alt-title">Thuốc cùng chỉ định, không tương tác với {{ item.drugB }}:</div>
+                            <ul class="alt-list">
+                              @for (alt of alts; track alt.code) {
+                                <li>
+                                  <strong>{{ alt.drugName }}</strong> ({{ alt.code }}) – Hoạt chất:
+                                  <em>{{ alt.ingredient }}</em> · Điều trị: {{ alt.diseaseName }} ({{ alt.icdCode }})
+                                </li>
+                              }
+                            </ul>
+                          } @else {
+                            <div class="alt-empty">Không tìm thấy thuốc thay thế khác nhóm trong đồ thị dược lý cho {{ item.drugA }}.</div>
+                          }
+                        </div>
+                      }
                     </div>
                   </div>
                 </div>
@@ -377,6 +420,55 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
         }
       }
 
+      .alt-suggest-wrap {
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px dashed #e2e8f0;
+      }
+
+      .btn-suggest-alt {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        border-radius: 8px;
+        border: 1px solid rgba(14, 74, 85, 0.3);
+        background: rgba(14, 74, 85, 0.06);
+        color: #0e4a55;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+
+        &:hover:not(:disabled) {
+          background: rgba(14, 74, 85, 0.12);
+        }
+      }
+
+      .alt-results {
+        margin-top: 8px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        font-size: 0.8rem;
+        color: #166534;
+      }
+
+      .alt-title {
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+
+      .alt-list {
+        margin: 0;
+        padding-left: 16px;
+        line-height: 1.5;
+      }
+
+      .alt-empty {
+        color: #475569;
+      }
+
       @keyframes fadeIn {
         from { opacity: 0; }
         to { opacity: 1; }
@@ -390,6 +482,8 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
   ],
 })
 export class DrugInteractionModalComponent {
+  private http = inject(HttpClient);
+
   @Input() isVisible = false;
   @Input() interactions: DrugInteractionWarning[] = [];
 
@@ -397,6 +491,27 @@ export class DrugInteractionModalComponent {
   @Output() confirmOverride = new EventEmitter<void>();
 
   isAcknowledged = signal(false);
+  loadingAlt = signal<Record<string, boolean>>({});
+  alternativesMap = signal<Record<string, DrugAlternative[]>>({});
+
+  loadAlternatives(item: DrugInteractionWarning): void {
+    this.loadingAlt.update((m) => ({ ...m, [item.id]: true }));
+    const params = new HttpParams()
+      .set('drug', item.drugA)
+      .set('avoid', item.drugB)
+      .set('limit', '5');
+
+    unwrap(this.http.get<ApiResponse<DrugAlternative[]>>('/api/prescriptions/alternatives', { params })).subscribe({
+      next: (list) => {
+        this.alternativesMap.update((m) => ({ ...m, [item.id]: list || [] }));
+        this.loadingAlt.update((m) => ({ ...m, [item.id]: false }));
+      },
+      error: () => {
+        this.alternativesMap.update((m) => ({ ...m, [item.id]: [] }));
+        this.loadingAlt.update((m) => ({ ...m, [item.id]: false }));
+      },
+    });
+  }
 
   onBackdropClick(e: MouseEvent): void {
     if (!this.isAcknowledged()) {

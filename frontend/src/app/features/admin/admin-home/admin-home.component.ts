@@ -10,6 +10,19 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 import { AdminService } from '../../../core/services/admin.service';
 import { PharmacyDrugItem } from '../../../core/models/admin.model';
 
+interface FollowUpDueItem {
+  recordId: string;
+  visitCode: string;
+  patientId: string;
+  patientName: string;
+  department: string;
+  doctorName: string;
+  visitDate: string;
+  followUpDays: number;
+  expectedFollowUpDate: string;
+  alreadyReminded: boolean;
+}
+
 interface DepartmentStat {
   department: string;
   visitCount: number;
@@ -119,7 +132,7 @@ const DEPT_COLORS = ['#0E4A55', '#5E8B7E', '#B8955A', '#1C2733', '#9B3D45'];
         <div class="clinic-card card-section">
           <div class="section-header">
             <h3 class="section-title font-serif">Hiệu Suất Tiếp Nhận & Doanh Thu Theo Chuyên Khoa</h3>
-            <span class="section-sub">Tổng hợp lũy kế từ hóa đơn trong MongoDB (doanh thu tính trên hóa đơn đã thu)</span>
+            <span class="section-sub">Tổng hợp lũy kế từ hóa đơn viện phí (doanh thu tính trên hóa đơn đã thu)</span>
           </div>
 
           <div class="dept-stats-list">
@@ -191,6 +204,43 @@ const DEPT_COLORS = ['#0E4A55', '#5E8B7E', '#B8955A', '#1C2733', '#9B3D45'];
               </div>
               <app-clinic-icon name="chevron-right" [size]="16" class="quick-arrow"></app-clinic-icon>
             </a>
+          </div>
+        </div>
+
+        <!-- Follow-up Reminders Card (UC08) -->
+        <div class="clinic-card card-section followup-section">
+          <div class="section-header followup-head">
+            <div>
+              <h3 class="section-title font-serif">Nhắc Lịch Tái Khám Tự Động ({{ dueFollowUps().length }})</h3>
+              <span class="section-sub">Danh sách hồ sơ bệnh án có lịch hẹn tái khám nhưng bệnh nhân chưa đặt lịch hẹn mới</span>
+            </div>
+            <button
+              type="button"
+              class="btn-send-reminders"
+              (click)="triggerFollowUpReminders()"
+              [disabled]="sendingReminders() || pendingReminderCount() === 0"
+            >
+              {{ sendingReminders() ? 'Đang gửi...' : ('Gửi nhắc lịch (' + pendingReminderCount() + ')') }}
+            </button>
+          </div>
+
+          <div class="followup-list">
+            @for (item of dueFollowUps(); track item.recordId) {
+              <div class="followup-row">
+                <div class="fu-main">
+                  <strong>{{ item.patientName }}</strong>
+                  <span class="fu-meta">{{ item.department }} · BS. {{ item.doctorName }} · Khám ngày {{ item.visitDate }}</span>
+                </div>
+                <div class="fu-right">
+                  <span class="fu-date">Dự kiến: {{ item.expectedFollowUpDate }}</span>
+                  <span class="fu-badge" [class.reminded]="item.alreadyReminded">
+                    {{ item.alreadyReminded ? 'Đã nhắc' : 'Chưa nhắc' }}
+                  </span>
+                </div>
+              </div>
+            } @empty {
+              <div class="fu-empty">Hiện không có hồ sơ nào cần nhắc tái khám.</div>
+            }
           </div>
         </div>
       </div>
@@ -1155,6 +1205,99 @@ const DEPT_COLORS = ['#0E4A55', '#5E8B7E', '#B8955A', '#1C2733', '#9B3D45'];
         font-weight: 500;
         font-family: sans-serif;
       }
+      .followup-section {
+        margin-top: 20px;
+      }
+
+      .followup-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .btn-send-reminders {
+        padding: 8px 14px;
+        border-radius: 9px;
+        border: none;
+        background: #0e4a55;
+        color: #ffffff;
+        font-size: 0.82rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .btn-send-reminders:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .followup-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 12px;
+      }
+
+      .followup-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: #faf8f5;
+        border: 1px solid #ece6db;
+        flex-wrap: wrap;
+      }
+
+      .fu-main {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        font-size: 0.86rem;
+        color: #1c2733;
+      }
+
+      .fu-meta {
+        font-size: 0.78rem;
+        color: #64748b;
+      }
+
+      .fu-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .fu-date {
+        font-family: 'Consolas', monospace;
+        font-size: 0.8rem;
+        color: #0e4a55;
+        font-weight: 600;
+      }
+
+      .fu-badge {
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        background: rgba(184, 149, 90, 0.18);
+        color: #7a571b;
+      }
+
+      .fu-badge.reminded {
+        background: rgba(94, 139, 126, 0.18);
+        color: #2f6f5e;
+      }
+
+      .fu-empty {
+        text-align: center;
+        padding: 18px;
+        font-size: 0.84rem;
+        color: #94a3b8;
+      }
     `,
   ],
 })
@@ -1178,9 +1321,35 @@ export class AdminHomeComponent implements OnInit {
 
   exportSuccessMessage = signal<string>('');
   isReportModalOpen = signal<boolean>(false);
+  dueFollowUps = signal<FollowUpDueItem[]>([]);
+  sendingReminders = signal<boolean>(false);
+  pendingReminderCount = computed(() => this.dueFollowUps().filter((i) => !i.alreadyReminded).length);
 
   ngOnInit(): void {
     this.loadStats();
+    this.loadDueFollowUps();
+  }
+
+  loadDueFollowUps(): void {
+    this.http.get<{ data: FollowUpDueItem[] }>('/api/notifications/follow-up-due').subscribe({
+      next: (res) => this.dueFollowUps.set(res.data || []),
+      error: () => this.dueFollowUps.set([]),
+    });
+  }
+
+  triggerFollowUpReminders(): void {
+    this.sendingReminders.set(true);
+    this.http.post<{ data: { sentCount: number; totalDue: number } }>('/api/notifications/send-follow-up-reminders', {}).subscribe({
+      next: (res) => {
+        this.sendingReminders.set(false);
+        const sent = res?.data?.sentCount ?? 0;
+        this.exportSuccessMessage.set(`Đã gửi ${sent} thông báo nhắc lịch tái khám cho bệnh nhân.`);
+        this.loadDueFollowUps();
+      },
+      error: () => {
+        this.sendingReminders.set(false);
+      },
+    });
   }
 
   loadStats(): void {

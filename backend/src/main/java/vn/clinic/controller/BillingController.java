@@ -68,6 +68,14 @@ public class BillingController {
         return ResponseEntity.ok(ApiResponse.success(res, "Tạo liên kết thanh toán VNPay thành công"));
     }
 
+    @PostMapping("/vnpay-simulator/sign")
+    public ResponseEntity<ApiResponse<java.util.Map<String, String>>> signSimulatorCallback(
+            @RequestBody java.util.Map<String, String> vnpParams) {
+        String signedQuery = billingService.signSimulatorQuery(vnpParams);
+        return ResponseEntity.ok(ApiResponse.success(
+                java.util.Map.of("signedQuery", signedQuery), "Ký tham số VNPay simulator thành công"));
+    }
+
     @PostMapping("/vnpay-return")
     public ResponseEntity<ApiResponse<BillDto>> handleVnPayReturn(
             @RequestBody java.util.Map<String, String> vnpParams) {

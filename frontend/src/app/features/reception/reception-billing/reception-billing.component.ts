@@ -428,7 +428,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
               <!-- Sheet Footer -->
               <div class="sheet-footer">
                 <span>Hệ thống phần mềm Quản lý Phòng khám Smart Clinic EMR • In ngày {{ exportDateTime() }}</span>
-                <span>Trang 1 / 1 • Lưu trữ kế toán & kiểm toán viện phí NoSQL (Cassandra & MongoDB)</span>
+                <span>Trang 1 / 1 • Lưu trữ kế toán & kiểm toán viện phí điện tử</span>
               </div>
             </div>
           </div>

@@ -151,7 +151,7 @@ class MedicalRecordServiceTest {
             CreateBillRequest r = inv.getArgument(0);
             billRepository.save(Bill.builder().id("bill-new").billCode("HD-TEST")
                     .visitId(r.getVisitId()).recordId(r.getRecordId()).patientId(r.getPatientId()).build());
-            return BillDto.builder().id("bill-new").billCode("HD-TEST").totalAmount(0).build();
+            return BillDto.builder().id("bill-new").billCode("HD-TEST").totalAmount(java.math.BigDecimal.ZERO).build();
         });
 
         MedicalRecordDto created = medicalRecordService.createRecord(CreateMedicalRecordRequest.builder()
@@ -175,14 +175,14 @@ class MedicalRecordServiceTest {
 
         var items = bill.getItems();
         assertEquals(BillItemType.CONSULTATION, items.get(0).getType());
-        assertEquals(200000, items.get(0).getUnitPrice(), 0.01); // KB-TIMMACH – Phòng khám Nội 101
+        assertEquals(0, java.math.BigDecimal.valueOf(200000).compareTo(items.get(0).getUnitPrice())); // KB-TIMMACH – Phòng khám Nội 101
         assertEquals(BillItemType.SERVICE, items.get(1).getType());
-        assertEquals(100000, items.get(1).getUnitPrice(), 0.01);
+        assertEquals(0, java.math.BigDecimal.valueOf(100000).compareTo(items.get(1).getUnitPrice()));
 
         var medicines = items.stream().filter(i -> i.getType() == BillItemType.MEDICINE).toList();
         assertEquals(2, medicines.size(), "Thuốc không có trong kho không được tính tiền");
         assertEquals("DRUG-06", medicines.get(0).getDrugId());
-        assertEquals(530000, medicines.get(0).getUnitPrice(), 0.01);
+        assertEquals(0, java.math.BigDecimal.valueOf(530000).compareTo(medicines.get(0).getUnitPrice()));
         assertEquals(2, medicines.get(0).getQuantity());
         assertEquals("DRUG-03", medicines.get(1).getDrugId());
         assertTrue(bill.getNotes().contains("Thuốc ngoài danh mục"));
@@ -190,5 +190,43 @@ class MedicalRecordServiceTest {
         // Gọi khóa lại không lập hóa đơn thứ hai
         medicalRecordService.lockRecord(created.getId());
         verify(billingService, times(1)).createBill(any());
+    }
+
+    @Test
+    @DisplayName("UC016 & BR-07: Đẩy đi 2 phòng CLS -> hoàn tất 1/2 giữ WAITING_RESULTS, xong 2/2 tự chuyển RESULTS_READY")
+    void testCompleteClinicalOrders_TwoRoomsSequentialToResultsReady() {
+        var queueRepo = new vn.clinic.repository.InMemoryQueueTicketRepository();
+        queueRepo.save(vn.clinic.model.QueueTicket.builder()
+                .id("q-cls-2")
+                .ticketNumber("A-055")
+                .patientId("p-cls-2")
+                .patientName("Nguyễn Văn Hai Phòng")
+                .status(vn.clinic.model.QueueStatus.WAITING_RESULTS)
+                .roomName("Phòng Khám Nội 101")
+                .build());
+        ((MedicalRecordServiceImpl) medicalRecordService).setQueueTicketRepository(queueRepo);
+
+        CreateMedicalRecordRequest req = CreateMedicalRecordRequest.builder()
+                .visitId("VISIT-A-055")
+                .patientId("p-cls-2")
+                .roomName("Phòng Khám Nội 101")
+                .doctorName("TS.BS Trần Minh Hoàng")
+                .services(List.of(
+                        new ClinicalServiceOrder("XÉT NGHIỆM", "Tổng phân tích tế bào máu", null, 120000.0, "PENDING"),
+                        new ClinicalServiceOrder("CHẨN ĐOÁN HÌNH ẢNH", "Siêu âm ổ bụng tổng quát", null, 250000.0, "PENDING")
+                ))
+                .build();
+
+        MedicalRecordDto draft = medicalRecordService.createRecord(req);
+
+        // Phòng Xét Nghiệm trả kết quả dịch vụ 1/2 -> vẫn WAITING_RESULTS
+        medicalRecordService.completeClinicalOrder(draft.getId(), 0, "BC 6.8 G/L, HC 4.5 T/L bình thường", "BS.CKI Nguyễn Minh Khoa");
+        assertEquals(vn.clinic.model.QueueStatus.WAITING_RESULTS, queueRepo.findById("q-cls-2").orElseThrow().getStatus());
+
+        // Phòng CĐHA trả kết quả dịch vụ 2/2 -> tự động chuyển sang RESULTS_READY
+        MedicalRecordDto afterSecond = medicalRecordService.completeClinicalOrder(draft.getId(), 1, "Gan mật tụy lách thận bình thường", "BS.CKI Nguyễn Minh Khoa");
+        assertEquals(vn.clinic.model.QueueStatus.RESULTS_READY, queueRepo.findById("q-cls-2").orElseThrow().getStatus());
+        assertEquals("COMPLETED", afterSecond.getServices().get(0).getStatus());
+        assertEquals("COMPLETED", afterSecond.getServices().get(1).getStatus());
     }
 }

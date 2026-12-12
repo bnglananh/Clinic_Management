@@ -7,24 +7,33 @@ import vn.clinic.store.VitalSignsHistoryStore;
 import java.time.Instant;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import vn.clinic.dto.BillDto;
+import vn.clinic.dto.ClinicalRoomOrderDto;
 import vn.clinic.dto.CreateBillRequest;
 import vn.clinic.dto.CreateMedicalRecordRequest;
 import vn.clinic.dto.MedicalRecordDto;
+import vn.clinic.dto.QueueTicketDto;
+import vn.clinic.dto.SendNotificationRequest;
+import vn.clinic.exception.BusinessRuleException;
 import vn.clinic.exception.ResourceNotFoundException;
 import vn.clinic.model.BillItemType;
 import vn.clinic.model.ClinicalServiceOrder;
 import vn.clinic.model.MedicalRecord;
 import vn.clinic.model.MedicalService;
+import vn.clinic.model.NotificationType;
 import vn.clinic.model.PatientProfile;
 import vn.clinic.model.PharmacyDrug;
 import vn.clinic.model.PrescriptionItem;
+import vn.clinic.model.QueueStatus;
+import vn.clinic.model.QueueTicket;
 import vn.clinic.repository.BillRepository;
 import vn.clinic.repository.MedicalRecordRepository;
 import vn.clinic.repository.MedicalServiceRepository;
 import vn.clinic.repository.PatientProfileRepository;
 import vn.clinic.repository.PharmacyDrugRepository;
+import vn.clinic.repository.QueueTicketRepository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -48,6 +57,24 @@ public class MedicalRecordServiceImpl implements MedicalRecordService {
     private final BillRepository billRepository;
     private final MedicalServiceRepository medicalServiceRepository;
     private final PharmacyDrugRepository pharmacyDrugRepository;
+    private QueueTicketRepository queueTicketRepository;
+    private NotificationService notificationService;
+    private QueueEventBroadcaster queueEventBroadcaster;
+
+    @Autowired(required = false)
+    public void setQueueTicketRepository(QueueTicketRepository queueTicketRepository) {
+        this.queueTicketRepository = queueTicketRepository;
+    }
+
+    @Autowired(required = false)
+    public void setNotificationService(NotificationService notificationService) {
+        this.notificationService = notificationService;
+    }
+
+    @Autowired(required = false)
+    public void setQueueEventBroadcaster(QueueEventBroadcaster queueEventBroadcaster) {
+        this.queueEventBroadcaster = queueEventBroadcaster;
+    }
 
     /** Phí khám dùng khi bảng giá chưa có dịch vụ nhóm "KHÁM BỆNH" nào đang hoạt động. */
     static final double DEFAULT_CONSULTATION_FEE = 150_000;
@@ -143,6 +170,28 @@ public class MedicalRecordServiceImpl implements MedicalRecordService {
         String today = LocalDate.now().toString();
         String nowIso = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
 
+        List<ClinicalServiceOrder> enrichedServices = enrichServiceRooms(request.getServices());
+
+        // Nếu visitId đã có hồ sơ nháp chưa khóa (chuyển đi CLS trước đó), cập nhật tiếp thay vì tạo trùng
+        if (request.getVisitId() != null && !request.getVisitId().isBlank()) {
+            Optional<MedicalRecord> existingDraft = medicalRecordRepository.findByVisitId(request.getVisitId())
+                    .filter(r -> !r.isLocked());
+            if (existingDraft.isPresent()) {
+                MedicalRecord draft = existingDraft.get();
+                draft.setChiefComplaint(request.getChiefComplaint());
+                draft.setClinicalSymptoms(request.getClinicalSymptoms());
+                if (request.getVitals() != null) draft.setVitals(request.getVitals());
+                if (request.getDiagnoses() != null) draft.setDiagnoses(request.getDiagnoses());
+                if (enrichedServices != null) draft.setServices(enrichedServices);
+                if (request.getPrescriptions() != null) draft.setPrescriptions(request.getPrescriptions());
+                draft.setDoctorAdvice(request.getDoctorAdvice());
+                draft.setFollowUpDays(request.getFollowUpDays());
+                draft.setUpdatedAt(nowIso);
+                MedicalRecord updatedDraft = medicalRecordRepository.save(draft);
+                return mapToDto(updatedDraft);
+            }
+        }
+
         MedicalRecord record = MedicalRecord.builder()
                 .id("REC-" + UUID.randomUUID().toString().substring(0, 8))
                 .visitCode(visitCode)
@@ -162,7 +211,7 @@ public class MedicalRecordServiceImpl implements MedicalRecordService {
                 .allergies(allergies)
                 .vitals(request.getVitals())
                 .diagnoses(request.getDiagnoses() != null ? request.getDiagnoses() : Collections.emptyList())
-                .services(request.getServices() != null ? request.getServices() : Collections.emptyList())
+                .services(enrichedServices != null ? enrichedServices : Collections.emptyList())
                 .prescriptions(request.getPrescriptions() != null ? request.getPrescriptions() : Collections.emptyList())
                 .doctorAdvice(request.getDoctorAdvice())
                 .followUpDays(request.getFollowUpDays())
@@ -191,6 +240,142 @@ public class MedicalRecordServiceImpl implements MedicalRecordService {
     }
 
     @Override
+    public List<ClinicalRoomOrderDto> getClinicalOrdersByRoom(String roomName, String status) {
+        List<MedicalService> catalog = medicalServiceRepository.findAll();
+        List<ClinicalRoomOrderDto> orders = new ArrayList<>();
+        String roomFilter = roomName != null ? roomName.trim().toLowerCase() : "";
+        String statusFilter = status != null ? status.trim().toUpperCase() : "PENDING";
+
+        for (MedicalRecord r : medicalRecordRepository.findAll()) {
+            if (r.getServices() == null || r.getServices().isEmpty()) continue;
+            for (int i = 0; i < r.getServices().size(); i++) {
+                ClinicalServiceOrder svc = r.getServices().get(i);
+                String orderStatus = svc.getStatus() != null ? svc.getStatus().toUpperCase() : "PENDING";
+                if (!"ALL".equals(statusFilter) && !statusFilter.equals(orderStatus)) {
+                    continue;
+                }
+                String resolvedRoom = resolveRoomForService(svc, catalog);
+                if (!roomFilter.isEmpty() && !resolvedRoom.toLowerCase().contains(roomFilter)) {
+                    continue;
+                }
+                String ticketNumber = (r.getVisitId() != null && r.getVisitId().startsWith("VISIT-"))
+                        ? r.getVisitId().substring(6) : r.getVisitId();
+                orders.add(ClinicalRoomOrderDto.builder()
+                        .recordId(r.getId())
+                        .visitId(r.getVisitId())
+                        .visitCode(r.getVisitCode())
+                        .ticketNumber(ticketNumber)
+                        .patientId(r.getPatientId())
+                        .patientCode(r.getPatientCode())
+                        .patientName(r.getPatientName())
+                        .patientGender(r.getPatientGender())
+                        .patientDob(r.getPatientDob())
+                        .orderingDoctorName(r.getDoctorName())
+                        .orderingRoomName(r.getRoomName())
+                        .serviceIndex(i)
+                        .category(svc.getCategory())
+                        .serviceName(svc.getName())
+                        .roomName(resolvedRoom)
+                        .status(orderStatus)
+                        .result(svc.getResult())
+                        .performedBy(svc.getPerformedBy())
+                        .completedAt(svc.getCompletedAt())
+                        .visitDate(r.getVisitDate())
+                        .build());
+            }
+        }
+        return orders;
+    }
+
+    @Audited(entity = "EMR", action = "CLS_RESULT", id = "recordId", summary = "Trả kết quả cận lâm sàng tại phòng chức năng")
+    @Override
+    public MedicalRecordDto completeClinicalOrder(String recordId, int serviceIndex, String result, String performedBy) {
+        MedicalRecord record = medicalRecordRepository.findById(recordId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ bệnh án: " + recordId));
+        if (record.isLocked()) {
+            throw new BusinessRuleException("Bệnh án đã khóa, không thể sửa kết quả cận lâm sàng.");
+        }
+        if (record.getServices() == null || serviceIndex < 0 || serviceIndex >= record.getServices().size()) {
+            throw new BusinessRuleException("Không tìm thấy chỉ định dịch vụ cần trả kết quả.");
+        }
+
+        ClinicalServiceOrder svc = record.getServices().get(serviceIndex);
+        svc.setResult(result != null ? result.trim() : "");
+        svc.setStatus("COMPLETED");
+        svc.setPerformedBy(performedBy != null && !performedBy.isBlank() ? performedBy.trim() : "BS. Phòng Cận Lâm Sàng");
+        svc.setCompletedAt(LocalDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy")));
+        record.setUpdatedAt(LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+
+        MedicalRecord saved = medicalRecordRepository.save(record);
+
+        boolean allCompleted = saved.getServices().stream()
+                .allMatch(s -> "COMPLETED".equalsIgnoreCase(s.getStatus()));
+        if (allCompleted && queueTicketRepository != null) {
+            queueTicketRepository.findByPatientId(saved.getPatientId()).stream()
+                    .filter(t -> t.getStatus() == QueueStatus.WAITING_RESULTS)
+                    .forEach(ticket -> {
+                        ticket.setStatus(QueueStatus.RESULTS_READY);
+                        QueueTicket updatedTicket = queueTicketRepository.save(ticket);
+                        if (queueEventBroadcaster != null) {
+                            queueEventBroadcaster.broadcast("RESULTS_READY", QueueTicketDto.fromEntity(updatedTicket));
+                        }
+                    });
+
+            if (notificationService != null && saved.getPatientId() != null) {
+                try {
+                    notificationService.sendNotification(SendNotificationRequest.builder()
+                            .userId(saved.getPatientId())
+                            .title("Đã có đủ kết quả cận lâm sàng")
+                            .content(String.format("Kết quả xét nghiệm/CĐHA của bạn đã hoàn tất. Vui lòng quay lại %s để bác sĩ kết luận.",
+                                    saved.getRoomName() != null ? saved.getRoomName() : "phòng khám"))
+                            .type(NotificationType.QUEUE)
+                            .referenceId(saved.getId())
+                            .build());
+                } catch (Exception e) {
+                    log.warn("Không gửi được thông báo hoàn tất CLS: {}", e.getMessage());
+                }
+            }
+        }
+        return mapToDto(saved);
+    }
+
+    private List<ClinicalServiceOrder> enrichServiceRooms(List<ClinicalServiceOrder> services) {
+        if (services == null) return null;
+        List<MedicalService> catalog = medicalServiceRepository.findAll();
+        for (ClinicalServiceOrder s : services) {
+            if (s.getRoomName() == null || s.getRoomName().isBlank()) {
+                s.setRoomName(resolveRoomForService(s, catalog));
+            }
+            if (s.getStatus() == null || s.getStatus().isBlank()) {
+                s.setStatus("PENDING");
+            }
+        }
+        return services;
+    }
+
+    private String resolveRoomForService(ClinicalServiceOrder svc, List<MedicalService> catalog) {
+        if (svc.getRoomName() != null && !svc.getRoomName().isBlank()) {
+            return svc.getRoomName();
+        }
+        if (svc.getName() != null) {
+            for (MedicalService ms : catalog) {
+                if (ms.getServiceName() != null && ms.getServiceName().equalsIgnoreCase(svc.getName())
+                        && ms.getRoomName() != null && !ms.getRoomName().isBlank()) {
+                    return ms.getRoomName();
+                }
+            }
+            String lower = svc.getName().toLowerCase();
+            if (lower.contains("siêu âm") || lower.contains("x-quang") || lower.contains("nội soi")) {
+                return "Phòng Chẩn Đoán Hình Ảnh";
+            }
+            if (lower.contains("điện tâm đồ") || lower.contains("ecg")) {
+                return "Phòng Thăm Dò Chức Năng";
+            }
+        }
+        return "Phòng Xét Nghiệm";
+    }
+
+    @Override
     public List<VitalSignsPointDto> getVitalSignsHistory(String patientId, int limit) {
         int safeLimit = Math.max(1, Math.min(limit, 100));
         return vitalSignsHistoryStore.latest(patientId, safeLimit).stream()
@@ -201,15 +386,15 @@ public class MedicalRecordServiceImpl implements MedicalRecordService {
     @Audited(entity = "EMR", action = "LOCK", id = "id", summary = "Khóa bệnh án (không cho sửa)")
     @Override
     public MedicalRecordDto lockRecord(String id) {
-        MedicalRecord record = medicalRecordRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ bệnh án ID: " + id));
-
-        MedicalRecord saved = record;
-        if (!record.isLocked()) {
-            record.setLocked(true);
-            record.setUpdatedAt(LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
-            saved = medicalRecordRepository.save(record);
-            log.info("Locked medical record: id={}, visitCode={}", saved.getId(), saved.getVisitCode());
+        String nowStr = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+        Optional<MedicalRecord> lockedOpt = medicalRecordRepository.atomicLock(id, nowStr);
+        MedicalRecord saved;
+        if (lockedOpt.isPresent()) {
+            saved = lockedOpt.get();
+            log.info("Locked medical record atomically: id={}, visitCode={}", saved.getId(), saved.getVisitCode());
+        } else {
+            saved = medicalRecordRepository.findById(id)
+                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ bệnh án ID: " + id));
         }
 
         // Khám xong -> chuyển sang thu ngân: lập hóa đơn từ phí khám, dịch vụ đã chỉ định và đơn thuốc.
@@ -233,7 +418,7 @@ public class MedicalRecordServiceImpl implements MedicalRecordService {
                 .unit("Lượt")
                 .quantity(1)
                 .unitPrice(consultation != null && consultation.getPrice() != null
-                        ? consultation.getPrice().doubleValue() : DEFAULT_CONSULTATION_FEE)
+                        ? consultation.getPrice() : java.math.BigDecimal.valueOf(DEFAULT_CONSULTATION_FEE))
                 .build());
 
         if (record.getServices() != null) {
@@ -243,7 +428,7 @@ public class MedicalRecordServiceImpl implements MedicalRecordService {
                         .name(service.getName())
                         .unit("Lần")
                         .quantity(1)
-                        .unitPrice(service.getPrice() != null ? service.getPrice() : 0)
+                        .unitPrice(service.getPrice() != null ? java.math.BigDecimal.valueOf(service.getPrice()) : java.math.BigDecimal.ZERO)
                         .build());
             }
         }
@@ -264,7 +449,7 @@ public class MedicalRecordServiceImpl implements MedicalRecordService {
                         .name(d.getName())
                         .unit(d.getUnit())
                         .quantity(rx.getQuantity())
-                        .unitPrice(d.getSalePrice() != null ? d.getSalePrice().doubleValue() : 0)
+                        .unitPrice(d.getSalePrice() != null ? d.getSalePrice() : java.math.BigDecimal.ZERO)
                         .drugId(d.getId())
                         .build());
             }

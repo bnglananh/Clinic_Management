@@ -129,6 +129,13 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'clinical-room',
+        loadComponent: () =>
+          import('./features/doctor/doctor-clinical-room/doctor-clinical-room.component').then(
+            (m) => m.DoctorClinicalRoomComponent
+          ),
+      },
+      {
         path: 'history',
         loadComponent: () =>
           import('./features/doctor/doctor-history/doctor-history.component').then(
@@ -188,6 +195,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/admin/admin-schedules/admin-schedules.component').then(
             (m) => m.AdminSchedulesComponent
+          ),
+      },
+      {
+        path: 'audit-logs',
+        loadComponent: () =>
+          import('./features/admin/admin-audit-logs/admin-audit-logs.component').then(
+            (m) => m.AdminAuditLogsComponent
           ),
       },
     ],

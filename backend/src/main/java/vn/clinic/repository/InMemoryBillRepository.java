@@ -9,6 +9,7 @@ import vn.clinic.model.BillItemType;
 import vn.clinic.model.PaymentMethod;
 import vn.clinic.model.PaymentStatus;
 
+import java.math.BigDecimal;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
@@ -29,8 +30,8 @@ public class InMemoryBillRepository implements BillRepository {
                 .name("Khám chuyên khoa Tim Mạch (TS.BS)")
                 .unit("Lượt")
                 .quantity(1)
-                .unitPrice(250000)
-                .amount(250000)
+                .unitPrice(BigDecimal.valueOf(250000))
+                .amount(BigDecimal.valueOf(250000))
                 .build());
         items1.add(BillItem.builder()
                 .id("bi-02")
@@ -38,8 +39,8 @@ public class InMemoryBillRepository implements BillRepository {
                 .name("Điện tâm đồ vi tính (ECG 12 cần)")
                 .unit("Lần")
                 .quantity(1)
-                .unitPrice(150000)
-                .amount(150000)
+                .unitPrice(BigDecimal.valueOf(150000))
+                .amount(BigDecimal.valueOf(150000))
                 .build());
         items1.add(BillItem.builder()
                 .id("bi-03")
@@ -47,8 +48,8 @@ public class InMemoryBillRepository implements BillRepository {
                 .name("Siêu âm tim màu Doppler tim")
                 .unit("Lần")
                 .quantity(1)
-                .unitPrice(200000)
-                .amount(200000)
+                .unitPrice(BigDecimal.valueOf(200000))
+                .amount(BigDecimal.valueOf(200000))
                 .build());
         items1.add(BillItem.builder()
                 .id("bi-04")
@@ -56,8 +57,8 @@ public class InMemoryBillRepository implements BillRepository {
                 .name("Amlodipine 5mg (Amlor)")
                 .unit("Viên")
                 .quantity(30)
-                .unitPrice(4000)
-                .amount(120000)
+                .unitPrice(BigDecimal.valueOf(4000))
+                .amount(BigDecimal.valueOf(120000))
                 .drugId("DRUG-04") // Liên kết tồn kho
                 .build());
         items1.add(BillItem.builder()
@@ -66,8 +67,8 @@ public class InMemoryBillRepository implements BillRepository {
                 .name("Glucophage 850mg (Metformin)")
                 .unit("Viên")
                 .quantity(30)
-                .unitPrice(10000)
-                .amount(300000)
+                .unitPrice(BigDecimal.valueOf(10000))
+                .amount(BigDecimal.valueOf(300000))
                 .drugId("DRUG-05") // Liên kết tồn kho
                 .build());
 
@@ -83,11 +84,11 @@ public class InMemoryBillRepository implements BillRepository {
                 .roomName("Phòng Khám Nội 101")
                 .doctorName("TS.BS Trần Minh Hoàng")
                 .items(items1)
-                .consultationFee(250000)
-                .serviceFee(350000)
-                .medicineFee(420000)
-                .discountAmount(0)
-                .totalAmount(1020000)
+                .consultationFee(BigDecimal.valueOf(250000))
+                .serviceFee(BigDecimal.valueOf(350000))
+                .medicineFee(BigDecimal.valueOf(420000))
+                .discountAmount(BigDecimal.ZERO)
+                .totalAmount(BigDecimal.valueOf(1020000))
                 .paymentStatus(PaymentStatus.UNPAID)
                 .notes("Bệnh nhân chờ thanh toán tại quầy thu ngân")
                 .stockDeducted(false)
@@ -103,8 +104,8 @@ public class InMemoryBillRepository implements BillRepository {
                 .name("Khám tổng quát định kỳ")
                 .unit("Lượt")
                 .quantity(1)
-                .unitPrice(200000)
-                .amount(200000)
+                .unitPrice(BigDecimal.valueOf(200000))
+                .amount(BigDecimal.valueOf(200000))
                 .build());
         items2.add(BillItem.builder()
                 .id("bi-11")
@@ -112,8 +113,8 @@ public class InMemoryBillRepository implements BillRepository {
                 .name("Xét nghiệm Tổng phân tích tế bào máu ngoại vi")
                 .unit("Lần")
                 .quantity(1)
-                .unitPrice(250000)
-                .amount(250000)
+                .unitPrice(BigDecimal.valueOf(250000))
+                .amount(BigDecimal.valueOf(250000))
                 .build());
         items2.add(BillItem.builder()
                 .id("bi-12")
@@ -121,8 +122,8 @@ public class InMemoryBillRepository implements BillRepository {
                 .name("Siêu âm ổ bụng tổng quát")
                 .unit("Lần")
                 .quantity(1)
-                .unitPrice(300000)
-                .amount(300000)
+                .unitPrice(BigDecimal.valueOf(300000))
+                .amount(BigDecimal.valueOf(300000))
                 .build());
         items2.add(BillItem.builder()
                 .id("bi-13")
@@ -130,8 +131,8 @@ public class InMemoryBillRepository implements BillRepository {
                 .name("Panadol Extra 500mg")
                 .unit("Hộp 15 vỉ")
                 .quantity(1)
-                .unitPrice(180000)
-                .amount(180000)
+                .unitPrice(BigDecimal.valueOf(180000))
+                .amount(BigDecimal.valueOf(180000))
                 .drugId("DRUG-02")
                 .build());
 
@@ -147,11 +148,11 @@ public class InMemoryBillRepository implements BillRepository {
                 .roomName("Phòng Khám Nội 101")
                 .doctorName("TS.BS Trần Minh Hoàng")
                 .items(items2)
-                .consultationFee(200000)
-                .serviceFee(550000)
-                .medicineFee(180000)
-                .discountAmount(50000)
-                .totalAmount(880000)
+                .consultationFee(BigDecimal.valueOf(200000))
+                .serviceFee(BigDecimal.valueOf(550000))
+                .medicineFee(BigDecimal.valueOf(180000))
+                .discountAmount(BigDecimal.valueOf(50000))
+                .totalAmount(BigDecimal.valueOf(880000))
                 .paymentMethod(PaymentMethod.VNPAY)
                 .paymentStatus(PaymentStatus.PAID)
                 .vnpayTransactionNo("VNP-14682910")
@@ -172,8 +173,8 @@ public class InMemoryBillRepository implements BillRepository {
                 .name("Khám chuyên khoa Tai Mũi Họng")
                 .unit("Lượt")
                 .quantity(1)
-                .unitPrice(200000)
-                .amount(200000)
+                .unitPrice(BigDecimal.valueOf(200000))
+                .amount(BigDecimal.valueOf(200000))
                 .build());
         items3.add(BillItem.builder()
                 .id("bi-21")
@@ -181,8 +182,8 @@ public class InMemoryBillRepository implements BillRepository {
                 .name("Nội soi tai mũi họng ống mềm")
                 .unit("Lần")
                 .quantity(1)
-                .unitPrice(150000)
-                .amount(150000)
+                .unitPrice(BigDecimal.valueOf(150000))
+                .amount(BigDecimal.valueOf(150000))
                 .build());
         items3.add(BillItem.builder()
                 .id("bi-22")
@@ -190,8 +191,8 @@ public class InMemoryBillRepository implements BillRepository {
                 .name("Augmentin 1g")
                 .unit("Hộp 14 viên")
                 .quantity(1)
-                .unitPrice(290000)
-                .amount(290000)
+                .unitPrice(BigDecimal.valueOf(290000))
+                .amount(BigDecimal.valueOf(290000))
                 .drugId("DRUG-01")
                 .build());
 
@@ -207,15 +208,15 @@ public class InMemoryBillRepository implements BillRepository {
                 .roomName("Phòng Tai Mũi Họng 104")
                 .doctorName("ThS.BS Vũ Hải Đăng")
                 .items(items3)
-                .consultationFee(200000)
-                .serviceFee(150000)
-                .medicineFee(290000)
-                .discountAmount(0)
-                .totalAmount(640000)
+                .consultationFee(BigDecimal.valueOf(200000))
+                .serviceFee(BigDecimal.valueOf(150000))
+                .medicineFee(BigDecimal.valueOf(290000))
+                .discountAmount(BigDecimal.ZERO)
+                .totalAmount(BigDecimal.valueOf(640000))
                 .paymentMethod(PaymentMethod.CASH)
                 .paymentStatus(PaymentStatus.PAID)
-                .cashReceived(700000.0)
-                .cashChange(60000.0)
+                .cashReceived(BigDecimal.valueOf(700000))
+                .cashChange(BigDecimal.valueOf(60000))
                 .cashierName("Nguyễn Thị Mai")
                 .paidAt("2026-10-05T07:40:00Z")
                 .notes("Khách thanh toán đủ tiền mặt tại quầy")

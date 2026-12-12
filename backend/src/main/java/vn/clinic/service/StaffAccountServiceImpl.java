@@ -3,7 +3,11 @@ package vn.clinic.service;
 import vn.clinic.audit.Audited;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import vn.clinic.store.TokenBlacklist;
+
+import java.time.Duration;
 import vn.clinic.dto.*;
 import vn.clinic.exception.BusinessRuleException;
 import vn.clinic.exception.DuplicateResourceException;
@@ -26,6 +30,12 @@ public class StaffAccountServiceImpl implements StaffAccountService {
 
     private final StaffAccountRepository repository;
     private final LoginAttemptStore loginAttempts;
+    private TokenBlacklist tokenBlacklist;
+
+    @Autowired(required = false)
+    public void setTokenBlacklist(TokenBlacklist tokenBlacklist) {
+        this.tokenBlacklist = tokenBlacklist;
+    }
 
     public StaffAccountServiceImpl(StaffAccountRepository repository, LoginAttemptStore loginAttempts) {
         this.repository = repository;
@@ -172,6 +182,9 @@ public class StaffAccountServiceImpl implements StaffAccountService {
         account.setStatus(newStatus);
         if (newStatus == AccountStatus.ACTIVE) {
             loginAttempts.reset(account.getId()); // mở khóa cũng xóa khóa tạm do đăng nhập sai (BR-30)
+        } else if (newStatus == AccountStatus.LOCKED && tokenBlacklist != null) {
+            tokenBlacklist.revokeAllForUser(account.getId(), Duration.ofHours(8));
+            log.info("Revoked all active JWT sessions for locked account: id={}", account.getId());
         }
         account.setUpdatedAt(LocalDate.now().format(DateTimeFormatter.ISO_DATE));
         StaffAccount saved = repository.save(account);

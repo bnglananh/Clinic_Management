@@ -22,4 +22,15 @@ public interface MedicalRecordRepository {
     MedicalRecord save(MedicalRecord record);
 
     void deleteById(String id);
+
+    /** Khóa bệnh án nguyên tử tại tầng CSDL (chỉ chuyển khi isLocked != true). */
+    default Optional<MedicalRecord> atomicLock(String id, String updatedAt) {
+        synchronized (this) {
+            return findById(id).filter(r -> !r.isLocked()).map(r -> {
+                r.setLocked(true);
+                r.setUpdatedAt(updatedAt);
+                return save(r);
+            });
+        }
+    }
 }

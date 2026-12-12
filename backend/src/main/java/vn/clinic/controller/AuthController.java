@@ -49,6 +49,20 @@ public class AuthController {
         return ResponseEntity.ok(ApiResponse.success(null, "Đã đăng xuất"));
     }
 
+    /** Đăng xuất khỏi toàn bộ thiết bị đang đăng nhập (thu hồi mọi jti của user). */
+    @PostMapping("/logout-all")
+    public ResponseEntity<ApiResponse<Void>> logoutAll(@AuthenticationPrincipal Jwt jwt) {
+        loginService.logoutAll(jwt);
+        return ResponseEntity.ok(ApiResponse.success(null, "Đã thu hồi toàn bộ phiên đăng nhập trên tất cả thiết bị"));
+    }
+
+    /** Làm mới Access Token bằng Refresh Token (rotation). */
+    @PostMapping("/refresh")
+    public ResponseEntity<ApiResponse<LoginResponse>> refresh(@RequestBody Map<String, String> body) {
+        String refreshToken = body != null ? body.get("refreshToken") : null;
+        return ResponseEntity.ok(ApiResponse.success(loginService.refresh(refreshToken), "Làm mới token thành công"));
+    }
+
     /** Thông tin người dùng trong token hiện tại. */
     @GetMapping("/me")
     public ResponseEntity<ApiResponse<Map<String, Object>>> me(@AuthenticationPrincipal Jwt jwt) {

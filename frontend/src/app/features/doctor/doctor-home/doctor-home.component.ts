@@ -147,7 +147,7 @@ import { MedicalService } from '../../../core/services/medical.service';
         <app-clinic-icon name="stethoscope" [size]="24" class="hub-icon"></app-clinic-icon>
         <div class="hub-content">
           <h4>Clinical Workspace 3 Cột</h4>
-          <p>Màn hình khám tập trung: Sinh hiệu, ICD-10, Cận lâm sàng, Kê đơn & DDI Neo4j</p>
+          <p>Màn hình khám tập trung: Sinh hiệu, ICD-10, Cận lâm sàng, Kê đơn & Cảnh báo tương tác thuốc</p>
         </div>
         <span class="hub-arrow"><app-clinic-icon name="arrow-right" [size]="14"></app-clinic-icon></span>
       </div>
