@@ -12,7 +12,6 @@ import {
   VitalHistoryPoint,
   MedicineItem,
 } from '../models/medical-record.model';
-import { MOCK_ICD10_LIST, INITIAL_ACTIVE_RECORD } from '../mock-data/doctor-mock-data';
 import { QueueService } from './queue.service';
 import { NotificationService } from './notification.service';
 import { AuthService, apiErrorMessage } from './auth.service';
@@ -33,6 +32,46 @@ interface VitalPointDto {
   recordedAt: string;
   vitals: { bloodPressure: string; heartRate: number; temperature: number; weight: number; height: number; bmi: number };
 }
+
+/** Bệnh án trống khi bác sĩ chưa chọn bệnh nhân nào trong hàng đợi. */
+const INITIAL_ACTIVE_RECORD: MedicalRecord = {
+  id: '',
+  visitId: '',
+  patientId: '',
+  patientName: 'Chưa chọn bệnh nhân',
+  patientDob: '',
+  patientGender: 'MALE',
+  patientCode: '—',
+  ticketNumber: '',
+  doctorId: '',
+  doctorName: '',
+  department: '',
+  roomName: '',
+  visitDate: '',
+  chiefComplaint: '',
+  clinicalSymptoms: '',
+  allergies: [],
+  vitals: {
+    temperature: 0,
+    bloodPressureSystolic: 0,
+    bloodPressureDiastolic: 0,
+    heartRate: 0,
+    respiratoryRate: 0,
+    weight: 0,
+    height: 0,
+    bmi: 0,
+    spo2: 0,
+    measuredAt: '',
+  },
+  diagnoses: [],
+  services: [],
+  prescriptions: [],
+  doctorAdvice: '',
+  isLocked: false,
+  status: 'IN_PROGRESS',
+  version: 1,
+  amendments: [],
+};
 
 @Injectable({
   providedIn: 'root',
@@ -56,8 +95,8 @@ export class MedicalService {
   private recordsArchiveSignal = signal<MedicalRecord[]>([]);
   readonly recordsArchive = this.recordsArchiveSignal.asReadonly();
 
-  // Catalogs
-  readonly icd10List = signal<Icd10Item[]>(MOCK_ICD10_LIST);
+  // Danh mục mã bệnh ICD-10 nạp trực tiếp từ MongoDB (GET /api/records/icd10)
+  readonly icd10List = signal<Icd10Item[]>([]);
   /**
    * Danh mục kê đơn = thuốc trong kho (MongoDB pharmacy_drugs) còn kinh doanh và còn hàng.
    * Mã thuốc trùng với nút :Drug trên Neo4j nên kiểm tra tương tác dùng được ngay,
@@ -148,6 +187,24 @@ export class MedicalService {
       record.prescriptions?.length;
       record.diagnoses?.length;
       this.safetyCheck$.next();
+    });
+
+    // Nạp danh mục mã bệnh ICD-10 từ MongoDB ngay khi người dùng đăng nhập
+    effect(() => {
+      this.auth.currentUser();
+      if (this.auth.isAuthenticated() && this.icd10List().length === 0) {
+        this.loadIcd10Codes();
+      }
+    });
+  }
+
+  /** Nạp danh mục mã bệnh ICD-10 từ MongoDB (collection icd10_codes). */
+  loadIcd10Codes(query?: string): void {
+    const params: Record<string, string> = {};
+    if (query?.trim()) params['q'] = query.trim();
+    unwrap(this.http.get<ApiResponse<Icd10Item[]>>('/api/records/icd10', { params })).subscribe({
+      next: (list) => this.icd10List.set(list || []),
+      error: () => {},
     });
   }
 

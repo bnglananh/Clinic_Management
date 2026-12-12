@@ -1,12 +1,14 @@
 package vn.clinic.service;
 
 import vn.clinic.dto.AppointmentDto;
+import vn.clinic.dto.BookingDoctorDto;
 import vn.clinic.dto.CancelAppointmentRequest;
 import vn.clinic.dto.CreateAppointmentRequest;
 import vn.clinic.dto.LeaderboardEntryDto;
 import vn.clinic.dto.RescheduleAppointmentRequest;
 import vn.clinic.dto.SlotLockDto;
 import vn.clinic.dto.SlotLockRequest;
+import vn.clinic.dto.TimeSlotAvailabilityDto;
 import vn.clinic.model.AppointmentStatus;
 
 import java.util.List;
@@ -27,4 +29,10 @@ public interface AppointmentService {
 
     /** Bảng xếp hạng bác sĩ theo số lịch hẹn trong tháng (Redis Sorted Set). */
     List<LeaderboardEntryDto> getDoctorLeaderboard(String yearMonth, int limit);
+
+    /** Danh sách bác sĩ khám lâm sàng đang hoạt động lấy từ DB (MongoDB). */
+    List<BookingDoctorDto> getBookingDoctors();
+
+    /** Danh sách khung giờ 15 phút (1 bệnh nhân / 1 bác sĩ / 1 phòng) kèm trạng thái thực từ MongoDB + Redis. */
+    List<TimeSlotAvailabilityDto> getAvailableSlots(String doctorId, String date, String currentOwner);
 }

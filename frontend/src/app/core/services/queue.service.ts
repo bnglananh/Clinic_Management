@@ -17,6 +17,27 @@ const REFRESH_INTERVAL_MS = 10_000;
  */
 const STAFF_ROLES: string[] = ['RECEPTIONIST', 'DOCTOR', 'ADMIN'];
 
+export interface BookingDoctor {
+  id: string;
+  fullName: string;
+  title: string;
+  department: string;
+  roomName: string;
+  basePrice: number;
+  serviceCode: string;
+}
+
+export interface TimeSlotAvailability {
+  id: string;
+  time: string;
+  period: 'SÁNG' | 'CHIỀU';
+  roomName: string;
+  maxSeats: number;
+  availableSeats: number;
+  status: 'AVAILABLE' | 'BOOKED' | 'LOCKED';
+  lockedBy?: string | null;
+}
+
 /** Tiến trình lượt khám của bệnh nhân (PatientQueueTrackingDto). */
 export interface PatientQueueTracking {
   ticketId: string;
@@ -196,6 +217,22 @@ export class QueueService {
     this.http
       .post('/api/appointments/slot-locks/release', { doctorId, appointmentDate, timeSlot, ownerId })
       .subscribe({ error: () => undefined });
+  }
+
+  /** Bảng xếp hạng bác sĩ đặt lịch nhiều nhất tháng (Redis Sorted Set). */
+  getBookingDoctors(): Observable<BookingDoctor[]> {
+    return unwrap(this.http.get<ApiResponse<BookingDoctor[]>>('/api/appointments/doctors')).pipe(
+      catchError(() => of([]))
+    );
+  }
+
+  /** Danh sách khung giờ 15 phút (1 bệnh nhân / 1 bác sĩ / 1 phòng) từ MongoDB + Redis. */
+  getAvailableSlots(doctorId: string, date: string, ownerId?: string): Observable<TimeSlotAvailability[]> {
+    const params: Record<string, string> = { doctorId, date };
+    if (ownerId) params['ownerId'] = ownerId;
+    return unwrap(
+      this.http.get<ApiResponse<TimeSlotAvailability[]>>('/api/appointments/slots', { params })
+    ).pipe(catchError(() => of([])));
   }
 
   cancelAppointment(id: string, reason?: string): Observable<boolean> {

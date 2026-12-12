@@ -2,7 +2,7 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule, ActivatedRoute } from '@angular/router';
-import { QueueService } from '../../../core/services/queue.service';
+import { QueueService, BookingDoctor, TimeSlotAvailability } from '../../../core/services/queue.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { VndCurrencyPipe } from '../../../shared/pipes/vnd-currency.pipe';
@@ -15,6 +15,7 @@ interface DepartmentOption {
   desc: string;
   room: string;
   basePrice: number;
+  serviceCode: string;
 }
 
 interface DoctorOption {
@@ -23,16 +24,12 @@ interface DoctorOption {
   title: string;
   departmentId: string;
   departmentName: string;
+  roomName: string;
   experienceYears: number;
   rating: number;
 }
 
-interface TimeSlotOption {
-  id: string;
-  time: string;
-  period: 'SÁNG' | 'CHIỀU';
-  availableSeats: number;
-}
+type TimeSlotOption = TimeSlotAvailability;
 
 const WEEKDAYS = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 const pad2 = (n: number) => String(n).padStart(2, '0');
@@ -132,7 +129,7 @@ const AVAILABLE_DAYS = buildAvailableDays();
           </div>
 
           <div class="dept-grid">
-            @for (dept of departments; track dept.id) {
+            @for (dept of departments(); track dept.id) {
               <div
                 class="dept-card"
                 [class.selected]="selectedDept()?.id === dept.id"
@@ -175,7 +172,7 @@ const AVAILABLE_DAYS = buildAvailableDays();
               <div
                 class="doctor-card"
                 [class.selected]="selectedDoctor()?.id === doc.id"
-                (click)="selectedDoctor.set(doc)"
+                (click)="selectDoctor(doc)"
               >
                 <div class="doc-icon-badge">
                   <app-clinic-icon name="stethoscope" [size]="24" color="#0E4A55"></app-clinic-icon>
@@ -239,9 +236,9 @@ const AVAILABLE_DAYS = buildAvailableDays();
           <!-- Time Slots Grid -->
           <div class="slots-container">
             <div class="slot-group">
-              <h4 class="period-title">Ca Sáng (08:00 - 11:30)</h4>
+              <h4 class="period-title">Ca Sáng (08:00 - 11:30 · 15 phút/lượt · 1 bệnh nhân/phòng)</h4>
               <div class="slots-grid">
-                @for (slot of morningSlots; track slot.id) {
+                @for (slot of morningSlots(); track slot.id) {
                   <button
                     type="button"
                     class="slot-btn"
@@ -251,7 +248,7 @@ const AVAILABLE_DAYS = buildAvailableDays();
                   >
                     <span class="slot-time">{{ slot.time }}</span>
                     <span class="slot-seats" [class.full]="slot.availableSeats === 0 || isPastSlot(slot)">
-                      {{ isPastSlot(slot) ? 'Đã qua giờ' : slot.availableSeats > 0 ? 'Còn ' + slot.availableSeats + ' chỗ' : 'Kín lịch' }}
+                      {{ slotStatusLabel(slot) }}
                     </span>
                   </button>
                 }
@@ -259,9 +256,9 @@ const AVAILABLE_DAYS = buildAvailableDays();
             </div>
 
             <div class="slot-group mt-4">
-              <h4 class="period-title">Ca Chiều (13:30 - 17:00)</h4>
+              <h4 class="period-title">Ca Chiều (13:30 - 17:00 · 15 phút/lượt · 1 bệnh nhân/phòng)</h4>
               <div class="slots-grid">
-                @for (slot of afternoonSlots; track slot.id) {
+                @for (slot of afternoonSlots(); track slot.id) {
                   <button
                     type="button"
                     class="slot-btn"
@@ -271,7 +268,7 @@ const AVAILABLE_DAYS = buildAvailableDays();
                   >
                     <span class="slot-time">{{ slot.time }}</span>
                     <span class="slot-seats" [class.full]="slot.availableSeats === 0 || isPastSlot(slot)">
-                      {{ isPastSlot(slot) ? 'Đã qua giờ' : slot.availableSeats > 0 ? 'Còn ' + slot.availableSeats + ' chỗ' : 'Kín lịch' }}
+                      {{ slotStatusLabel(slot) }}
                     </span>
                   </button>
                 }
@@ -1289,85 +1286,150 @@ export class PatientBookingComponent implements OnInit {
   isSuccess = signal<boolean>(false);
   bookedAppointment = signal<any | null>(null);
 
-  // Department catalog
-  departments: DepartmentOption[] = [
-    { id: 'DEP-CARDIO', name: 'Khoa Tim Mạch', icon: 'heart-pulse', desc: 'Chẩn đoán và điều trị tăng huyết áp, rối loạn nhịp, bệnh tim thiếu máu cục bộ.', room: 'Phòng Khám Nội 101', basePrice: 200000 },
-    { id: 'DEP-INTERNAL', name: 'Khoa Nội Tổng Quát', icon: 'stethoscope', desc: 'Thăm khám tầm soát bệnh lý toàn diện, đái tháo đường, rối loạn chuyển hóa.', room: 'Phòng Khám Nội 102', basePrice: 150000 },
-    { id: 'DEP-DIGEST', name: 'Khoa Tiêu Hóa - Gan Mật', icon: 'activity', desc: 'Điều trị trào ngược dạ dày, viêm loét dạ dày tá tràng, gan nhiễm mỡ.', room: 'Phòng Khám Nội 103', basePrice: 180000 },
-    { id: 'DEP-ENT', name: 'Khoa Tai Mũi Họng', icon: 'stethoscope', desc: 'Khám nội soi vòm họng, viêm mũi xoang, viêm amiđan và thính lực.', room: 'Phòng Khám 201', basePrice: 160000 },
-    { id: 'DEP-NEURO', name: 'Khoa Thần Kinh', icon: 'activity', desc: 'Chữa trị đau nửa đầu Migraine, rối loạn tiền đình, mất ngủ kinh niên.', room: 'Phòng Khám 202', basePrice: 220000 },
-    { id: 'DEP-ORTHO', name: 'Khoa Cơ Xương Khớp', icon: 'activity', desc: 'Thoái hóa khớp gối, đau thắt lưng, thoát vị đĩa đệm và loãng xương.', room: 'Phòng Khám 203', basePrice: 190000 },
-  ];
+  // Danh mục chuyên khoa & bác sĩ lấy hoàn toàn từ MongoDB (/api/appointments/doctors)
+  departments = signal<DepartmentOption[]>([]);
+  doctors = signal<DoctorOption[]>([]);
+  slotsLoading = signal<boolean>(false);
+  morningSlots = signal<TimeSlotOption[]>([]);
+  afternoonSlots = signal<TimeSlotOption[]>([]);
 
   ngOnInit(): void {
     const serviceId = this.route.snapshot.queryParamMap.get('serviceId');
     const doctorId = this.route.snapshot.queryParamMap.get('doctorId');
 
-    if (serviceId) {
-      if (serviceId.includes('TIMMACH') || serviceId.includes('ECG')) {
-        this.selectedDept.set(this.departments[0]);
-        this.selectedDoctor.set(this.doctors[0]);
-        this.currentStep.set(2);
-      } else if (serviceId.includes('NOITQ') || serviceId.includes('CBC')) {
-        this.selectedDept.set(this.departments[1]);
-        this.selectedDoctor.set(this.doctors[1]);
-        this.currentStep.set(2);
-      } else if (serviceId.includes('BUNGTQ') || serviceId.includes('XR')) {
-        this.selectedDept.set(this.departments[2]);
-        this.selectedDoctor.set(this.doctors[2]);
-        this.currentStep.set(2);
-      }
-    }
+    this.queueService.getBookingDoctors().subscribe((list) => {
+      const mappedDocs: DoctorOption[] = list.map((d) => ({
+        id: d.id,
+        name: d.fullName,
+        title: d.title || 'Bác sĩ chuyên khoa',
+        departmentId: this.deptKeyOf(d.department),
+        departmentName: d.department || 'Khoa Nội Tổng Quát',
+        roomName: d.roomName || 'Phòng Khám Nội 101',
+        experienceYears: 12,
+        rating: 4.9,
+      }));
+      this.doctors.set(mappedDocs);
 
-    if (doctorId) {
-      const matchDoc = this.doctors.find(
-        (d) =>
-          d.id.toLowerCase() === doctorId.toLowerCase() ||
-          d.id === 'usr-' + doctorId.toLowerCase() // hỗ trợ link cũ dạng doc-01
-      );
-      if (matchDoc) {
-        this.selectedDoctor.set(matchDoc);
-        const matchDept = this.departments.find((dep) => dep.id === matchDoc.departmentId);
+      // Gom nhóm chuyên khoa thật từ danh sách bác sĩ trong DB
+      const deptMap = new Map<string, DepartmentOption>();
+      for (const d of list) {
+        const key = this.deptKeyOf(d.department);
+        if (!deptMap.has(key)) {
+          deptMap.set(key, {
+            id: key,
+            name: d.department || 'Khoa Nội Tổng Quát',
+            icon: this.iconForDept(d.department),
+            desc: `Thăm khám và điều trị chuyên sâu tại ${d.department || 'Phòng khám'}.`,
+            room: d.roomName || 'Phòng Khám Nội 101',
+            basePrice: Number(d.basePrice || 150000),
+            serviceCode: d.serviceCode || 'KB-NOITQ',
+          });
+        }
+      }
+      const deptList = Array.from(deptMap.values());
+      this.departments.set(deptList);
+
+      if (deptList.length > 0 && !this.selectedDept()) {
+        this.selectedDept.set(deptList[0]);
+      }
+      if (mappedDocs.length > 0 && !this.selectedDoctor()) {
+        this.selectedDoctor.set(mappedDocs[0]);
+      }
+
+      if (serviceId) {
+        const matchDept = deptList.find(
+          (dep) =>
+            dep.serviceCode.toLowerCase() === serviceId.toLowerCase() ||
+            (serviceId.includes('TIMMACH') && dep.name.toLowerCase().includes('tim')) ||
+            (serviceId.includes('NOITQ') && dep.name.toLowerCase().includes('nội')) ||
+            (serviceId.includes('TIEUHOA') && dep.name.toLowerCase().includes('tiêu'))
+        );
         if (matchDept) {
           this.selectedDept.set(matchDept);
+          const firstDoc = mappedDocs.find((doc) => doc.departmentId === matchDept.id) ?? mappedDocs[0];
+          if (firstDoc) this.selectedDoctor.set(firstDoc);
+          this.currentStep.set(2);
         }
-        this.currentStep.set(3); // Directly to date & time
       }
-    }
+
+      if (doctorId) {
+        const matchDoc = mappedDocs.find(
+          (d) =>
+            d.id.toLowerCase() === doctorId.toLowerCase() ||
+            d.id === 'usr-' + doctorId.toLowerCase()
+        );
+        if (matchDoc) {
+          this.selectedDoctor.set(matchDoc);
+          const matchDept = deptList.find((dep) => dep.id === matchDoc.departmentId);
+          if (matchDept) this.selectedDept.set(matchDept);
+          this.currentStep.set(3);
+        }
+      }
+
+      this.loadSlots();
+    });
+  }
+
+  private deptKeyOf(dept?: string): string {
+    return (dept || 'KHOA-NOI').trim().toUpperCase();
+  }
+
+  private iconForDept(dept?: string): ClinicIconName {
+    const d = (dept || '').toLowerCase();
+    if (d.includes('tim')) return 'heart-pulse';
+    if (d.includes('tiêu') || d.includes('thần') || d.includes('xương')) return 'activity';
+    return 'stethoscope';
   }
 
   getServiceCodeForDept(deptId?: string): string {
-    switch (deptId) {
-      case 'DEP-CARDIO':
-        return 'KB-TIMMACH';
-      case 'DEP-INTERNAL':
-        return 'KB-NOITQ';
-      case 'DEP-DIGEST':
-        return 'KB-TIEUHOA';
-      case 'DEP-ENT':
-        return 'KB-TMH';
-      default:
-        return 'KB-TIMMACH';
-    }
+    const found = this.departments().find((d) => d.id === deptId);
+    return found?.serviceCode || 'KB-TIMMACH';
   }
 
-  // Doctor list
-  doctors: DoctorOption[] = [
-    { id: 'usr-doc-01', name: 'TS.BS Trần Minh Hoàng', title: 'Bác sĩ Chuyên khoa II', departmentId: 'DEP-CARDIO', departmentName: 'Khoa Tim Mạch', experienceYears: 18, rating: 4.9 },
-    { id: 'usr-doc-02', name: 'ThS.BS Nguyễn Thị Mai Lan', title: 'Thạc sĩ Bác sĩ', departmentId: 'DEP-INTERNAL', departmentName: 'Khoa Nội Tổng Quát', experienceYears: 12, rating: 4.8 },
-    { id: 'usr-doc-03', name: 'BS.CKI Lê Quốc Hưng', title: 'Bác sĩ CKI', departmentId: 'DEP-DIGEST', departmentName: 'Khoa Tiêu Hóa', experienceYears: 15, rating: 4.9 },
-    { id: 'usr-doc-04', name: 'TS.BS Phạm Đức Trí', title: 'Tiến sĩ Y Khoa', departmentId: 'DEP-ENT', departmentName: 'Khoa Tai Mũi Họng', experienceYears: 20, rating: 4.95 },
-  ];
-
   // Selected entities
-  selectedDept = signal<DepartmentOption | null>(this.departments[0]);
-  selectedDoctor = signal<DoctorOption | null>(this.doctors[0]);
+  selectedDept = signal<DepartmentOption | null>(null);
+  selectedDoctor = signal<DoctorOption | null>(null);
   selectedDate = signal<string>(AVAILABLE_DAYS[0].date);
+
+  selectDoctor(doc: DoctorOption): void {
+    this.selectedDoctor.set(doc);
+    this.selectedSlot.set(null);
+    this.loadSlots();
+  }
 
   selectDay(date: string): void {
     this.selectedDate.set(date);
-    const slot = this.selectedSlot();
-    if (slot && this.isPastSlot(slot)) this.selectedSlot.set(null);
+    this.selectedSlot.set(null);
+    this.loadSlots();
+  }
+
+  /** Tải danh sách khung giờ 15 phút còn trống / đã đặt / đang giữ chỗ trực tiếp từ MongoDB + Redis. */
+  loadSlots(): void {
+    const doc = this.selectedDoctor();
+    if (!doc) return;
+    const isoDate = this.toIsoDate(this.selectedDate());
+    const ownerId = this.authService.currentUser()?.id;
+    this.slotsLoading.set(true);
+    this.queueService.getAvailableSlots(doc.id, isoDate, ownerId).subscribe((slots) => {
+      this.morningSlots.set(slots.filter((s) => s.period === 'SÁNG'));
+      this.afternoonSlots.set(slots.filter((s) => s.period === 'CHIỀU'));
+      this.slotsLoading.set(false);
+      // Nếu slot đang chọn vừa bị đặt/khóa bởi người khác thì bỏ chọn
+      const cur = this.selectedSlot();
+      if (cur) {
+        const fresh = slots.find((s) => s.time === cur.time);
+        if (!fresh || fresh.availableSeats === 0 || this.isPastSlot(fresh)) {
+          this.selectedSlot.set(null);
+        }
+      }
+    });
+  }
+
+  slotStatusLabel(slot: TimeSlotOption): string {
+    if (this.isPastSlot(slot)) return 'Đã qua giờ';
+    if (slot.status === 'BOOKED') return 'Đã kín (0/1)';
+    if (slot.status === 'LOCKED') return 'Đang giữ chỗ';
+    return slot.availableSeats > 0 ? `Còn ${slot.availableSeats}/${slot.maxSeats} chỗ` : 'Đã kín (0/1)';
   }
 
   /** Khung giờ của hôm nay đã bắt đầu thì không cho chọn (backend cũng từ chối). */
@@ -1380,38 +1442,34 @@ export class PatientBookingComponent implements OnInit {
   selectedSlot = signal<TimeSlotOption | null>(null);
 
   // Patient inputs
-  patientFullName = this.authService.currentUser()?.fullName || 'Phạm Văn An';
-  patientPhone = this.authService.currentUser()?.phone || '0977 889 900';
+  patientFullName = this.authService.currentUser()?.fullName || '';
+  patientPhone = this.authService.currentUser()?.phone || '';
   patientInsurance = '';
-  patientReason = 'Đau đầu âm ỉ vùng sau gáy, huyết áp không ổn định.';
+  patientReason = '';
 
   // 5 ngày khám kế tiếp tính từ hôm nay (không đặt được ngày đã qua)
   availableDays = AVAILABLE_DAYS;
 
-  morningSlots: TimeSlotOption[] = [
-    { id: 'SLOT-01', time: '08:00 - 08:30', period: 'SÁNG', availableSeats: 3 },
-    { id: 'SLOT-02', time: '08:30 - 09:00', period: 'SÁNG', availableSeats: 2 },
-    { id: 'SLOT-03', time: '09:00 - 09:30', period: 'SÁNG', availableSeats: 0 },
-    { id: 'SLOT-04', time: '09:30 - 10:00', period: 'SÁNG', availableSeats: 4 },
-  ];
-
-  afternoonSlots: TimeSlotOption[] = [
-    { id: 'SLOT-05', time: '13:30 - 14:00', period: 'CHIỀU', availableSeats: 5 },
-    { id: 'SLOT-06', time: '14:00 - 14:30', period: 'CHIỀU', availableSeats: 3 },
-    { id: 'SLOT-07', time: '14:30 - 15:00', period: 'CHIỀU', availableSeats: 1 },
-    { id: 'SLOT-08', time: '15:00 - 15:30', period: 'CHIỀU', availableSeats: 4 },
-  ];
-
   filteredDoctors = () => {
     const dept = this.selectedDept();
-    if (!dept) return this.doctors;
-    const match = this.doctors.filter((d) => d.departmentId === dept.id);
-    return match.length > 0 ? match : this.doctors;
+    const list = this.doctors();
+    if (!dept) return list;
+    const match = list.filter((d) => d.departmentId === dept.id);
+    return match.length > 0 ? match : list;
   };
 
   nextStep(): void {
     if (this.currentStep() < 4) {
       this.currentStep.update((s) => s + 1);
+      if (this.currentStep() === 2) {
+        const docs = this.filteredDoctors();
+        if (docs.length > 0 && (!this.selectedDoctor() || !docs.some((d) => d.id === this.selectedDoctor()?.id))) {
+          this.selectedDoctor.set(docs[0]);
+        }
+      }
+      if (this.currentStep() === 3) {
+        this.loadSlots();
+      }
     }
   }
 
@@ -1455,10 +1513,12 @@ export class PatientBookingComponent implements OnInit {
           this.heldSlot = null;
           this.bookedAppointment.set(apt);
           this.isSuccess.set(true);
+          this.loadSlots(); // Cập nhật ngay slot vừa đặt sang 0/1 (Đã kín) từ DB
         },
         error: (err: Error) => {
           this.isSubmitting.set(false);
           this.message.error(err.message);
+          this.loadSlots();
         },
       });
   }
@@ -1485,6 +1545,7 @@ export class PatientBookingComponent implements OnInit {
       error: (err: Error) => {
         this.selectedSlot.set(null);
         this.message.error(err.message);
+        this.loadSlots();
       },
     });
   }

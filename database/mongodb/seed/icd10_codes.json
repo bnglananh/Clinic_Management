@@ -1,0 +1,522 @@
+[
+  {
+    "_id": "ICD-001",
+    "code": "I10",
+    "nameVi": "Tăng huyết áp vô căn (nguyên phát)",
+    "nameEn": "Essential (primary) hypertension",
+    "chapter": "Bệnh hệ tuần hoàn",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-002",
+    "code": "E11",
+    "nameVi": "Đái tháo đường không phụ thuộc insulin (Type 2)",
+    "nameEn": "Type 2 diabetes mellitus",
+    "chapter": "Bệnh nội tiết, dinh dưỡng và chuyển hóa",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-003",
+    "code": "E11.9",
+    "nameVi": "Đái tháo đường type 2 không có biến chứng",
+    "nameEn": "Type 2 diabetes mellitus without complications",
+    "chapter": "Bệnh nội tiết, dinh dưỡng và chuyển hóa",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-004",
+    "code": "I25.1",
+    "nameVi": "Bệnh tim do xơ vữa động mạch",
+    "nameEn": "Atherosclerotic heart disease",
+    "chapter": "Bệnh hệ tuần hoàn",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-005",
+    "code": "J00",
+    "nameVi": "Viêm mũi họng cấp tính (Cảm thường)",
+    "nameEn": "Acute nasopharyngitis [common cold]",
+    "chapter": "Bệnh hệ hô hấp",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-006",
+    "code": "J02.9",
+    "nameVi": "Viêm họng cấp, không đặc hiệu",
+    "nameEn": "Acute pharyngitis, unspecified",
+    "chapter": "Bệnh hệ hô hấp",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-007",
+    "code": "J06.9",
+    "nameVi": "Nhiễm trùng đường hô hấp trên cấp tính, không xác định",
+    "nameEn": "Acute upper respiratory infection, unspecified",
+    "chapter": "Bệnh hệ hô hấp",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-008",
+    "code": "J20.9",
+    "nameVi": "Viêm phế quản cấp, không đặc hiệu",
+    "nameEn": "Acute bronchitis, unspecified",
+    "chapter": "Bệnh hệ hô hấp",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-009",
+    "code": "K21.0",
+    "nameVi": "Bệnh trào ngược dạ dày - thực quản có viêm thực quản",
+    "nameEn": "Gastro-esophageal reflux disease with oesophagitis",
+    "chapter": "Bệnh hệ tiêu hóa",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-010",
+    "code": "K29.7",
+    "nameVi": "Viêm dạ dày, không đặc hiệu",
+    "nameEn": "Gastritis, unspecified",
+    "chapter": "Bệnh hệ tiêu hóa",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-011",
+    "code": "K25.9",
+    "nameVi": "Loét dạ dày, không xác định cấp hay mãn tính",
+    "nameEn": "Gastric ulcer, unspecified",
+    "chapter": "Bệnh hệ tiêu hóa",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-012",
+    "code": "M54.5",
+    "nameVi": "Đau vùng lưng dưới (Đau thắt lưng)",
+    "nameEn": "Low back pain",
+    "chapter": "Bệnh hệ cơ xương khớp và mô liên kết",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-013",
+    "code": "M17.9",
+    "nameVi": "Thoái hóa khớp gối, không xác định",
+    "nameEn": "Gonarthrosis, unspecified",
+    "chapter": "Bệnh hệ cơ xương khớp và mô liên kết",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-014",
+    "code": "N39.0",
+    "nameVi": "Nhiễm trùng đường tiết niệu, vị trí không xác định",
+    "nameEn": "Urinary tract infection, site not specified",
+    "chapter": "Bệnh hệ sinh dục - tiết niệu",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-015",
+    "code": "R51",
+    "nameVi": "Nhức đầu",
+    "nameEn": "Headache",
+    "chapter": "Triệu chứng, dấu hiệu và kết quả bất thường",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-016",
+    "code": "G43.9",
+    "nameVi": "Đau nửa đầu (Migraine), không đặc hiệu",
+    "nameEn": "Migraine, unspecified",
+    "chapter": "Bệnh hệ thần kinh",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-017",
+    "code": "E78.0",
+    "nameVi": "Tăng cholesterol máu thuần túy",
+    "nameEn": "Pure hypercholesterolaemia",
+    "chapter": "Bệnh nội tiết, dinh dưỡng và chuyển hóa",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-018",
+    "code": "E78.2",
+    "nameVi": "Tăng lipid máu hỗn hợp",
+    "nameEn": "Mixed hyperlipidaemia",
+    "chapter": "Bệnh nội tiết, dinh dưỡng và chuyển hóa",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-019",
+    "code": "E78.5",
+    "nameVi": "Rối loạn lipid máu, không đặc hiệu",
+    "nameEn": "Hyperlipidaemia, unspecified",
+    "chapter": "Bệnh nội tiết, dinh dưỡng và chuyển hóa",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-020",
+    "code": "E05.9",
+    "nameVi": "Nhiễm độc giáp (Cường giáp), không đặc hiệu",
+    "nameEn": "Thyrotoxicosis, unspecified",
+    "chapter": "Bệnh nội tiết, dinh dưỡng và chuyển hóa",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-021",
+    "code": "E03.9",
+    "nameVi": "Suy giáp, không đặc hiệu",
+    "nameEn": "Hypothyroidism, unspecified",
+    "chapter": "Bệnh nội tiết, dinh dưỡng và chuyển hóa",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-022",
+    "code": "E66.9",
+    "nameVi": "Béo phì, không đặc hiệu",
+    "nameEn": "Obesity, unspecified",
+    "chapter": "Bệnh nội tiết, dinh dưỡng và chuyển hóa",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-023",
+    "code": "E79.0",
+    "nameVi": "Tăng acid uric máu không triệu chứng",
+    "nameEn": "Hyperuricaemia without signs of inflammatory arthritis",
+    "chapter": "Bệnh nội tiết, dinh dưỡng và chuyển hóa",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-024",
+    "code": "I20.9",
+    "nameVi": "Đau thắt ngực, không đặc hiệu",
+    "nameEn": "Angina pectoris, unspecified",
+    "chapter": "Bệnh hệ tuần hoàn",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-025",
+    "code": "I48",
+    "nameVi": "Rung nhĩ và cuồng nhĩ",
+    "nameEn": "Atrial fibrillation and flutter",
+    "chapter": "Bệnh hệ tuần hoàn",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-026",
+    "code": "I50.9",
+    "nameVi": "Suy tim, không đặc hiệu",
+    "nameEn": "Heart failure, unspecified",
+    "chapter": "Bệnh hệ tuần hoàn",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-027",
+    "code": "I63.9",
+    "nameVi": "Nhồi máu não, không đặc hiệu",
+    "nameEn": "Cerebral infarction, unspecified",
+    "chapter": "Bệnh hệ tuần hoàn",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-028",
+    "code": "I83.9",
+    "nameVi": "Giãn tĩnh mạch chi dưới không loét hay viêm",
+    "nameEn": "Varicose veins of lower extremities",
+    "chapter": "Bệnh hệ tuần hoàn",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-029",
+    "code": "J01.9",
+    "nameVi": "Viêm xoang cấp, không đặc hiệu",
+    "nameEn": "Acute sinusitis, unspecified",
+    "chapter": "Bệnh hệ hô hấp",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-030",
+    "code": "J03.9",
+    "nameVi": "Viêm amidan cấp, không đặc hiệu",
+    "nameEn": "Acute tonsillitis, unspecified",
+    "chapter": "Bệnh hệ hô hấp",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-031",
+    "code": "J04.0",
+    "nameVi": "Viêm thanh quản cấp",
+    "nameEn": "Acute laryngitis",
+    "chapter": "Bệnh hệ hô hấp",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-032",
+    "code": "J18.9",
+    "nameVi": "Viêm phổi, không đặc hiệu",
+    "nameEn": "Pneumonia, unspecified",
+    "chapter": "Bệnh hệ hô hấp",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-033",
+    "code": "J30.4",
+    "nameVi": "Viêm mũi dị ứng, không đặc hiệu",
+    "nameEn": "Allergic rhinitis, unspecified",
+    "chapter": "Bệnh hệ hô hấp",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-034",
+    "code": "J32.9",
+    "nameVi": "Viêm xoang mạn tính, không đặc hiệu",
+    "nameEn": "Chronic sinusitis, unspecified",
+    "chapter": "Bệnh hệ hô hấp",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-035",
+    "code": "J44.9",
+    "nameVi": "Bệnh phổi tắc nghẽn mạn tính (COPD)",
+    "nameEn": "Chronic obstructive pulmonary disease",
+    "chapter": "Bệnh hệ hô hấp",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-036",
+    "code": "J45",
+    "nameVi": "Hen phế quản",
+    "nameEn": "Asthma",
+    "chapter": "Bệnh hệ hô hấp",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-037",
+    "code": "K25",
+    "nameVi": "Loét dạ dày",
+    "nameEn": "Gastric ulcer",
+    "chapter": "Bệnh hệ tiêu hóa",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-038",
+    "code": "K26.9",
+    "nameVi": "Loét tá tràng, không đặc hiệu",
+    "nameEn": "Duodenal ulcer, unspecified",
+    "chapter": "Bệnh hệ tiêu hóa",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-039",
+    "code": "K30",
+    "nameVi": "Khó tiêu chức năng",
+    "nameEn": "Functional dyspepsia",
+    "chapter": "Bệnh hệ tiêu hóa",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-040",
+    "code": "K52.9",
+    "nameVi": "Viêm dạ dày - ruột và đại tràng không nhiễm trùng",
+    "nameEn": "Noninfective gastroenteritis and colitis",
+    "chapter": "Bệnh hệ tiêu hóa",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-041",
+    "code": "K58.9",
+    "nameVi": "Hội chứng ruột kích thích không tiêu chảy",
+    "nameEn": "Irritable bowel syndrome",
+    "chapter": "Bệnh hệ tiêu hóa",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-042",
+    "code": "K59.0",
+    "nameVi": "Táo bón",
+    "nameEn": "Constipation",
+    "chapter": "Bệnh hệ tiêu hóa",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-043",
+    "code": "K76.0",
+    "nameVi": "Gan nhiễm mỡ không do rượu",
+    "nameEn": "Fatty (change of) liver",
+    "chapter": "Bệnh hệ tiêu hóa",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-044",
+    "code": "H66.9",
+    "nameVi": "Viêm tai giữa mủ, không đặc hiệu",
+    "nameEn": "Otitis media, unspecified",
+    "chapter": "Bệnh tai và xương chũm",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-045",
+    "code": "H81.1",
+    "nameVi": "Chóng mặt kịch phát lành tính (Rối loạn tiền đình)",
+    "nameEn": "Benign paroxysmal vertigo",
+    "chapter": "Bệnh tai và xương chũm",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-046",
+    "code": "H10.9",
+    "nameVi": "Viêm kết mạc, không đặc hiệu",
+    "nameEn": "Conjunctivitis, unspecified",
+    "chapter": "Bệnh mắt và phần phụ",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-047",
+    "code": "L20.9",
+    "nameVi": "Viêm da cơ địa, không đặc hiệu",
+    "nameEn": "Atopic dermatitis, unspecified",
+    "chapter": "Bệnh da và mô dưới da",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-048",
+    "code": "L23.9",
+    "nameVi": "Viêm da tiếp xúc dị ứng",
+    "nameEn": "Allergic contact dermatitis",
+    "chapter": "Bệnh da và mô dưới da",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-049",
+    "code": "L50.9",
+    "nameVi": "Mề đay, không đặc hiệu",
+    "nameEn": "Urticaria, unspecified",
+    "chapter": "Bệnh da và mô dưới da",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-050",
+    "code": "M10.9",
+    "nameVi": "Bệnh Gút (Gout), không đặc hiệu",
+    "nameEn": "Gout, unspecified",
+    "chapter": "Bệnh hệ cơ xương khớp và mô liên kết",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-051",
+    "code": "M19.9",
+    "nameVi": "Thoái hóa khớp, không đặc hiệu",
+    "nameEn": "Arthrosis, unspecified",
+    "chapter": "Bệnh hệ cơ xương khớp và mô liên kết",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-052",
+    "code": "M47.8",
+    "nameVi": "Thoái hóa cột sống cổ / thắt lưng",
+    "nameEn": "Other spondylosis",
+    "chapter": "Bệnh hệ cơ xương khớp và mô liên kết",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-053",
+    "code": "M79.1",
+    "nameVi": "Đau cơ",
+    "nameEn": "Myalgia",
+    "chapter": "Bệnh hệ cơ xương khớp và mô liên kết",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-054",
+    "code": "N18",
+    "nameVi": "Bệnh thận mạn tính",
+    "nameEn": "Chronic kidney disease",
+    "chapter": "Bệnh hệ sinh dục - tiết niệu",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-055",
+    "code": "N20.0",
+    "nameVi": "Sỏi thận",
+    "nameEn": "Calculus of kidney",
+    "chapter": "Bệnh hệ sinh dục - tiết niệu",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-056",
+    "code": "G47.0",
+    "nameVi": "Rối loạn giấc ngủ (Mất ngủ)",
+    "nameEn": "Disorders of initiating and maintaining sleep [insomnias]",
+    "chapter": "Bệnh hệ thần kinh",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-057",
+    "code": "F41.1",
+    "nameVi": "Rối loạn lo âu lan tỏa",
+    "nameEn": "Generalized anxiety disorder",
+    "chapter": "Rối loạn tâm thần và hành vi",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-058",
+    "code": "A09",
+    "nameVi": "Tiêu chảy và viêm dạ dày ruột do nhiễm trùng",
+    "nameEn": "Infectious gastroenteritis and colitis",
+    "chapter": "Bệnh nhiễm trùng và ký sinh trùng",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-059",
+    "code": "A97",
+    "nameVi": "Sốt xuất huyết Dengue",
+    "nameEn": "Dengue",
+    "chapter": "Bệnh nhiễm trùng và ký sinh trùng",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-060",
+    "code": "B18.1",
+    "nameVi": "Viêm gan virus B mạn tính",
+    "nameEn": "Chronic viral hepatitis B",
+    "chapter": "Bệnh nhiễm trùng và ký sinh trùng",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-061",
+    "code": "D50.9",
+    "nameVi": "Thiếu máu thiếu sắt, không đặc hiệu",
+    "nameEn": "Iron deficiency anaemia, unspecified",
+    "chapter": "Bệnh máu và cơ quan tạo máu",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-062",
+    "code": "R50.9",
+    "nameVi": "Sốt, không đặc hiệu",
+    "nameEn": "Fever, unspecified",
+    "chapter": "Triệu chứng, dấu hiệu và kết quả bất thường",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-063",
+    "code": "R10.4",
+    "nameVi": "Đau bụng khác và không đặc hiệu",
+    "nameEn": "Other and unspecified abdominal pain",
+    "chapter": "Triệu chứng, dấu hiệu và kết quả bất thường",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-064",
+    "code": "R05",
+    "nameVi": "Ho",
+    "nameEn": "Cough",
+    "chapter": "Triệu chứng, dấu hiệu và kết quả bất thường",
+    "_class": "vn.clinic.model.Icd10Code"
+  },
+  {
+    "_id": "ICD-065",
+    "code": "Z00.0",
+    "nameVi": "Khám sức khỏe tổng quát",
+    "nameEn": "General medical examination",
+    "chapter": "Các yếu tố ảnh hưởng đến tình trạng sức khỏe",
+    "_class": "vn.clinic.model.Icd10Code"
+  }
+]
