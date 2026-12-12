@@ -27,6 +27,17 @@ def num(val) -> float:
     return float(val)
 
 
+def unique_code(prefix: str, number: int, used: set, spare: list) -> str:
+    """Mã prefix+number nếu chưa có bản ghi nào dùng; trùng mã của bản ghi gốc thì lấy
+    số trống kế tiếp từ spare[0] (đặt sau dải sinh) để không vi phạm unique index."""
+    code = f"{prefix}{number}"
+    while code in used:
+        code = f"{prefix}{spare[0]}"
+        spare[0] += 1
+    used.add(code)
+    return code
+
+
 def main():
     # 1. Patients (8 -> 30)
     patients = load_json("patients.json")
@@ -88,7 +99,7 @@ def main():
         ("DRUG-12", "CLA500", "Klacid 500mg", "Clarithromycin", "500mg", "Viên", 18000, 26000, 8, 15, "Abbott", "ACTIVE"),
         ("DRUG-13", "SPI25", "Aldactone 25mg", "Spironolactone", "25mg", "Viên", 4500, 7500, 95, 20, "Pfizer", "ACTIVE"),
         ("DRUG-14", "PRO40", "Inderal 40mg", "Propranolol", "40mg", "Viên", 2500, 4500, 70, 20, "AstraZeneca", "ACTIVE"),
-        ("DRUG-15", "LOS50", "Cozaar 50mg", "Losartan", "50mg", "Viên", 9000, 14000, 160, 30, "MSD", "ACTIVE"),
+        ("DRUG-15", "RAB20", "Pariet 20mg", "Rabeprazole", "20mg", "Viên", 9000, 14000, 160, 30, "Eisai", "ACTIVE"),
         ("DRUG-16", "ATOR20", "Lipitor 20mg", "Atorvastatin", "20mg", "Viên", 14000, 21000, 9, 20, "Pfizer", "ACTIVE"),
         ("DRUG-17", "CET10", "Zyrtec 10mg", "Cetirizine", "10mg", "Viên", 3000, 5500, 220, 40, "UCB", "ACTIVE"),
         ("DRUG-18", "SAL100", "Ventolin Inhaler", "Salbutamol", "100mcg", "Bình xịt", 95000, 130000, 18, 10, "GSK", "ACTIVE"),
@@ -127,7 +138,7 @@ def main():
     services = load_json("medical_services.json")
     existing_sids = {s["_id"] for s in services}
     extra_services = [
-        ("SVC-13", "XN-HBA1C", "Định lượng HbA1c", "XÉT NGHIỆM", 140000.0, "Phòng Xét Nghiệm"),
+        ("SVC-13", "XN-GAN", "Xét nghiệm chức năng gan (AST, ALT, GGT)", "XÉT NGHIỆM", 140000.0, "Phòng Xét Nghiệm"),
         ("SVC-14", "XN-URIC", "Định lượng Acid Uric máu", "XÉT NGHIỆM", 65000.0, "Phòng Xét Nghiệm"),
         ("SVC-15", "XN-THYROID", "Bộ xét nghiệm tuyến giáp (TSH, FT4)", "XÉT NGHIỆM", 280000.0, "Phòng Xét Nghiệm"),
         ("SVC-16", "XN-URINE", "Tổng phân tích nước tiểu 10 thông số", "XÉT NGHIỆM", 70000.0, "Phòng Xét Nghiệm"),
@@ -197,17 +208,20 @@ def main():
     apts = load_json("appointments.json")
     existing_apts = {a["_id"] for a in apts}
     slots = ["08:00 - 08:30", "08:30 - 09:00", "09:00 - 09:30", "09:30 - 10:00", "10:30 - 11:00", "14:00 - 14:30", "14:30 - 15:00"]
-    statuses = ["CONFIRMED", "CHECKED_IN", "COMPLETED", "CANCELLED", "PENDING"]
+    statuses = ["CONFIRMED", "CHECKED_IN", "CHECKED_IN", "CANCELLED", "PENDING"]  # AppointmentStatus không có COMPLETED
+    used_apt_codes = {a["appointmentCode"] for a in apts}
+    spare_apt = [1200 + 25]
     for i in range(7, 25):
         aid = f"apt-{i:04d}"
         if aid in existing_apts:
             continue
+        apt_code = unique_code("LH-2026-", 1200 + i, used_apt_codes, spare_apt)
         p = patients[i % len(patients)]
         doc_id, doc_name, dept, room = docs[i % 4]
         d_str = (datetime(2026, 12, 5) + timedelta(days=(i % 5) - 2)).strftime("%Y-%m-%d")
         apts.append({
             "_id": aid,
-            "appointmentCode": f"LH-2026-{1200 + i}",
+            "appointmentCode": apt_code,
             "patientId": p["_id"],
             "patientCode": p["patientCode"],
             "patientName": p["fullName"],
@@ -277,9 +291,16 @@ def main():
     ]
     banks = ["NCB", "VIETCOMBANK", "VIETINBANK", "BIDV", "MBBANK"]
     tx_counter = 12
+    rec_by_id = {r["_id"]: r for r in records}
+    used_visit_codes = {r["visitCode"] for r in records}
+    spare_visit = [1200 + 23]
     for i in range(8, 23):
         rid = f"REC-{i:02d}"
         bid = f"bill-{i:03d}"
+        if rid in rec_by_id:
+            visit_code = rec_by_id[rid]["visitCode"]
+        else:
+            visit_code = unique_code("EMR-2026-", 1200 + i, used_visit_codes, spare_visit)
         p = patients[(i + 5) % len(patients)]
         doc_id, doc_name, dept, room = docs[i % 4]
         v_date = (datetime(2026, 12, 5) - timedelta(days=(i % 12))).strftime("%Y-%m-%d")
@@ -296,7 +317,7 @@ def main():
         if rid not in existing_recs:
             records.append({
                 "_id": rid,
-                "visitCode": f"EMR-2026-{1200 + i}",
+                "visitCode": visit_code,
                 "visitId": f"VISIT-D-{i:03d}",
                 "patientId": p["_id"],
                 "patientCode": p["patientCode"],
@@ -381,7 +402,7 @@ def main():
                 "cashChange": 0.0 if (is_paid and not is_vnpay) else None,
                 "paidAt": f"{v_date}T09:15:00" if is_paid else None,
                 "cashierName": "Nguyễn Thị Mai" if is_paid else None,
-                "notes": f"Lập tự động từ bệnh án EMR-2026-{1200 + i}",
+                "notes": f"Lập tự động từ bệnh án {visit_code}",
                 "stockDeducted": is_paid,
                 "createdAt": f"{v_date}T09:05:00",
                 "updatedAt": f"{v_date}T09:15:00",
