@@ -68,7 +68,8 @@ IntelliJ: Run cấu hình `BackendApplication` (đã có sẵn VM options). Ho�
 
 ```powershell
 cd backend
-$env:JAVA_HOME="C:\Users\DELL\.jdk\jdk-25\jdk-25.0.2"
+$env:JAVA_HOME="C:\Program Files\Java\jdk-21"
+Remove-Item Env:JRE_HOME -ErrorAction SilentlyContinue
 .\mvnw.cmd spring-boot:run          # clinic.storage=nosql trong application.properties
 ```
 
@@ -175,7 +176,7 @@ cd tests/e2e && npx playwright test --reporter=line     # kỳ vọng: 12 passed
 > "Phòng khám đa khoa hiện gặp 4 vấn đề: giờ cao điểm nhiều người đặt cùng một khung giờ dễ trùng lịch; lấy số thủ công gây lộn xộn; bác sĩ kê đơn khó nhớ hết tương tác thuốc và dị ứng của bệnh nhân; và cần lưu vết mọi thao tác trên bệnh án để kiểm tra khi có khiếu nại. Hôm nay nhóm sẽ đi cùng một bệnh nhân mới — chị Ngô Thị Hạnh — từ lúc chị tạo tài khoản đến lúc khám xong, để thấy Smart Clinic giải quyết 4 vấn đề đó bằng 4 CSDL NoSQL."
 
 **Thao tác:** mở hình kiến trúc (`docs/POLYGLOT_PERSISTENCE_ARCHITECTURE.md`), chỉ nhanh:
-- Frontend Angular 22 + NG-ZORRO → Backend Spring Boot 4 (Java 25) → 4 CSDL.
+- Frontend Angular 22 + NG-ZORRO → Backend Spring Boot 4 (Java 21) → 4 CSDL.
 - JWT HS256, 4 vai trò: Bệnh nhân, Lễ tân, Bác sĩ, Quản trị.
 
 ---

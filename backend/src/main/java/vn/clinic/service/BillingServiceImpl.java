@@ -62,6 +62,12 @@ public class BillingServiceImpl implements BillingService {
     @org.springframework.beans.factory.annotation.Value("${clinic.vnpay.return-url:http://localhost:4200/payment/vnpay-return}")
     private String vnpayReturnUrl = "http://localhost:4200/payment/vnpay-return";
 
+    @org.springframework.beans.factory.annotation.Value("${clinic.vietqr.bank-code:VCB}")
+    private String vietQrBankCode = "VCB";
+
+    @org.springframework.beans.factory.annotation.Value("${clinic.vietqr.account-number:1040394574}")
+    private String vietQrAccountNumber = "1040394574";
+
     @Override
     public List<BillDto> getAllBills(String search, PaymentStatus status) {
         List<Bill> list = (status != null)
@@ -235,6 +241,52 @@ public class BillingServiceImpl implements BillingService {
                 .mode(vnpayMode)
                 .message("Tạo liên kết thanh toán VNPay thành công")
                 .build();
+    }
+
+    @Override
+    public VietQrResponseDto createVietQr(String billId) {
+        Bill bill = billRepository.findById(billId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hóa đơn: " + billId));
+        if (bill.getPaymentStatus() == PaymentStatus.PAID || bill.getPaymentStatus() == PaymentStatus.CANCELLED) {
+            throw new BusinessRuleException("Hóa đơn không ở trạng thái chờ thanh toán");
+        }
+        String description = bill.getBillCode();
+        String qrUrl = "https://img.vietqr.io/image/" + vietQrBankCode + "-" + vietQrAccountNumber
+                + "-compact2.png?amount=" + nz(bill.getTotalAmount()).setScale(0, RoundingMode.HALF_UP).toPlainString()
+                + "&addInfo=" + URLEncoder.encode(description, StandardCharsets.UTF_8);
+        bill.setPaymentMethod(PaymentMethod.VIETQR);
+        bill.setPaymentStatus(PaymentStatus.PENDING_CONFIRMATION);
+        bill.setUpdatedAt(LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+        billRepository.save(bill);
+        return VietQrResponseDto.builder()
+                .billId(bill.getId()).billCode(description)
+                .amount(nz(bill.getTotalAmount()).doubleValue())
+                .bankCode(vietQrBankCode).accountNumber(vietQrAccountNumber)
+                .description(description).qrImageUrl(qrUrl).status(bill.getPaymentStatus().name()).build();
+    }
+
+    @Audited(entity = "BILL", action = "PAY_VIETQR", id = "billId", summary = "Xác nhận chuyển khoản VietQR")
+    @Override
+    public BillDto confirmVietQrPayment(String billId, ConfirmVietQrRequest request) {
+        Bill bill = billRepository.findById(billId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hóa đơn: " + billId));
+        if (bill.getPaymentStatus() == PaymentStatus.PAID) return mapToDto(bill);
+        if (bill.getPaymentStatus() == PaymentStatus.CANCELLED) throw new BusinessRuleException("Không thể thanh toán hóa đơn đã hủy");
+        bill.setCashierName(request.getCashierName());
+        deductMedicineStockIfEligible(bill);
+        String now = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+        bill.setPaymentMethod(PaymentMethod.VIETQR);
+        bill.setPaymentStatus(PaymentStatus.PAID);
+        bill.setPaidAt(now);
+        bill.setUpdatedAt(now);
+        if (request.getNotes() != null && !request.getNotes().isBlank()) bill.setNotes(request.getNotes());
+        if (request.getVietQrReference() != null && !request.getVietQrReference().isBlank()) {
+            bill.setVnpayTransactionNo(request.getVietQrReference());
+            bill.setVnpayBankCode(vietQrBankCode);
+        }
+        Bill saved = billRepository.save(bill);
+        notifyPatientOnPaymentSuccess(saved);
+        return mapToDto(saved);
     }
 
     @Audited(entity = "BILL", action = "PAY_CASH", id = "billId", summary = "Thu tiền mặt")

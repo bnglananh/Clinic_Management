@@ -1,6 +1,6 @@
 # SMART CLINIC EMR – BACKEND SERVICE
 
-> **Phân hệ Dịch vụ Backend (Spring Boot 4.x / Java 25 LTS)**
+> **Phân hệ Dịch vụ Backend (Spring Boot 4.x / Java 21 LTS)**
 > Cung cấp hệ thống RESTful Web Services hoàn chỉnh, kiểm soát chặt chẽ 28 Quy tắc nghiệp vụ (Business Rules), hỗ trợ lớp dữ liệu mô phỏng In-Memory đồng bộ và sẵn sàng kết nối cụm 4 cơ sở dữ liệu phân tán NoSQL.
 
 ---
@@ -17,8 +17,8 @@
 
 ## 1. YÊU CẦU MÔI TRƯỜNG
 
-- **Java Development Kit (JDK)**: **Java 25 LTS** (Khuyến nghị OpenJDK 25 hoặc Oracle JDK 25).
-- *Ví dụ đường dẫn cài đặt trên Windows*: `C:\Program Files\Java\jdk-25`
+- **Java Development Kit (JDK)**: **Java 21 LTS** (Khuyến nghị OpenJDK 21 hoặc Oracle JDK 21). Maven Wrapper và backend tests phải chạy cùng JDK 21.
+- *Ví dụ đường dẫn cài đặt trên Windows*: `C:\Program Files\Java\jdk-21`
 - **Maven**: Dự án tích hợp sẵn Maven Wrapper (`mvnw.cmd` / `mvnw`), **không cần cài đặt Maven toàn cục**.
 - **Cụm CSDL NoSQL (Docker Compose)**: Khởi động 4 dịch vụ trước khi chạy Backend:
   ```powershell
@@ -29,6 +29,14 @@
 ---
 
 ## 2. HƯỚNG DẪN CẤU HÌNH & KHỞI CHẠY
+
+Trên Windows PowerShell, trỏ cả Maven và Java về JDK 21 trước khi chạy lệnh; xóa `JRE_HOME` nếu biến này đang trỏ sang JDK khác:
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Java\jdk-21"
+Remove-Item Env:JRE_HOME -ErrorAction SilentlyContinue
+$env:Path = "$env:JAVA_HOME\bin;" + $env:Path
+java -version
+```
 
 ### 2.1. Cấu hình tầng lưu trữ (`clinic.storage`)
 
@@ -48,22 +56,23 @@ Trong `application.properties`:
 cd backend
 ```
 
-#### Bước 2: Thiết lập biến môi trường JDK 17
-Nếu máy tính của bạn có Java 8 làm mặc định trong hệ thống, bạn bắt buộc phải chuyển sang JDK 17 trước khi chạy:
+#### Bước 2: Thiết lập biến môi trường JDK 21
+Nếu máy tính của bạn có Java 8 làm mặc định trong hệ thống, hãy chuyển terminal sang JDK 21 theo hướng dẫn phía trên trước khi chạy:
 
 - **Windows PowerShell**:
   ```powershell
-$env:JAVA_HOME = "C:\Program Files\Java\jdk-25"
+  $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"
+  Remove-Item Env:JRE_HOME -ErrorAction SilentlyContinue
   $env:Path = "$env:JAVA_HOME\bin;" + $env:Path
   ```
 - **Windows Command Prompt (CMD)**:
   ```cmd
-set JAVA_HOME=C:\Program Files\Java\jdk-25
+  set JAVA_HOME=C:\Program Files\Java\jdk-21
   set PATH=%JAVA_HOME%\bin;%PATH%
   ```
 - **Linux / macOS**:
   ```bash
-export JAVA_HOME=/path/to/jdk-25
+  export JAVA_HOME=/path/to/jdk-21
   export PATH=$JAVA_HOME/bin:$PATH
   ```
 

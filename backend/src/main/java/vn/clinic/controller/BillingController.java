@@ -68,6 +68,17 @@ public class BillingController {
         return ResponseEntity.ok(ApiResponse.success(res, "Tạo liên kết thanh toán VNPay thành công"));
     }
 
+    @PostMapping("/{id}/vietqr")
+    public ResponseEntity<ApiResponse<VietQrResponseDto>> createVietQr(@PathVariable String id) {
+        return ResponseEntity.ok(ApiResponse.success(billingService.createVietQr(id), "Tạo QR chuyển khoản Vietcombank thành công"));
+    }
+
+    @PostMapping("/{id}/vietqr/confirm")
+    public ResponseEntity<ApiResponse<BillDto>> confirmVietQrPayment(
+            @PathVariable String id, @RequestBody ConfirmVietQrRequest request) {
+        return ResponseEntity.ok(ApiResponse.success(billingService.confirmVietQrPayment(id, request), "Đã xác nhận thanh toán VietQR"));
+    }
+
     @PostMapping("/vnpay-simulator/sign")
     public ResponseEntity<ApiResponse<java.util.Map<String, String>>> signSimulatorCallback(
             @RequestBody java.util.Map<String, String> vnpParams) {

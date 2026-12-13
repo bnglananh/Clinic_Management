@@ -1,7 +1,7 @@
 SELECT 0
 HSET otp:reset:demo.patient@example.com code 482913 failedAttempts 0
 EXPIRE otp:reset:demo.patient@example.com 300
-SET slot:lock:usr-doc-01:2026-12-07:08:00-08:30 usr-pat-02 EX 600
+SET slot:lock:usr-doc-01:2026-12-07:08:00-08:15 usr-pat-02 EX 600
 ZADD leaderboard:doctors:2026-11 18 "TS.BS Trần Minh Hoàng" 13 "BS.CKI Lê Quốc Hưng" 11 "ThS.BS Nguyễn Thị Mai Lan" 9 "TS.BS Phạm Đức Trí"
 EXPIRE leaderboard:doctors:2026-11 34560000
 ZADD leaderboard:doctors:2026-12 4 "TS.BS Trần Minh Hoàng" 2 "TS.BS Phạm Đức Trí" 1 "ThS.BS Nguyễn Thị Mai Lan" 1 "BS.CKI Lê Quốc Hưng"
