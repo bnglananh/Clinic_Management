@@ -32,7 +32,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
     <app-page-header
       badgeText="QUẢN LÝ VIỆN PHÍ & THU NGÂN"
       title="Lập Hóa Đơn & Thu Ngân Viện Phí"
-      subtitle="Tổng hợp chi phí khám, dịch vụ kỹ thuật và thuốc. Hỗ trợ thanh toán Tiền mặt (tự tính tiền thừa) và cổng thanh toán VNPay."
+      subtitle="Tổng hợp chi phí khám, dịch vụ kỹ thuật và thuốc. Hỗ trợ thanh toán Tiền mặt (tự tính tiền thừa) và chuyển khoản VietQR."
     >
       <div actions>
         <button class="btn-export-excel" (click)="exportCashierBook()" title="Xuất sổ theo dõi thu ngân viện phí & dược phẩm">
@@ -47,7 +47,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
       <app-stat-card
         title="Doanh thu đã thu hôm nay"
         [value]="paidTodayTotal() | vndCurrency"
-        subText="Bao gồm Tiền mặt & VNPay"
+        subText="Bao gồm Tiền mặt & VietQR"
         trendText="8.5%"
         [trendPositive]="true"
         iconName="wallet"
@@ -77,8 +77,8 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
       ></app-stat-card>
 
       <app-stat-card
-        title="Thanh toán qua VNPay"
-        value="65%"
+        title="Thanh toán qua VietQR"
+        [value]="cashlessRateText()"
         subText="Tỷ lệ thanh toán không tiền mặt"
         iconName="credit-card"
       ></app-stat-card>
@@ -167,10 +167,10 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
                   <span class="total-amount-val">{{ bill.totalAmount | vndCurrency }}</span>
                 </td>
                 <td class="col-method text-center">
-                  @if (bill.paymentMethod === 'VNPAY') {
+                  @if (bill.paymentMethod === 'VIETQR' || bill.paymentMethod === 'VNPAY') {
                     <span class="method-tag method-vnpay">
                       <app-clinic-icon name="credit-card" [size]="13"></app-clinic-icon>
-                      <span>VNPay</span>
+                      <span>{{ bill.paymentMethod === 'VNPAY' ? 'VNPay' : 'VietQR' }}</span>
                     </span>
                   } @else if (bill.paymentMethod === 'CASH') {
                     <span class="method-tag method-cash">
@@ -322,9 +322,9 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
                     <span class="kpi-desc">{{ paidCount() }} hóa đơn đã thanh toán</span>
                   </div>
                   <div class="sheet-kpi-item">
-                    <span class="kpi-title">Thu qua cổng VNPay</span>
+                    <span class="kpi-title">Thu qua VietQR</span>
                     <span class="kpi-number text-teal">{{ vnpayPaidTotal() | vndCurrency }}</span>
-                    <span class="kpi-desc">Thanh toán trực tuyến VNPay</span>
+                    <span class="kpi-desc">Chuyển khoản VietQR đã xác nhận</span>
                   </div>
                   <div class="sheet-kpi-item">
                     <span class="kpi-title">Thu Tiền mặt tại quầy</span>
@@ -1281,8 +1281,15 @@ export class ReceptionBillingComponent {
 
   vnpayPaidTotal = computed(() => {
     return this.bills()
-      .filter((b) => b.paymentStatus === 'PAID' && b.paymentMethod === 'VNPAY')
+      .filter((b) => b.paymentStatus === 'PAID' && (b.paymentMethod === 'VIETQR' || b.paymentMethod === 'VNPAY'))
       .reduce((sum, b) => sum + b.totalAmount, 0);
+  });
+
+  cashlessRateText = computed(() => {
+    const paid = this.bills().filter((b) => b.paymentStatus === 'PAID');
+    if (paid.length === 0) return '0%';
+    const cashless = paid.filter((b) => b.paymentMethod === 'VIETQR' || b.paymentMethod === 'VNPAY').length;
+    return `${Math.round((cashless * 100) / paid.length)}%`;
   });
 
   unpaidTotal = computed(() => {

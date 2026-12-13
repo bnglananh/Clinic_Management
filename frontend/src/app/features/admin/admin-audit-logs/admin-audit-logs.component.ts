@@ -63,6 +63,7 @@ export interface AuditEventDto {
             <select [(ngModel)]="actionType" class="audit-input">
               <option value="LOCK">LOCK (Khóa bệnh án EMR)</option>
               <option value="PAY_CASH">PAY_CASH (Thu tiền mặt)</option>
+              <option value="PAY_VIETQR">PAY_VIETQR (Thanh toán VietQR)</option>
               <option value="PAY_VNPAY">PAY_VNPAY (Thanh toán VNPay)</option>
               <option value="DEDUCT_STOCK">DEDUCT_STOCK (Trừ kho thuốc)</option>
               <option value="ADJUST_STOCK">ADJUST_STOCK (Điều chỉnh kho)</option>
