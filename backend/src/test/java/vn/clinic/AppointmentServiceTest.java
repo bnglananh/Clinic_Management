@@ -171,4 +171,51 @@ class AppointmentServiceTest {
         assertFalse(results.isEmpty());
         assertTrue(results.stream().allMatch(a -> a.getAppointmentDate().equals("2026-10-05")));
     }
+
+    @Test
+    @DisplayName("UC02: Khung giờ 15 phút, tối đa 1 bệnh nhân/bác sĩ — đặt xong trừ ngay về 0 và hủy thì mở lại")
+    void testAvailableSlots_15Min_SinglePatient_DeductsAndRestores() {
+        String date = LocalDate.now().plusDays(10).toString();
+        var before = appointmentService.getAvailableSlots("usr-doc-01", date, "usr-pat-01");
+        assertEquals(28, before.size(), "Phải có 28 khung giờ 15 phút (14 sáng + 14 chiều)");
+        var slot0900 = before.stream().filter(s -> s.getTime().equals("09:00 - 09:15")).findFirst().orElseThrow();
+        assertEquals(1, slot0900.getMaxSeats());
+        assertEquals(1, slot0900.getAvailableSeats());
+        assertEquals("AVAILABLE", slot0900.getStatus());
+
+        AppointmentDto created = appointmentService.createAppointment(CreateAppointmentRequest.builder()
+                .patientId("usr-pat-01")
+                .patientName("Phạm Văn An")
+                .phone("0977889900")
+                .department("Khoa Tim Mạch")
+                .doctorId("usr-doc-01")
+                .doctorName("TS.BS Trần Minh Hoàng")
+                .appointmentDate(date)
+                .timeSlot("09:00 - 09:15")
+                .reasonForVisit("Khám tim mạch định kỳ")
+                .build());
+
+        var afterBook = appointmentService.getAvailableSlots("usr-doc-01", date, "usr-pat-02");
+        var bookedSlot = afterBook.stream().filter(s -> s.getTime().equals("09:00 - 09:15")).findFirst().orElseThrow();
+        assertEquals(0, bookedSlot.getAvailableSeats(), "Đặt xong phải trừ về 0 chỗ");
+        assertEquals("BOOKED", bookedSlot.getStatus());
+
+        // Bệnh nhân khác không thể đặt trùng khung giờ 09:00 - 09:15 hoặc chồng lấn 09:00 - 09:30
+        assertThrows(BusinessRuleException.class, () -> appointmentService.createAppointment(CreateAppointmentRequest.builder()
+                .patientName("Nguyễn Văn B")
+                .phone("0911223344")
+                .department("Khoa Tim Mạch")
+                .doctorId("usr-doc-01")
+                .appointmentDate(date)
+                .timeSlot("09:00 - 09:30")
+                .reasonForVisit("Đặt đè khung giờ")
+                .build()));
+
+        // Hủy lịch thì slot phải mở lại 1/1 chỗ
+        appointmentService.cancelAppointment(created.getId(), new CancelAppointmentRequest("Đổi kế hoạch"));
+        var afterCancel = appointmentService.getAvailableSlots("usr-doc-01", date, "usr-pat-02");
+        var restoredSlot = afterCancel.stream().filter(s -> s.getTime().equals("09:00 - 09:15")).findFirst().orElseThrow();
+        assertEquals(1, restoredSlot.getAvailableSeats());
+        assertEquals("AVAILABLE", restoredSlot.getStatus());
+    }
 }

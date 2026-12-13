@@ -119,6 +119,13 @@ createWithSchema('notifications', ['userId', 'title', 'type'], {
 });
 db.notifications.createIndex({ userId: 1, isRead: 1 });
 
+// 12. icd10_codes – Danh mục mã bệnh quốc tế ICD-10 chuẩn Bộ Y tế / WHO
+createWithSchema('icd10_codes', ['code', 'nameVi'], {
+  code: str, nameVi: str, nameEn: str, chapter: str,
+});
+db.icd10_codes.createIndex({ code: 1 }, { unique: true });
+db.icd10_codes.createIndex({ code: 'text', nameVi: 'text', nameEn: 'text' });
+
 // 12. counters – Bộ đếm sinh mã tuần tự (findAndModify $inc)
 if (!db.getCollectionNames().includes('counters')) db.createCollection('counters');
 

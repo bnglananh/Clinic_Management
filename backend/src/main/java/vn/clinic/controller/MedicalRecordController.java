@@ -1,12 +1,15 @@
 package vn.clinic.controller;
 
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.clinic.dto.ApiResponse;
 import vn.clinic.dto.CreateMedicalRecordRequest;
 import vn.clinic.dto.MedicalRecordDto;
+import vn.clinic.model.Icd10Code;
+import vn.clinic.repository.Icd10Repository;
 import vn.clinic.service.MedicalRecordService;
 
 import java.util.List;
@@ -16,9 +19,25 @@ import java.util.List;
 public class MedicalRecordController {
 
     private final MedicalRecordService medicalRecordService;
+    private final Icd10Repository icd10Repository;
 
     public MedicalRecordController(MedicalRecordService medicalRecordService) {
+        this(medicalRecordService, null);
+    }
+
+    @Autowired
+    public MedicalRecordController(MedicalRecordService medicalRecordService, Icd10Repository icd10Repository) {
         this.medicalRecordService = medicalRecordService;
+        this.icd10Repository = icd10Repository;
+    }
+
+    /** Danh mục mã bệnh quốc tế ICD-10 lấy từ MongoDB (collection icd10_codes). */
+    @GetMapping("/icd10")
+    public ResponseEntity<ApiResponse<List<Icd10Code>>> getIcd10Codes(
+            @RequestParam(required = false) String q) {
+        List<Icd10Code> list = icd10Repository == null ? List.of()
+                : (q == null || q.isBlank() ? icd10Repository.findAll() : icd10Repository.search(q));
+        return ResponseEntity.ok(ApiResponse.success(list, "Lấy danh mục mã bệnh ICD-10 thành công"));
     }
 
     // =========================================================================

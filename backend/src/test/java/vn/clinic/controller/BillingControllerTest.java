@@ -146,6 +146,18 @@ class BillingControllerTest {
     }
 
     @Test
+    @DisplayName("POST /api/billing/{id}/vietqr: tạo QR VietQR cho hóa đơn")
+    void testCreateVietQr() {
+        when(billingService.createVietQr("bill-001")).thenReturn(VietQrResponseDto.builder()
+                .billId("bill-001").billCode("HD-2026-0041").bankCode("VCB")
+                .accountNumber("1040394574").qrImageUrl("https://img.vietqr.io/image/VCB-1040394574-compact2.png")
+                .build());
+        ResponseEntity<ApiResponse<VietQrResponseDto>> response = billingController.createVietQr("bill-001");
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals("1040394574", response.getBody().getData().getAccountNumber());
+    }
+
+    @Test
     @DisplayName("POST /api/billing/vnpay-return: Xử lý kết quả trả về từ cổng VNPay (UC013 & UC021)")
     void testHandleVnPayReturn() {
         java.util.Map<String, String> vnpParams = java.util.Map.of(

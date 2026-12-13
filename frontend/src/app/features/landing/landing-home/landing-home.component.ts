@@ -6,7 +6,10 @@ import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzEmptyModule } from 'ng-zorro-antd/empty';
 import { NzSkeletonModule } from 'ng-zorro-antd/skeleton';
 import { NzSegmentedModule } from 'ng-zorro-antd/segmented';
+import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../../../core/services/auth.service';
+import { QueueService } from '../../../core/services/queue.service';
+import { ApiResponse, unwrap } from '../../../core/services/api';
 import { ClinicIconComponent, ClinicIconName } from '../../../shared/components/clinic-icon/clinic-icon.component';
 
 interface PublicService {
@@ -607,7 +610,7 @@ interface PublicDoctor {
         </div>
 
         <div class="doctors-grid">
-          @for (doc of publicDoctors; track doc.id) {
+          @for (doc of publicDoctors(); track doc.id) {
             <div class="doctor-card no-photo-card">
               <div class="doc-header-top">
                 <div class="doc-badge-icon">
@@ -3359,6 +3362,9 @@ export class LandingHomeComponent implements AfterViewInit {
     },
   ];
 
+  private http = inject(HttpClient);
+  private queueService = inject(QueueService);
+
   constructor() {
     if (typeof window !== 'undefined') {
       window.addEventListener(
@@ -3370,6 +3376,55 @@ export class LandingHomeComponent implements AfterViewInit {
         { passive: true }
       );
     }
+    this.loadCatalogFromDb();
+  }
+
+  private loadCatalogFromDb(): void {
+    unwrap(this.http.get<ApiResponse<any[]>>('/api/admin/services')).subscribe({
+      next: (list) => {
+        const mapped: PublicService[] = (list || [])
+          .filter((s) => s.active !== false)
+          .map((s) => {
+            const catRaw = String(s.category || 'KHÁM BỆNH').toUpperCase();
+            const cat: PublicService['category'] = catRaw.includes('XÉT NGHIỆM')
+              ? 'XÉT NGHIỆM'
+              : catRaw.includes('HÌNH ẢNH') || catRaw.includes('SIÊU ÂM') || catRaw.includes('X-QUANG')
+              ? 'CHẨN ĐOÁN HÌNH ẢNH'
+              : catRaw.includes('CẬN LÂM SÀNG')
+              ? 'CẬN LÂM SÀNG'
+              : 'KHÁM BỆNH';
+            const icon: ClinicIconName =
+              cat === 'XÉT NGHIỆM' ? 'flask' : cat === 'CHẨN ĐOÁN HÌNH ẢNH' ? 'xray' : cat === 'CẬN LÂM SÀNG' ? 'activity' : 'stethoscope';
+            return {
+              code: s.serviceCode || s.id,
+              name: s.serviceName || '',
+              category: cat,
+              price: Number(s.price || 0),
+              duration: s.estimatedMinutes ? `${s.estimatedMinutes} phút` : '15 phút',
+              room: s.roomName || 'Phòng Khám Đa Khoa',
+              icon,
+              description: s.description || `Dịch vụ ${s.serviceName || ''} tại Smart Clinic EMR.`,
+              isPopular: cat === 'KHÁM BỆNH',
+            };
+          });
+        this.publicServices.set(mapped);
+      },
+      error: () => {},
+    });
+
+    this.queueService.getBookingDoctors().subscribe((docs) => {
+      this.publicDoctors.set(
+        docs.map((d) => ({
+          id: d.id,
+          name: d.fullName,
+          title: d.title || 'Bác sĩ chuyên khoa',
+          specialty: d.department || 'Khoa Nội Tổng Quát',
+          room: d.roomName || 'Phòng Khám Nội 101',
+          scheduleDays: 'Thứ 2 – Thứ 7 (Ca Sáng & Chiều · 15 phút/lượt)',
+          experience: 'Bác sĩ chuyên khoa chính quy',
+        }))
+      );
+    });
   }
 
   scrollToSection(event: Event, sectionId: string): void {
@@ -3442,103 +3497,11 @@ export class LandingHomeComponent implements AfterViewInit {
     }
   }
 
-  publicServices: PublicService[] = [
-    {
-      code: 'KB-TIMMACH',
-      name: 'Khám Chuyên Khoa Tim Mạch',
-      category: 'KHÁM BỆNH',
-      price: 200000,
-      duration: '20 phút',
-      room: 'Phòng khám Nội 101',
-      icon: 'heart-pulse',
-      description: 'Thăm khám, đo huyết áp, đánh giá nguy cơ xơ vữa, suy tim và bệnh mạch vành.',
-      isPopular: true,
-    },
-    {
-      code: 'KB-NOITQ',
-      name: 'Khám Nội Tổng Quát Toàn Diện',
-      category: 'KHÁM BỆNH',
-      price: 150000,
-      duration: '15 phút',
-      room: 'Phòng khám Nội 102',
-      icon: 'stethoscope',
-      description: 'Tầm soát tổng quan sức khỏe, phát hiện sớm các bệnh lý mãn tính đái tháo đường, gan, thận.',
-    },
-    {
-      code: 'ECG-12C',
-      name: 'Điện Tâm Đồ 12 Chuyển Đạo (ECG)',
-      category: 'CẬN LÂM SÀNG',
-      price: 100000,
-      duration: '10 phút',
-      room: 'Phòng Đo Điện Tim (ECG)',
-      icon: 'activity',
-      description: 'Phát hiện rối loạn nhịp tim, thiếu máu cơ tim và biến chứng tim mạch sớm.',
-    },
-    {
-      code: 'US-BUNGTQ',
-      name: 'Siêu Âm Ổ Bụng Tổng Quát Doppler',
-      category: 'CHẨN ĐOÁN HÌNH ẢNH',
-      price: 250000,
-      duration: '15 phút',
-      room: 'Phòng Siêu Âm 01',
-      icon: 'xray',
-      description: 'Khảo sát gan mật, thận, tụy, lách, tiền liệt tuyến và hệ tiêu hóa rõ nét.',
-      isPopular: true,
-    },
-    {
-      code: 'XR-NGUC',
-      name: 'X-Quang Ngực Thẳng Kỹ Thuật Số (DR)',
-      category: 'CHẨN ĐOÁN HÌNH ẢNH',
-      price: 150000,
-      duration: '10 phút',
-      room: 'Phòng X-Quang Kỹ Thuật Số',
-      icon: 'xray',
-      description: 'Hình ảnh phổi, bóng tim và lồng ngực kỹ thuật số độ phân giải cao, liều tia thấp.',
-    },
-    {
-      code: 'XN-CBC24',
-      name: 'Tổng Phân Tích Tế Bào Máu (CBC 24)',
-      category: 'XÉT NGHIỆM',
-      price: 120000,
-      duration: '30 phút',
-      room: 'Phòng Xét Nghiệm Trung Tâm',
-      icon: 'flask',
-      description: 'Đánh giá thiếu máu, tình trạng viêm nhiễm, tiểu cầu và các chỉ số máu cơ bản.',
-    },
-  ];
-
-  publicDoctors: PublicDoctor[] = [
-    {
-      id: 'doc-01',
-      name: 'TS.BS Trần Minh Hoàng',
-      title: 'Tiến sĩ Y khoa • Trưởng khoa',
-      specialty: 'Khoa Tim Mạch',
-      room: 'Phòng khám Nội 101',
-      scheduleDays: 'Thứ 2 – Thứ 7 (Ca Sáng & Chiều)',
-      experience: '22 năm kinh nghiệm',
-    },
-    {
-      id: 'doc-02',
-      name: 'ThS.BS Nguyễn Thị Mai Lan',
-      title: 'Thạc sĩ Bác sĩ Nội trú',
-      specialty: 'Khoa Nội Tổng Quát',
-      room: 'Phòng khám Nội 102',
-      scheduleDays: 'Thứ 2 – Chủ Nhật (Ca Sáng)',
-      experience: '14 năm kinh nghiệm',
-    },
-    {
-      id: 'doc-03',
-      name: 'BS.CKI Lê Quốc Hưng',
-      title: 'Bác sĩ Chuyên khoa I',
-      specialty: 'Khoa Tiêu Hóa - Gan Mật',
-      room: 'Phòng khám Nội 103',
-      scheduleDays: 'Thứ 2 – Thứ 6 (Ca Sáng)',
-      experience: '16 năm kinh nghiệm',
-    },
-  ];
+  publicServices = signal<PublicService[]>([]);
+  publicDoctors = signal<PublicDoctor[]>([]);
 
   filteredPublicServices = computed(() => {
-    let list = this.publicServices;
+    let list = this.publicServices();
     const cat = this.selectedServiceCategory();
     if (cat !== 'ALL') {
       list = list.filter((s) => s.category === cat);
@@ -3578,8 +3541,8 @@ export class LandingHomeComponent implements AfterViewInit {
   }
 
   getCategoryCount(catKey: string): number {
-    if (catKey === 'ALL') return this.publicServices.length;
-    return this.publicServices.filter((s) => s.category === catKey).length;
+    if (catKey === 'ALL') return this.publicServices().length;
+    return this.publicServices().filter((s) => s.category === catKey).length;
   }
 
   getCategoryClass(category: string): string {

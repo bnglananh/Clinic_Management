@@ -102,33 +102,41 @@ docker compose ps
   RETURN a.name AS HoatChat, s.icdCode AS MaBenh, s.name AS TenBenh, r.reason AS LyDo;
   ```
 
-### 4.2. MongoDB Document Store
-Truy cập qua shell trực tiếp trong container:
-```powershell
-docker exec -it clinic-mongodb mongosh clinic_db --eval "db.patients.find().limit(2).pretty()"
-```
-Kiểm tra danh sách hóa đơn viện phí:
-```powershell
-docker exec -it clinic-mongodb mongosh clinic_db --eval "db.bills.find({}, {billCode: 1, patientName: 1, totalAmount: 1, paymentStatus: 1}).limit(5)"
-```
+### 4.2. MongoDB Document Store (**MongoDB Compass**)
+- **Công cụ:** Mở **MongoDB Compass** → kết nối bằng Connection String `mongodb://127.0.0.1:27017/clinic_db` (không cần tài khoản/mật khẩu).
+- Chọn database `clinic_db` → mở các collection (`patients`, `appointments`, `medical_records`, `bills`, `icd10_codes`...) dùng tab **Filter** / **Aggregations**, hoặc mở tab **MONGOSH** ở góc dưới để chạy truy vấn:
+  ```javascript
+  db.patients.find().limit(2)
+  db.bills.find({}, {billCode: 1, patientName: 1, totalAmount: 1, paymentStatus: 1}).limit(5)
+  ```
 
-### 4.3. Redis Key-Value Store
-Kiểm tra kết nối và các key lưu trữ OTP, slot lock, ticket counter:
-```powershell
-docker exec -it clinic-redis redis-cli ping
-# Kết quả: PONG
+### 4.3. Redis Key-Value Store (**Redis Insight**)
+- **Công cụ:** Mở **Redis Insight** → bấm **+ Connect existing database** (hoặc chọn kết nối có sẵn) với Host `127.0.0.1`, Port `6379` (không đặt mật khẩu).
+- Tab **Browser** để xem cây key (`slot:lock:*`, `counter:ticket:*`, `otp:reset:*`, `leaderboard:doctors:*`, `auth:*`) và TTL; tab **Workbench** để chạy lệnh:
+  ```redis
+  PING
+  SCAN 0 MATCH slot:lock:* COUNT 20
+  ZREVRANGE leaderboard:doctors:2026-12 0 4 WITHSCORES
+  ```
 
-docker exec -it clinic-redis redis-cli keys "*"
+### 4.4. Apache Cassandra Columnar Store (**`cqlsh` qua Windows PowerShell**)
+Mở Windows PowerShell và chạy shell `cqlsh` trực tiếp trong container:
+```powershell
+docker exec -it clinic-cassandra cqlsh
 ```
+Sau khi vào dấu nhắc `cqlsh>`, chọn keyspace và thực hiện truy vấn:
+```sql
+USE clinic_keyspace;
 
-### 4.4. Apache Cassandra Columnar Store
-Truy vấn chuỗi thời gian 5 chỉ số sinh tồn của bệnh nhân:
-```powershell
-docker exec -it clinic-cassandra cqlsh -k clinic_keyspace -e "SELECT patient_id, recorded_at, blood_pressure_systolic, blood_pressure_diastolic, heart_rate, temperature FROM patient_vital_signs LIMIT 5;"
-```
-Truy vấn nhật ký kiểm toán y tế bất biến (Audit logs):
-```powershell
-docker exec -it clinic-cassandra cqlsh -k clinic_keyspace -e "SELECT entity_type, entity_id, event_time, actor_name, action FROM audit_logs_by_entity LIMIT 5;"
+SELECT patient_id, recorded_at, heart_rate
+FROM patient_vital_signs
+WHERE patient_id = 'usr-pat-01'
+LIMIT 5;
+
+SELECT toTimestamp(event_id), action_type, actor_id, summary
+FROM audit_logs_by_entity
+WHERE entity_type = 'EMR' AND entity_id = 'REC-01'
+LIMIT 5;
 ```
 
 ---

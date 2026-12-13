@@ -377,7 +377,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
                         <td class="text-right">{{ b.medicineFee | vndCurrency }}</td>
                         <td class="text-right font-bold text-teal">{{ b.totalAmount | vndCurrency }}</td>
                         <td class="text-center">
-                          {{ b.paymentMethod === 'VNPAY' ? 'VNPay' : b.paymentMethod === 'CASH' ? 'Tiền mặt' : '--' }}
+                          {{ b.paymentMethod === 'VIETQR' ? 'VietQR' : b.paymentMethod === 'VNPAY' ? 'VNPay' : b.paymentMethod === 'CASH' ? 'Tiền mặt' : '--' }}
                         </td>
                         <td class="text-center">
                           <span [class.table-tag-success]="b.paymentStatus === 'PAID'" [class.table-tag-warn]="b.paymentStatus === 'UNPAID'">
@@ -1401,7 +1401,7 @@ export class ReceptionBillingComponent {
       totalMedicine += medicine;
       grandTotal += total;
 
-      const methodStr = b.paymentMethod === 'VNPAY' ? 'VNPay' : b.paymentMethod === 'CASH' ? 'Tiền mặt' : 'Chưa thu';
+      const methodStr = b.paymentMethod === 'VIETQR' ? 'VietQR' : b.paymentMethod === 'VNPAY' ? 'VNPay' : b.paymentMethod === 'CASH' ? 'Tiền mặt' : 'Chưa thu';
       const statusStr = b.paymentStatus === 'PAID' ? 'ĐÃ THANH TOÁN' : b.paymentStatus === 'UNPAID' ? 'CHỜ THANH TOÁN' : 'ĐÃ HỦY';
 
       data.push([
@@ -1607,7 +1607,7 @@ export class ReceptionBillingComponent {
               <div class="meta-row"><span>Mã BN:</span> <span>${bill.patientCode}</span></div>
               <div class="meta-row"><span>Phòng khám:</span> <span>${bill.roomName || ''}</span></div>
               <div class="meta-row"><span>Bác sĩ chỉ định:</span> <span>${bill.doctorName || ''}</span></div>
-              <div class="meta-row"><span>Hình thức thanh toán:</span> <strong>${bill.paymentMethod === 'VNPAY' ? 'VNPay' : 'Tiền mặt'}</strong></div>
+              <div class="meta-row"><span>Hình thức thanh toán:</span> <strong>${bill.paymentMethod === 'VIETQR' ? 'VietQR' : bill.paymentMethod === 'VNPAY' ? 'VNPay' : 'Tiền mặt'}</strong></div>
               <div class="meta-row"><span>Thu ngân tiếp nhận:</span> <span>${bill.cashierName || this.currentCashierName()}</span></div>
             </div>
             <table>

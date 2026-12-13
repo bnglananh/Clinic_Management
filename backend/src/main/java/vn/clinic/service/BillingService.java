@@ -18,6 +18,10 @@ public interface BillingService {
 
     VnPayUrlResponseDto createVnPayPaymentUrl(String billId, String clientIp);
 
+    VietQrResponseDto createVietQr(String billId);
+
+    BillDto confirmVietQrPayment(String billId, ConfirmVietQrRequest request);
+
     default String signSimulatorQuery(Map<String, String> vnpParams) {
         return "";
     }

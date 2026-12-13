@@ -1,0 +1,8 @@
+[
+    {
+        "name": "Smart Clinic Cassandra",
+        "contactPoints": ["127.0.0.1"],
+        "localDataCenter": "datacenter1",
+        "keyspace": "clinic_keyspace"
+    }
+]

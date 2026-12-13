@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Bill, PaymentMethod } from '../../../core/models/billing.model';
+import { Bill, PaymentMethod, VietQrResponse } from '../../../core/models/billing.model';
 import { BillingService } from '../../../core/services/billing.service';
 import { VndCurrencyPipe } from '../../pipes/vnd-currency.pipe';
 import { ViDatePipe } from '../../pipes/vi-date.pipe';
@@ -125,15 +125,15 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
               <button
                 type="button"
                 class="method-btn"
-                [class.active]="selectedMethod() === 'VNPAY'"
-                (click)="selectedMethod.set('VNPAY')"
+                [class.active]="selectedMethod() === 'VIETQR'"
+                (click)="selectVietQr()"
               >
                 <span class="m-icon">
                   <app-clinic-icon name="credit-card" [size]="20" color="#0E4A55"></app-clinic-icon>
                 </span>
                 <div class="m-text">
-                  <span class="m-title">VNPay</span>
-                  <span class="m-sub">Thẻ ATM / QR / Ví VNPay</span>
+                  <span class="m-title">Chuyển khoản QR</span>
+                  <span class="m-sub">Vietcombank · VietQR</span>
                 </div>
               </button>
             </div>
@@ -176,20 +176,25 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
               </div>
             }
 
-            <!-- VNPay Flow Panel -->
-            @if (selectedMethod() === 'VNPAY') {
+            <!-- VietQR transfer panel -->
+            @if (selectedMethod() === 'VIETQR') {
               <div class="qr-flow-container">
                 <div class="qr-box">
+                  @if (vietQr()) {
+                    <img class="vietqr-image" [src]="vietQr()!.qrImageUrl" alt="Mã QR chuyển khoản Vietcombank" />
+                  } @else {
+                    <p>Đang tạo mã QR...</p>
+                  }
                   <div class="qr-desc">
-                    <p class="qr-bank font-bold">Cổng thanh toán điện tử VNPay</p>
-                    <p class="qr-acc">Mã hóa đơn: <strong>{{ bill.billCode }}</strong></p>
+                    <p class="qr-bank font-bold">Vietcombank</p>
+                    <p class="qr-acc">Số tài khoản: <strong>{{ vietQr()?.accountNumber || '—' }}</strong></p>
                     <p class="qr-name">Số tiền: <strong>{{ bill.totalAmount | vndCurrency }}</strong></p>
-                    <p class="qr-syntax">Hỗ trợ: <strong>Thẻ ATM nội địa, VNPAY-QR, Visa/Mastercard</strong></p>
+                    <p class="qr-syntax">Nội dung chuyển khoản: <strong>{{ bill.billCode }}</strong></p>
                   </div>
                 </div>
                 <div class="qr-notice">
                   <app-clinic-icon name="alert-triangle" [size]="14" color="#7A571B"></app-clinic-icon>
-                  <span>Hệ thống sẽ chuyển hướng sang cổng VNPay và tự động cập nhật trạng thái hóa đơn sau khi hoàn tất.</span>
+                  <span>Quét QR để chuyển khoản. Thu ngân cần đối soát giao dịch trên tài khoản trước khi xác nhận hóa đơn đã thanh toán.</span>
                 </div>
               </div>
             }
@@ -199,7 +204,7 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
               <button
                 type="button"
                 class="confirm-pay-btn"
-                [disabled]="isProcessing() || (selectedMethod() === 'CASH' && cashChange() < 0)"
+                [disabled]="isProcessing() || (selectedMethod() === 'CASH' && cashChange() < 0) || (selectedMethod() === 'VIETQR' && !vietQr())"
                 (click)="onConfirmPayment()"
               >
                 @if (isProcessing()) {
@@ -207,9 +212,11 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
                 } @else if (selectedMethod() === 'CASH') {
                   <app-clinic-icon name="check" [size]="16"></app-clinic-icon>
                   <span>Xác nhận đã thu đủ tiền mặt ({{ bill.totalAmount | vndCurrency }})</span>
+                } @else if (selectedMethod() === 'VIETQR') {
+                  <app-clinic-icon name="check" [size]="16"></app-clinic-icon>
+                  <span>Xác nhận đã đối soát chuyển khoản</span>
                 } @else {
-                  <app-clinic-icon name="credit-card" [size]="16"></app-clinic-icon>
-                  <span>Chuyển đến cổng thanh toán VNPay ({{ bill.totalAmount | vndCurrency }})</span>
+                  <span>Chuyển đến cổng thanh toán</span>
                 }
               </button>
             </div>
@@ -231,6 +238,8 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
         justify-content: center;
         padding: 24px;
       }
+
+      .vietqr-image { display: block; width: 220px; height: 220px; object-fit: contain; margin: 0 auto 16px; }
 
       .payment-modal-card {
         width: 100%;
@@ -686,12 +695,19 @@ export class PaymentPanelComponent {
   @Output() paymentSuccess = new EventEmitter<Bill>();
   @Output() close = new EventEmitter<void>();
 
-  selectedMethod = signal<PaymentMethod>('CASH');
+  selectedMethod = signal<PaymentMethod | 'VIETQR'>('CASH');
+  vietQr = signal<VietQrResponse | null>(null);
   cashReceived = 0;
   isProcessing = signal<boolean>(false);
 
   ngOnInit(): void {
     this.cashReceived = this.bill.totalAmount;
+  }
+
+  selectVietQr(): void {
+    this.selectedMethod.set('VIETQR');
+    if (this.vietQr()) return;
+    this.billingService.createVietQr(this.bill.id).subscribe({ next: (qr) => this.vietQr.set(qr) });
   }
 
   cashChange = computed(() => {
@@ -722,15 +738,10 @@ export class PaymentPanelComponent {
   onConfirmPayment(): void {
     this.isProcessing.set(true);
 
-    if (this.selectedMethod() === 'VNPAY') {
-      this.billingService.createVnPayUrl(this.bill.id).subscribe({
-        next: (res) => {
-          this.isProcessing.set(false);
-          window.location.href = res.paymentUrl;
-        },
-        error: () => {
-          this.isProcessing.set(false);
-        },
+    if (this.selectedMethod() === 'VIETQR') {
+      this.billingService.confirmVietQrPayment(this.bill.id).subscribe({
+        next: (updated) => { this.isProcessing.set(false); this.paymentSuccess.emit(updated); },
+        error: () => this.isProcessing.set(false),
       });
       return;
     }

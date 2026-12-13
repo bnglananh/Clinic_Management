@@ -156,6 +156,30 @@ class BillingServiceTest {
     }
 
     @Test
+    @DisplayName("Tạo QR VietQR đúng tài khoản, số tiền và mã hóa đơn")
+    void testCreateVietQr() {
+        VietQrResponseDto qr = billingService.createVietQr("bill-001");
+        assertEquals("VCB", qr.getBankCode());
+        assertEquals("1040394574", qr.getAccountNumber());
+        assertEquals("HD-2026-0041", qr.getDescription());
+        assertTrue(qr.getQrImageUrl().contains("amount=1020000"));
+        assertTrue(qr.getQrImageUrl().contains("addInfo=HD-2026-0041"));
+        assertEquals(PaymentStatus.PENDING_CONFIRMATION, billingService.getBillById("bill-001").getPaymentStatus());
+        assertEquals(PaymentMethod.VIETQR, billingService.getBillById("bill-001").getPaymentMethod());
+    }
+
+    @Test
+    @DisplayName("Thu ngân xác nhận VietQR sau đối soát và ghi phương thức thanh toán")
+    void testConfirmVietQrPayment() {
+        BillDto paid = billingService.confirmVietQrPayment("bill-001", ConfirmVietQrRequest.builder()
+                .cashierName("Thu ngân test").vietQrReference("VCB123456").build());
+        assertEquals(PaymentStatus.PAID, paid.getPaymentStatus());
+        assertEquals(PaymentMethod.VIETQR, paid.getPaymentMethod());
+        assertTrue(paid.isStockDeducted());
+        verify(pharmacyService, times(1)).batchDeductStock(any());
+    }
+
+    @Test
     @DisplayName("UC013 & UC021: Xử lý kết quả trả về VNPay thành công (00) và trừ kho thuốc tự động")
     void testHandleVnPayReturn_SuccessAndTriggersStockDeduction() {
         java.util.Map<String, String> params = java.util.Map.of(

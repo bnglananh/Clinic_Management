@@ -25,7 +25,7 @@ Dự án gồm các thành phần hoàn chỉnh phối hợp chặt chẽ:
 
 - **Frontend (`/frontend`)**: Xây dựng bằng **Angular (v22+)**, giao diện **NG-ZORRO (Ant Design)** chuẩn Luxury Healthcare Palette (Deep Teal, Champagne Gold, Sage, Burgundy, Ink Slate, Ivory). Quản lý phản ứng với **Signals**, hỗ trợ đầy đủ 4 phân hệ vai trò, màn hình sảnh TV xếp hàng tự động, xuất tệp Excel (.xlsx) sổ thu ngân nguyên bản và trang chi tiết dịch vụ.
   - *Tình trạng*: **100% Build thành công** với hơn 25 Lazy Chunks tối ưu hóa tải trang.
-- **Backend (`/backend`)**: Xây dựng bằng **Java Spring Boot (Java 17 LTS)**, bảo mật Spring Security (Stateless, CORS enabled), kiến trúc phân lớp sạch (Clean Layered Architecture), kiểm soát nghiêm ngặt 28 Business Rules (BR-01 đến BR-28).
+- **Backend (`/backend`)**: Xây dựng bằng **Java Spring Boot (Java 21 LTS)**, bảo mật Spring Security (Stateless, CORS enabled), kiến trúc phân lớp sạch (Clean Layered Architecture), kiểm soát nghiêm ngặt 28 Business Rules (BR-01 đến BR-28).
   - *Tình trạng*: **Hoàn thành 14 Controllers, 14 Services**, bộ kiểm thử tự động đạt **141/141 Tests PASS (100%)**.
 - **Cơ sở dữ liệu đa mô hình NoSQL (`/database`)**: Thiết kế theo triết lý **Polyglot Persistence**:
   - **MongoDB v7.0**: Bệnh án EMR bán cấu trúc, Hồ sơ bệnh nhân, Danh mục dược, Hóa đơn viện phí.
@@ -42,7 +42,7 @@ Trước khi chạy dự án, hãy đảm bảo máy tính đã cài đặt các
 | Thành phần | Yêu cầu phiên bản | Kiểm tra bằng lệnh | Ghi chú |
 |---|---|---|---|
 | **Docker Desktop** | Bản mới nhất (v25+ / v28+) | `docker --version`<br>`docker compose version` | Bắt buộc bật Docker Desktop trước khi khởi động cụm CSDL |
-| **Java JDK** | Java 17 LTS (khuyến nghị JDK 17) | `java -version` | Đường dẫn ví dụ: `C:\Program Files\Java\jdk-17` |
+| **Java JDK** | Java 21 LTS (khuyến nghị JDK 21) | `java -version` | Đường dẫn ví dụ: `C:\Program Files\Java\jdk-21` |
 | **Node.js** | v18.x, v20.x hoặc v22.x+ | `node -v` | Khuyến nghị bản LTS |
 | **npm** | v9.x, v10.x hoặc v11.x | `npm -v` | Đi kèm với Node.js |
 | **Git** | Bản mới nhất | `git --version` | Quản lý mã nguồn |
@@ -107,22 +107,23 @@ Backend được quản lý bởi Maven Wrapper (`mvnw` / `mvnw.cmd`), mặc đ�
 cd backend
 ```
 
-### Bước 2: Thiết lập biến môi trường JDK 17
-> ⚠️ **Lưu ý**: Nếu lệnh `java -version` mặc định của Windows trả về Java 8, bạn bắt buộc phải trỏ phiên Terminal hiện tại sang JDK 17 trước khi chạy:
+### Bước 2: Thiết lập biến môi trường JDK 21
+> ⚠️ **Lưu ý**: Backend và Maven tests cần dùng JDK 21. Nếu `JRE_HOME` đang trỏ sang phiên bản khác, hãy xóa biến đó trong terminal hiện tại:
 
 - **Trên Windows (PowerShell)**:
   ```powershell
-  $env:JAVA_HOME = "C:\Program Files\Java\jdk-17"
+  $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"
+  Remove-Item Env:JRE_HOME -ErrorAction SilentlyContinue
   $env:Path = "$env:JAVA_HOME\bin;" + $env:Path
   ```
 - **Trên Windows (Command Prompt - CMD)**:
   ```cmd
-  set JAVA_HOME=C:\Program Files\Java\jdk-17
+  set JAVA_HOME=C:\Program Files\Java\jdk-21
   set PATH=%JAVA_HOME%\bin;%PATH%
   ```
 - **Trên macOS / Linux**:
   ```bash
-  export JAVA_HOME=/path/to/your/jdk-17
+  export JAVA_HOME=/path/to/your/jdk-21
   export PATH=$JAVA_HOME/bin:$PATH
   ```
 
@@ -270,7 +271,7 @@ Tầng Backend đã triển khai toàn diện **14 REST Controllers** bao phủ 
 ```
 clinic-management/
 ├── docker-compose.yml             # Cấu hình cụm 4 NoSQL (MongoDB, Redis, Cassandra, Neo4j)
-├── backend/                       # Mã nguồn Spring Boot REST API (Java 17)
+├── backend/                       # Mã nguồn Spring Boot REST API (Java 21)
 │   ├── src/main/java/vn/clinic/   # 14 Controllers, 14 Services, Repositories NoSQL, Store Cassandra/Redis/Neo4j
 │   ├── src/main/resources/        # application.properties (clinic.storage=nosql)
 │   ├── src/test/java/vn/clinic/   # 141 Unit & Integration Tests (100% PASS)
@@ -309,11 +310,12 @@ clinic-management/
 - **Nguyên nhân**: Cassandra và Neo4j chạy máy ảo Java JVM nên cần từ 30 đến 60 giây để khởi động xong. Nếu bạn chạy Backend quá sớm khi database chưa sẵn sàng thì sẽ bị từ chối kết nối.
 - **Khắc phục**: Chạy lệnh `docker compose ps` để kiểm tra. Khi thấy cả 4 container chính (`clinic-mongodb`, `clinic-redis`, `clinic-cassandra`, `clinic-neo4j`) đều ở trạng thái `healthy`, bạn mới chạy Backend.
 
-### 3. Backend báo lỗi phiên bản Java (`Unsupported class file major version` hoặc `release version 17 not supported`)
-- **Nguyên nhân**: Hệ thống nhận diện Java 8 hoặc phiên bản không phải JDK 17 trong `PATH`.
+### 3. Backend báo lỗi phiên bản Java (`Unsupported class file major version` hoặc `release version 21 not supported`)
+- **Nguyên nhân**: Hệ thống nhận diện Java 8 hoặc phiên bản không phải JDK 21 trong `PATH`.
 - **Khắc phục**: Gán biến môi trường `JAVA_HOME` và cập nhật `Path` trước khi chạy lệnh:
   ```powershell
-  $env:JAVA_HOME = "C:\Program Files\Java\jdk-17"
+  $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"
+  Remove-Item Env:JRE_HOME -ErrorAction SilentlyContinue
   $env:Path = "$env:JAVA_HOME\bin;" + $env:Path
   .\mvnw.cmd spring-boot:run
   ```

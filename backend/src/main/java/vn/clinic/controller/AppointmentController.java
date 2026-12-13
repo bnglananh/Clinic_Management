@@ -136,4 +136,22 @@ public class AppointmentController {
         return ResponseEntity.ok(ApiResponse.success(
                 appointmentService.getDoctorLeaderboard(month, limit), "Bảng xếp hạng bác sĩ theo lượt đặt lịch"));
     }
+
+    /** Danh sách bác sĩ khám lâm sàng từ MongoDB (phục vụ đặt lịch & trang công khai). */
+    @GetMapping("/doctors")
+    public ResponseEntity<ApiResponse<List<BookingDoctorDto>>> getBookingDoctors() {
+        return ResponseEntity.ok(ApiResponse.success(
+                appointmentService.getBookingDoctors(), "Lấy danh sách bác sĩ khám bệnh thành công"));
+    }
+
+    /** Danh sách khung giờ 15 phút kèm trạng thái trống/đã đặt/đang giữ chỗ từ MongoDB + Redis. */
+    @GetMapping("/slots")
+    public ResponseEntity<ApiResponse<List<TimeSlotAvailabilityDto>>> getAvailableSlots(
+            @RequestParam String doctorId,
+            @RequestParam String date,
+            @RequestParam(required = false) String ownerId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                appointmentService.getAvailableSlots(doctorId, date, ownerId),
+                "Lấy danh sách khung giờ 15 phút thành công"));
+    }
 }

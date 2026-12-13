@@ -1,7 +1,7 @@
 import { Injectable, signal, computed, inject, effect } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, ReplaySubject, of, catchError, map, switchMap, tap, throwError } from 'rxjs';
-import { Bill, PaymentMethod, PaymentStatus, VnPayUrlResponse } from '../models/billing.model';
+import { Bill, PaymentMethod, PaymentStatus, VnPayUrlResponse, VietQrResponse } from '../models/billing.model';
 import { ApiResponse, unwrap } from './api';
 import { AuthService, apiErrorMessage } from './auth.service';
 
@@ -90,6 +90,22 @@ export class BillingService {
   createVnPayUrl(billId: string): Observable<VnPayUrlResponse> {
     return unwrap(this.http.post<ApiResponse<VnPayUrlResponse>>(`/api/billing/${billId}/vnpay`, {})).pipe(
       catchError((err) => throwError(() => new Error(apiErrorMessage(err, 'Không thể tạo liên kết VNPay.'))))
+    );
+  }
+
+  createVietQr(billId: string): Observable<VietQrResponse> {
+    return unwrap(this.http.post<ApiResponse<VietQrResponse>>(`/api/billing/${billId}/vietqr`, {})).pipe(
+      catchError((err) => throwError(() => new Error(apiErrorMessage(err, 'Không thể tạo mã QR VietQR.'))))
+    );
+  }
+
+  confirmVietQrPayment(billId: string, reference?: string): Observable<Bill> {
+    return unwrap(this.http.post<ApiResponse<Bill>>(`/api/billing/${billId}/vietqr/confirm`, {
+      vietQrReference: reference,
+      cashierName: this.auth.currentUser()?.fullName,
+    })).pipe(
+      tap((bill) => this.billsSignal.update((list) => list.map((item) => item.id === bill.id ? bill : item))),
+      catchError((err) => throwError(() => new Error(apiErrorMessage(err, 'Không thể xác nhận thanh toán VietQR.'))))
     );
   }
 

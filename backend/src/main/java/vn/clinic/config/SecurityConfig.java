@@ -46,7 +46,8 @@ public class SecurityConfig {
                                 "/api/auth/verify-otp", "/api/auth/reset-password", "/api/auth/register").permitAll()
                         // Sảnh chờ chỉ cần số liệu tổng hợp; danh sách hàng đợi có họ tên, SĐT nên không công khai
                         .requestMatchers(HttpMethod.GET, "/api/queue/summary", "/api/queue/board", "/api/queue/stream",
-                                "/api/admin/services/**", "/api/admin/schedules/**", "/api/appointments/leaderboard/**").permitAll()
+                                "/api/admin/services/**", "/api/admin/schedules/**",
+                                "/api/appointments/leaderboard/**", "/api/appointments/doctors", "/api/appointments/slots").permitAll()
 
                         // Quản trị
                         .requestMatchers(HttpMethod.GET, "/api/admin/pharmacy/drugs/**").hasAnyRole(ADMIN, DOCTOR)
