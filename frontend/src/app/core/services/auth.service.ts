@@ -56,9 +56,16 @@ export class AuthService {
   private router = inject(Router);
 
   private currentUserSignal = signal<User | null>(this.read<User>(USER_KEY));
-  private tokenSignal = signal<string | null>(localStorage.getItem(TOKEN_KEY));
-  private refreshTokenSignal = signal<string | null>(localStorage.getItem(REFRESH_TOKEN_KEY));
+  private tokenSignal = signal<string | null>(sessionStorage.getItem(TOKEN_KEY));
+  private refreshTokenSignal = signal<string | null>(sessionStorage.getItem(REFRESH_TOKEN_KEY));
   private refreshInFlight$: Observable<string> | null = null;
+
+  constructor() {
+    // Dọn phiên lưu cũ trong localStorage để lần mở ứng dụng mới luôn ở trạng thái chưa đăng nhập
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(REFRESH_TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+  }
 
   public readonly currentUser = this.currentUserSignal.asReadonly();
   public readonly token = this.tokenSignal.asReadonly();
@@ -159,7 +166,7 @@ export class AuthService {
     if (current) {
       const updated = { ...current, ...updates };
       this.currentUserSignal.set(updated);
-      localStorage.setItem(USER_KEY, JSON.stringify(updated));
+      sessionStorage.setItem(USER_KEY, JSON.stringify(updated));
     }
   }
 
@@ -226,18 +233,21 @@ export class AuthService {
   // ---------------------------------------------------------------------
 
   private startSession(res: LoginResponseDto): User {
-    localStorage.setItem(TOKEN_KEY, res.accessToken);
+    sessionStorage.setItem(TOKEN_KEY, res.accessToken);
     if (res.refreshToken) {
-      localStorage.setItem(REFRESH_TOKEN_KEY, res.refreshToken);
+      sessionStorage.setItem(REFRESH_TOKEN_KEY, res.refreshToken);
       this.refreshTokenSignal.set(res.refreshToken);
     }
-    localStorage.setItem(USER_KEY, JSON.stringify(res.user));
+    sessionStorage.setItem(USER_KEY, JSON.stringify(res.user));
     this.tokenSignal.set(res.accessToken);
     this.currentUserSignal.set(res.user);
     return res.user;
   }
 
   private clearSession(): void {
+    sessionStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(REFRESH_TOKEN_KEY);
+    sessionStorage.removeItem(USER_KEY);
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(REFRESH_TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
@@ -265,7 +275,7 @@ export class AuthService {
 
   private read<T>(key: string): T | null {
     try {
-      const raw = localStorage.getItem(key);
+      const raw = sessionStorage.getItem(key);
       return raw ? (JSON.parse(raw) as T) : null;
     } catch {
       return null;

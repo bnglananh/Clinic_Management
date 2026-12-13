@@ -43,6 +43,8 @@ for f in database/mongodb/seed/*.json; do
 done
 docker exec clinic-mongodb mongosh clinic_db --quiet --eval "db.getCollection('cassandra_outbox').deleteMany({})" > /dev/null
 echo "    cassandra_outbox: $(docker exec clinic-mongodb mongosh clinic_db --quiet --eval "db.getCollection('cassandra_outbox').countDocuments()")"
+docker exec clinic-mongodb mongosh clinic_db --quiet --eval "db.getCollection('counters').deleteMany({})" > /dev/null
+echo "    counters: $(docker exec clinic-mongodb mongosh clinic_db --quiet --eval "db.getCollection('counters').countDocuments()")"
 
 echo "==> Cassandra"
 for t in patient_vital_signs audit_logs_by_entity audit_logs_by_actor audit_logs_by_action; do

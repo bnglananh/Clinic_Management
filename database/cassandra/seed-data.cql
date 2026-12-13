@@ -106,11 +106,11 @@ APPLY BATCH;
 
 BEGIN BATCH
   INSERT INTO audit_logs_by_entity (entity_type, entity_id, event_id, action_type, actor_id, actor_role, action_time, summary, client_ip)
-  VALUES ('BILL', 'bill-002', 6c314400-e2fc-11f1-b566-fa22727c311f, 'PAY_VNPAY', 'huong.pham', 'RECEPTIONIST', '2026-11-18 10:02:00+0700', 'Thanh toán VNPay HD-2026-0108: 871.000đ (NCB)', '10.0.0.21');
+  VALUES ('BILL', 'bill-002', 6c314400-e2fc-11f1-b566-fa22727c311f, 'PAY_VIETQR', 'huong.pham', 'RECEPTIONIST', '2026-11-18 10:02:00+0700', 'Thanh toán VietQR HD-2026-0108: 871.000đ (NCB)', '10.0.0.21');
   INSERT INTO audit_logs_by_actor (actor_id, log_date, event_id, actor_role, entity_type, entity_id, action_type, action_time, summary, client_ip)
-  VALUES ('huong.pham', '2026-11-18', 6c314400-e2fc-11f1-b566-fa22727c311f, 'RECEPTIONIST', 'BILL', 'bill-002', 'PAY_VNPAY', '2026-11-18 10:02:00+0700', 'Thanh toán VNPay HD-2026-0108: 871.000đ (NCB)', '10.0.0.21');
+  VALUES ('huong.pham', '2026-11-18', 6c314400-e2fc-11f1-b566-fa22727c311f, 'RECEPTIONIST', 'BILL', 'bill-002', 'PAY_VIETQR', '2026-11-18 10:02:00+0700', 'Thanh toán VietQR HD-2026-0108: 871.000đ (NCB)', '10.0.0.21');
   INSERT INTO audit_logs_by_action (action_type, log_date, event_id, actor_id, actor_role, entity_type, entity_id, action_time, summary, client_ip)
-  VALUES ('PAY_VNPAY', '2026-11-18', 6c314400-e2fc-11f1-b566-fa22727c311f, 'huong.pham', 'RECEPTIONIST', 'BILL', 'bill-002', '2026-11-18 10:02:00+0700', 'Thanh toán VNPay HD-2026-0108: 871.000đ (NCB)', '10.0.0.21');
+  VALUES ('PAY_VIETQR', '2026-11-18', 6c314400-e2fc-11f1-b566-fa22727c311f, 'huong.pham', 'RECEPTIONIST', 'BILL', 'bill-002', '2026-11-18 10:02:00+0700', 'Thanh toán VietQR HD-2026-0108: 871.000đ (NCB)', '10.0.0.21');
 APPLY BATCH;
 
 BEGIN BATCH
@@ -133,11 +133,11 @@ APPLY BATCH;
 
 BEGIN BATCH
   INSERT INTO audit_logs_by_entity (entity_type, entity_id, event_id, action_type, actor_id, actor_role, action_time, summary, client_ip)
-  VALUES ('BILL', 'bill-003', 9f0e4000-e494-11f1-b698-830b473d0ab8, 'PAY_VNPAY', 'letan', 'RECEPTIONIST', '2026-11-20 10:44:00+0700', 'Thanh toán VNPay HD-2026-0112: 721.000đ (VIETCOMBANK)', '10.0.0.21');
+  VALUES ('BILL', 'bill-003', 9f0e4000-e494-11f1-b698-830b473d0ab8, 'PAY_VIETQR', 'letan', 'RECEPTIONIST', '2026-11-20 10:44:00+0700', 'Thanh toán VietQR HD-2026-0112: 721.000đ (VIETCOMBANK)', '10.0.0.21');
   INSERT INTO audit_logs_by_actor (actor_id, log_date, event_id, actor_role, entity_type, entity_id, action_type, action_time, summary, client_ip)
-  VALUES ('letan', '2026-11-20', 9f0e4000-e494-11f1-b698-830b473d0ab8, 'RECEPTIONIST', 'BILL', 'bill-003', 'PAY_VNPAY', '2026-11-20 10:44:00+0700', 'Thanh toán VNPay HD-2026-0112: 721.000đ (VIETCOMBANK)', '10.0.0.21');
+  VALUES ('letan', '2026-11-20', 9f0e4000-e494-11f1-b698-830b473d0ab8, 'RECEPTIONIST', 'BILL', 'bill-003', 'PAY_VIETQR', '2026-11-20 10:44:00+0700', 'Thanh toán VietQR HD-2026-0112: 721.000đ (VIETCOMBANK)', '10.0.0.21');
   INSERT INTO audit_logs_by_action (action_type, log_date, event_id, actor_id, actor_role, entity_type, entity_id, action_time, summary, client_ip)
-  VALUES ('PAY_VNPAY', '2026-11-20', 9f0e4000-e494-11f1-b698-830b473d0ab8, 'letan', 'RECEPTIONIST', 'BILL', 'bill-003', '2026-11-20 10:44:00+0700', 'Thanh toán VNPay HD-2026-0112: 721.000đ (VIETCOMBANK)', '10.0.0.21');
+  VALUES ('PAY_VIETQR', '2026-11-20', 9f0e4000-e494-11f1-b698-830b473d0ab8, 'letan', 'RECEPTIONIST', 'BILL', 'bill-003', '2026-11-20 10:44:00+0700', 'Thanh toán VietQR HD-2026-0112: 721.000đ (VIETCOMBANK)', '10.0.0.21');
 APPLY BATCH;
 
 BEGIN BATCH
@@ -252,9 +252,9 @@ INSERT INTO patient_vital_signs (patient_id, recorded_at, visit_id, record_id, d
 INSERT INTO patient_vital_signs (patient_id, recorded_at, visit_id, record_id, doctor_name, blood_pressure_systolic, blood_pressure_diastolic, heart_rate, temperature, weight_kg, height_cm, bmi, spo2) VALUES ('usr-pat-02', '2026-08-31 09:15:00+0700', 'VISIT-H-119', 'REC-H29', 'TS.BS Trần Minh Hoàng', 134, 76, 71, 36.4, 57.0, 165.0, 20.9, 98.0);
 INSERT INTO patient_vital_signs (patient_id, recorded_at, visit_id, record_id, doctor_name, blood_pressure_systolic, blood_pressure_diastolic, heart_rate, temperature, weight_kg, height_cm, bmi, spo2) VALUES ('p-003', '2026-08-26 09:15:00+0700', 'VISIT-H-120', 'REC-H30', 'TS.BS Trần Minh Hoàng', 135, 77, 72, 36.5, 58.0, 166.0, 21.0, 98.0);
 BEGIN BATCH
-  INSERT INTO audit_logs_by_entity (entity_type, entity_id, event_id, action_type, actor_id, actor_role, action_time, summary, client_ip) VALUES ('BILL', 'bill-001', 02bcdf9e-f3a2-11f1-8065-112233445501, 'PAY_VNPAY', 'letan', 'RECEPTIONIST', '2026-12-04 09:11:00+0700', 'Ghi nhận kiểm toán PAY_VNPAY cho BILL bill-001', '10.0.0.21');
-  INSERT INTO audit_logs_by_actor (actor_id, log_date, event_id, actor_role, entity_type, entity_id, action_type, action_time, summary, client_ip) VALUES ('letan', '2026-12-04', 02bcdf9e-f3a2-11f1-8065-112233445501, 'RECEPTIONIST', 'BILL', 'bill-001', 'PAY_VNPAY', '2026-12-04 09:11:00+0700', 'Ghi nhận kiểm toán PAY_VNPAY cho BILL bill-001', '10.0.0.21');
-  INSERT INTO audit_logs_by_action (action_type, log_date, event_id, actor_id, actor_role, entity_type, entity_id, action_time, summary, client_ip) VALUES ('PAY_VNPAY', '2026-12-04', 02bcdf9e-f3a2-11f1-8065-112233445501, 'letan', 'RECEPTIONIST', 'BILL', 'bill-001', '2026-12-04 09:11:00+0700', 'Ghi nhận kiểm toán PAY_VNPAY cho BILL bill-001', '10.0.0.21');
+  INSERT INTO audit_logs_by_entity (entity_type, entity_id, event_id, action_type, actor_id, actor_role, action_time, summary, client_ip) VALUES ('BILL', 'bill-001', 02bcdf9e-f3a2-11f1-8065-112233445501, 'PAY_VIETQR', 'letan', 'RECEPTIONIST', '2026-12-04 09:11:00+0700', 'Ghi nhận kiểm toán PAY_VIETQR cho BILL bill-001', '10.0.0.21');
+  INSERT INTO audit_logs_by_actor (actor_id, log_date, event_id, actor_role, entity_type, entity_id, action_type, action_time, summary, client_ip) VALUES ('letan', '2026-12-04', 02bcdf9e-f3a2-11f1-8065-112233445501, 'RECEPTIONIST', 'BILL', 'bill-001', 'PAY_VIETQR', '2026-12-04 09:11:00+0700', 'Ghi nhận kiểm toán PAY_VIETQR cho BILL bill-001', '10.0.0.21');
+  INSERT INTO audit_logs_by_action (action_type, log_date, event_id, actor_id, actor_role, entity_type, entity_id, action_time, summary, client_ip) VALUES ('PAY_VIETQR', '2026-12-04', 02bcdf9e-f3a2-11f1-8065-112233445501, 'letan', 'RECEPTIONIST', 'BILL', 'bill-001', '2026-12-04 09:11:00+0700', 'Ghi nhận kiểm toán PAY_VIETQR cho BILL bill-001', '10.0.0.21');
 APPLY BATCH;
 BEGIN BATCH
   INSERT INTO audit_logs_by_entity (entity_type, entity_id, event_id, action_type, actor_id, actor_role, action_time, summary, client_ip) VALUES ('BILL', 'bill-002', 02bce0c6-f3a2-11f1-8066-112233445502, 'PAY_CASH', 'admin', 'ADMIN', '2026-12-03 10:12:00+0700', 'Ghi nhận kiểm toán PAY_CASH cho BILL bill-002', '10.0.0.21');
@@ -277,9 +277,9 @@ BEGIN BATCH
   INSERT INTO audit_logs_by_action (action_type, log_date, event_id, actor_id, actor_role, entity_type, entity_id, action_time, summary, client_ip) VALUES ('LOCK', '2026-12-04', 02bce2cd-f3a2-11f1-8069-112233445505, 'admin', 'ADMIN', 'EMR', 'REC-05', '2026-12-04 13:15:00+0700', 'Ghi nhận kiểm toán LOCK cho EMR REC-05', '10.0.0.21');
 APPLY BATCH;
 BEGIN BATCH
-  INSERT INTO audit_logs_by_entity (entity_type, entity_id, event_id, action_type, actor_id, actor_role, action_time, summary, client_ip) VALUES ('BILL', 'bill-006', 02bce372-f3a2-11f1-806a-112233445506, 'PAY_VNPAY', 'bacsi', 'DOCTOR', '2026-12-03 14:16:00+0700', 'Ghi nhận kiểm toán PAY_VNPAY cho BILL bill-006', '10.0.0.21');
-  INSERT INTO audit_logs_by_actor (actor_id, log_date, event_id, actor_role, entity_type, entity_id, action_type, action_time, summary, client_ip) VALUES ('bacsi', '2026-12-03', 02bce372-f3a2-11f1-806a-112233445506, 'DOCTOR', 'BILL', 'bill-006', 'PAY_VNPAY', '2026-12-03 14:16:00+0700', 'Ghi nhận kiểm toán PAY_VNPAY cho BILL bill-006', '10.0.0.21');
-  INSERT INTO audit_logs_by_action (action_type, log_date, event_id, actor_id, actor_role, entity_type, entity_id, action_time, summary, client_ip) VALUES ('PAY_VNPAY', '2026-12-03', 02bce372-f3a2-11f1-806a-112233445506, 'bacsi', 'DOCTOR', 'BILL', 'bill-006', '2026-12-03 14:16:00+0700', 'Ghi nhận kiểm toán PAY_VNPAY cho BILL bill-006', '10.0.0.21');
+  INSERT INTO audit_logs_by_entity (entity_type, entity_id, event_id, action_type, actor_id, actor_role, action_time, summary, client_ip) VALUES ('BILL', 'bill-006', 02bce372-f3a2-11f1-806a-112233445506, 'PAY_VIETQR', 'bacsi', 'DOCTOR', '2026-12-03 14:16:00+0700', 'Ghi nhận kiểm toán PAY_VIETQR cho BILL bill-006', '10.0.0.21');
+  INSERT INTO audit_logs_by_actor (actor_id, log_date, event_id, actor_role, entity_type, entity_id, action_type, action_time, summary, client_ip) VALUES ('bacsi', '2026-12-03', 02bce372-f3a2-11f1-806a-112233445506, 'DOCTOR', 'BILL', 'bill-006', 'PAY_VIETQR', '2026-12-03 14:16:00+0700', 'Ghi nhận kiểm toán PAY_VIETQR cho BILL bill-006', '10.0.0.21');
+  INSERT INTO audit_logs_by_action (action_type, log_date, event_id, actor_id, actor_role, entity_type, entity_id, action_time, summary, client_ip) VALUES ('PAY_VIETQR', '2026-12-03', 02bce372-f3a2-11f1-806a-112233445506, 'bacsi', 'DOCTOR', 'BILL', 'bill-006', '2026-12-03 14:16:00+0700', 'Ghi nhận kiểm toán PAY_VIETQR cho BILL bill-006', '10.0.0.21');
 APPLY BATCH;
 BEGIN BATCH
   INSERT INTO audit_logs_by_entity (entity_type, entity_id, event_id, action_type, actor_id, actor_role, action_time, summary, client_ip) VALUES ('BILL', 'bill-007', 02bce3ed-f3a2-11f1-806b-112233445507, 'PAY_CASH', 'letan', 'RECEPTIONIST', '2026-12-02 15:17:00+0700', 'Ghi nhận kiểm toán PAY_CASH cho BILL bill-007', '10.0.0.21');
@@ -302,9 +302,9 @@ BEGIN BATCH
   INSERT INTO audit_logs_by_action (action_type, log_date, event_id, actor_id, actor_role, entity_type, entity_id, action_time, summary, client_ip) VALUES ('LOCK', '2026-12-03', 02bce578-f3a2-11f1-806e-11223344550a, 'letan', 'RECEPTIONIST', 'EMR', 'REC-10', '2026-12-03 10:20:00+0700', 'Ghi nhận kiểm toán LOCK cho EMR REC-10', '10.0.0.21');
 APPLY BATCH;
 BEGIN BATCH
-  INSERT INTO audit_logs_by_entity (entity_type, entity_id, event_id, action_type, actor_id, actor_role, action_time, summary, client_ip) VALUES ('BILL', 'bill-011', 02bce5e9-f3a2-11f1-806f-11223344550b, 'PAY_VNPAY', 'admin', 'ADMIN', '2026-12-02 11:21:00+0700', 'Ghi nhận kiểm toán PAY_VNPAY cho BILL bill-011', '10.0.0.21');
-  INSERT INTO audit_logs_by_actor (actor_id, log_date, event_id, actor_role, entity_type, entity_id, action_type, action_time, summary, client_ip) VALUES ('admin', '2026-12-02', 02bce5e9-f3a2-11f1-806f-11223344550b, 'ADMIN', 'BILL', 'bill-011', 'PAY_VNPAY', '2026-12-02 11:21:00+0700', 'Ghi nhận kiểm toán PAY_VNPAY cho BILL bill-011', '10.0.0.21');
-  INSERT INTO audit_logs_by_action (action_type, log_date, event_id, actor_id, actor_role, entity_type, entity_id, action_time, summary, client_ip) VALUES ('PAY_VNPAY', '2026-12-02', 02bce5e9-f3a2-11f1-806f-11223344550b, 'admin', 'ADMIN', 'BILL', 'bill-011', '2026-12-02 11:21:00+0700', 'Ghi nhận kiểm toán PAY_VNPAY cho BILL bill-011', '10.0.0.21');
+  INSERT INTO audit_logs_by_entity (entity_type, entity_id, event_id, action_type, actor_id, actor_role, action_time, summary, client_ip) VALUES ('BILL', 'bill-011', 02bce5e9-f3a2-11f1-806f-11223344550b, 'PAY_VIETQR', 'admin', 'ADMIN', '2026-12-02 11:21:00+0700', 'Ghi nhận kiểm toán PAY_VIETQR cho BILL bill-011', '10.0.0.21');
+  INSERT INTO audit_logs_by_actor (actor_id, log_date, event_id, actor_role, entity_type, entity_id, action_type, action_time, summary, client_ip) VALUES ('admin', '2026-12-02', 02bce5e9-f3a2-11f1-806f-11223344550b, 'ADMIN', 'BILL', 'bill-011', 'PAY_VIETQR', '2026-12-02 11:21:00+0700', 'Ghi nhận kiểm toán PAY_VIETQR cho BILL bill-011', '10.0.0.21');
+  INSERT INTO audit_logs_by_action (action_type, log_date, event_id, actor_id, actor_role, entity_type, entity_id, action_time, summary, client_ip) VALUES ('PAY_VIETQR', '2026-12-02', 02bce5e9-f3a2-11f1-806f-11223344550b, 'admin', 'ADMIN', 'BILL', 'bill-011', '2026-12-02 11:21:00+0700', 'Ghi nhận kiểm toán PAY_VIETQR cho BILL bill-011', '10.0.0.21');
 APPLY BATCH;
 BEGIN BATCH
   INSERT INTO audit_logs_by_entity (entity_type, entity_id, event_id, action_type, actor_id, actor_role, action_time, summary, client_ip) VALUES ('BILL', 'bill-012', 02bce658-f3a2-11f1-8070-11223344550c, 'PAY_CASH', 'bacsi', 'DOCTOR', '2026-12-05 12:22:00+0700', 'Ghi nhận kiểm toán PAY_CASH cho BILL bill-012', '10.0.0.21');
@@ -327,9 +327,9 @@ BEGIN BATCH
   INSERT INTO audit_logs_by_action (action_type, log_date, event_id, actor_id, actor_role, entity_type, entity_id, action_time, summary, client_ip) VALUES ('LOCK', '2026-12-02', 02bce7aa-f3a2-11f1-8073-11223344550f, 'bacsi', 'DOCTOR', 'EMR', 'REC-15', '2026-12-02 15:25:00+0700', 'Ghi nhận kiểm toán LOCK cho EMR REC-15', '10.0.0.21');
 APPLY BATCH;
 BEGIN BATCH
-  INSERT INTO audit_logs_by_entity (entity_type, entity_id, event_id, action_type, actor_id, actor_role, action_time, summary, client_ip) VALUES ('BILL', 'bill-016', 02bce822-f3a2-11f1-8074-112233445510, 'PAY_VNPAY', 'letan', 'RECEPTIONIST', '2026-12-05 08:26:00+0700', 'Ghi nhận kiểm toán PAY_VNPAY cho BILL bill-016', '10.0.0.21');
-  INSERT INTO audit_logs_by_actor (actor_id, log_date, event_id, actor_role, entity_type, entity_id, action_type, action_time, summary, client_ip) VALUES ('letan', '2026-12-05', 02bce822-f3a2-11f1-8074-112233445510, 'RECEPTIONIST', 'BILL', 'bill-016', 'PAY_VNPAY', '2026-12-05 08:26:00+0700', 'Ghi nhận kiểm toán PAY_VNPAY cho BILL bill-016', '10.0.0.21');
-  INSERT INTO audit_logs_by_action (action_type, log_date, event_id, actor_id, actor_role, entity_type, entity_id, action_time, summary, client_ip) VALUES ('PAY_VNPAY', '2026-12-05', 02bce822-f3a2-11f1-8074-112233445510, 'letan', 'RECEPTIONIST', 'BILL', 'bill-016', '2026-12-05 08:26:00+0700', 'Ghi nhận kiểm toán PAY_VNPAY cho BILL bill-016', '10.0.0.21');
+  INSERT INTO audit_logs_by_entity (entity_type, entity_id, event_id, action_type, actor_id, actor_role, action_time, summary, client_ip) VALUES ('BILL', 'bill-016', 02bce822-f3a2-11f1-8074-112233445510, 'PAY_VIETQR', 'letan', 'RECEPTIONIST', '2026-12-05 08:26:00+0700', 'Ghi nhận kiểm toán PAY_VIETQR cho BILL bill-016', '10.0.0.21');
+  INSERT INTO audit_logs_by_actor (actor_id, log_date, event_id, actor_role, entity_type, entity_id, action_type, action_time, summary, client_ip) VALUES ('letan', '2026-12-05', 02bce822-f3a2-11f1-8074-112233445510, 'RECEPTIONIST', 'BILL', 'bill-016', 'PAY_VIETQR', '2026-12-05 08:26:00+0700', 'Ghi nhận kiểm toán PAY_VIETQR cho BILL bill-016', '10.0.0.21');
+  INSERT INTO audit_logs_by_action (action_type, log_date, event_id, actor_id, actor_role, entity_type, entity_id, action_time, summary, client_ip) VALUES ('PAY_VIETQR', '2026-12-05', 02bce822-f3a2-11f1-8074-112233445510, 'letan', 'RECEPTIONIST', 'BILL', 'bill-016', '2026-12-05 08:26:00+0700', 'Ghi nhận kiểm toán PAY_VIETQR cho BILL bill-016', '10.0.0.21');
 APPLY BATCH;
 BEGIN BATCH
   INSERT INTO audit_logs_by_entity (entity_type, entity_id, event_id, action_type, actor_id, actor_role, action_time, summary, client_ip) VALUES ('BILL', 'bill-017', 02bce895-f3a2-11f1-8075-112233445511, 'PAY_CASH', 'admin', 'ADMIN', '2026-12-04 09:27:00+0700', 'Ghi nhận kiểm toán PAY_CASH cho BILL bill-017', '10.0.0.21');

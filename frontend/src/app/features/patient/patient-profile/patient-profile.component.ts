@@ -1792,12 +1792,12 @@ export class PatientProfileComponent implements OnInit {
     this.profileService
       .updateProfile({
         ...formVal,
-        bloodType: current.bloodType,
-        allergies: current.allergies,
-        medicalNotes: current.medicalNotes,
-        emergencyContactName: current.emergencyContactName,
-        emergencyContactPhone: current.emergencyContactPhone,
-        avatarUrl: current.avatarUrl,
+        bloodType: current.bloodType ?? '',
+        allergies: current.allergies ?? '',
+        medicalNotes: current.medicalNotes ?? '',
+        emergencyContactName: current.emergencyContactName ?? '',
+        emergencyContactPhone: current.emergencyContactPhone ?? '',
+        avatarUrl: current.avatarUrl ?? '',
       })
       .subscribe({
         next: (saved) => {
@@ -1829,20 +1829,20 @@ export class PatientProfileComponent implements OnInit {
 
     this.profileService
       .updateProfile({
-        fullName: current.fullName,
-        dateOfBirth: current.dateOfBirth,
-        gender: current.gender,
-        phone: current.phone,
-        email: current.email,
-        address: current.address,
-        identityCardNumber: current.identityCardNumber,
-        healthInsuranceNumber: current.healthInsuranceNumber,
-        bloodType: formVal.bloodType,
-        allergies: formVal.allergies,
-        medicalNotes: formVal.medicalNotes,
-        emergencyContactName: formVal.emergencyContactName,
-        emergencyContactPhone: formVal.emergencyContactPhone,
-        avatarUrl: current.avatarUrl,
+        fullName: current.fullName ?? '',
+        dateOfBirth: current.dateOfBirth ?? '',
+        gender: current.gender ?? 'OTHER',
+        phone: current.phone ?? '',
+        email: current.email ?? '',
+        address: current.address ?? '',
+        identityCardNumber: current.identityCardNumber ?? '',
+        healthInsuranceNumber: current.healthInsuranceNumber ?? '',
+        bloodType: formVal.bloodType ?? '',
+        allergies: formVal.allergies ?? '',
+        medicalNotes: formVal.medicalNotes ?? '',
+        emergencyContactName: formVal.emergencyContactName ?? '',
+        emergencyContactPhone: formVal.emergencyContactPhone ?? '',
+        avatarUrl: current.avatarUrl ?? '',
       })
       .subscribe({
         next: (saved) => {

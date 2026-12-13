@@ -118,16 +118,6 @@ const AVAILABLE_DAYS = buildAvailableDays();
           <h2 class="step-heading">Bước 1: Chọn Chuyên Khoa Phù Hợp</h2>
           <p class="step-desc">Vui lòng chọn chuyên khoa theo tình trạng sức khỏe hoặc triệu chứng hiện tại của quý khách.</p>
 
-          <div class="service-detail-hint-banner">
-            <app-clinic-icon name="sparkle" [size]="15" color="#0E4A55"></app-clinic-icon>
-            <span class="hint-msg">
-              Quý khách muốn tìm hiểu kỹ thuật, quy trình & hệ thống máy móc hiện đại của phòng khám?
-            </span>
-            <a [routerLink]="['/services', getServiceCodeForDept(selectedDept()?.id)]" target="_blank" class="hint-cta">
-              Xem chi tiết dịch vụ & máy móc thiết bị →
-            </a>
-          </div>
-
           <div class="dept-grid">
             @for (dept of departments(); track dept.id) {
               <div

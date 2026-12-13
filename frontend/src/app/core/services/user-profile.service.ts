@@ -41,27 +41,28 @@ export class UserProfileService {
   }
 
   updateProfile(payload: UpdateProfilePayload): Observable<UserProfile> {
+    const email = (payload.email ?? '').trim();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(payload.email.trim())) {
+    if (!emailRegex.test(email)) {
       return throwError(() => new Error('Địa chỉ email không đúng định dạng hợp lệ.'));
     }
-    const phoneClean = payload.phone.replace(/\s+/g, '');
+    const phoneClean = (payload.phone ?? '').replace(/\s+/g, '');
     if (!/^(0|84)(3|5|7|8|9)[0-9]{8}$/.test(phoneClean)) {
       return throwError(() => new Error('Số điện thoại không đúng định dạng di động Việt Nam.'));
     }
 
     const body: UpdateProfilePayload = {
       ...payload,
-      fullName: payload.fullName.trim(),
+      fullName: (payload.fullName ?? '').trim(),
       phone: phoneClean,
-      email: payload.email.trim().toLowerCase(),
-      address: payload.address.trim(),
-      identityCardNumber: payload.identityCardNumber.trim(),
-      healthInsuranceNumber: payload.healthInsuranceNumber.trim(),
-      allergies: payload.allergies.trim(),
-      medicalNotes: payload.medicalNotes.trim(),
-      emergencyContactName: payload.emergencyContactName?.trim(),
-      emergencyContactPhone: payload.emergencyContactPhone?.trim(),
+      email: email.toLowerCase(),
+      address: (payload.address ?? '').trim(),
+      identityCardNumber: (payload.identityCardNumber ?? '').trim(),
+      healthInsuranceNumber: (payload.healthInsuranceNumber ?? '').trim(),
+      allergies: (payload.allergies ?? '').trim(),
+      medicalNotes: (payload.medicalNotes ?? '').trim(),
+      emergencyContactName: (payload.emergencyContactName ?? '').trim(),
+      emergencyContactPhone: (payload.emergencyContactPhone ?? '').trim(),
     };
     return unwrap(this.http.put<ApiResponse<UserProfile>>('/api/profile', body)).pipe(
       tap((saved) => this.applySaved(saved)),
