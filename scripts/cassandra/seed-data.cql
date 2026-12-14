@@ -1,6 +1,6 @@
--- =========================================================================
+﻿-- =========================================================================
 -- SMART CLINIC EMR – Dữ liệu mẫu Cassandra (khớp dữ liệu MongoDB, ngày tham chiếu 05/12/2026)
--- Chạy sau init-schema.cql:  cqlsh -f database/cassandra/seed-data.cql
+-- Chạy sau init-schema.cql:  cqlsh -f scripts/cassandra/seed-data.cql
 -- INSERT là upsert theo khóa chính; event_id là timeuuid cố định nên chạy lại không bị nhân đôi.
 -- =========================================================================
 USE clinic_keyspace;
@@ -351,3 +351,4 @@ BEGIN BATCH
   INSERT INTO audit_logs_by_actor (actor_id, log_date, event_id, actor_role, entity_type, entity_id, action_type, action_time, summary, client_ip) VALUES ('admin', '2026-12-05', 02bce9e7-f3a2-11f1-8078-112233445514, 'ADMIN', 'EMR', 'REC-20', 'LOCK', '2026-12-05 12:30:00+0700', 'Ghi nhận kiểm toán LOCK cho EMR REC-20', '10.0.0.21');
   INSERT INTO audit_logs_by_action (action_type, log_date, event_id, actor_id, actor_role, entity_type, entity_id, action_time, summary, client_ip) VALUES ('LOCK', '2026-12-05', 02bce9e7-f3a2-11f1-8078-112233445514, 'admin', 'ADMIN', 'EMR', 'REC-20', '2026-12-05 12:30:00+0700', 'Ghi nhận kiểm toán LOCK cho EMR REC-20', '10.0.0.21');
 APPLY BATCH;
+

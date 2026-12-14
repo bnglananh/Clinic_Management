@@ -1,7 +1,7 @@
-#!/bin/bash
-# Nạp dữ liệu mẫu JSON (database/mongodb/seed/<collection>.json) vào clinic_db.
+﻿#!/bin/bash
+# Nạp dữ liệu mẫu JSON (scripts/mongodb/seed/<collection>.json) vào clinic_db.
 # Docker tự chạy file này sau init-mongo.js trong lần khởi tạo đầu tiên.
-# Chạy tay (ngoài Docker):  SEED_DIR=database/mongodb/seed bash database/mongodb/seed-data.sh
+# Chạy tay (ngoài Docker):  SEED_DIR=database/mongodb/seed bash scripts/mongodb/seed-data.sh
 #
 # Lưu ý: entrypoint của image mongo nạp file .sh bằng "source", nên KHÔNG dùng
 # "exit" hay "set -e" ở đây – chúng sẽ làm dừng luôn cả container.
@@ -20,3 +20,4 @@ else
   done
   echo "--> Hoàn tất nạp dữ liệu mẫu MongoDB."
 fi
+

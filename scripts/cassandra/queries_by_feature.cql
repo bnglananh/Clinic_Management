@@ -1,14 +1,14 @@
 -- ==============================================================================================
 -- DỰ ÁN SMART CLINIC EMR - TẬP LỆNH TRUY VẤN APACHE CASSANDRA THEO TÍNH NĂNG CHUỖI THỜI GIAN & AUDIT
 -- Keyspace: clinic_keyspace (Wide-Column Store, Port 9042)
--- Schema gốc: database/cassandra/init-schema.cql (tên bảng/cột trong file này khớp 1-1 với schema đó
+-- Schema gốc: scripts/cassandra/init-schema.cql (tên bảng/cột trong file này khớp 1-1 với schema đó
 -- và với câu lệnh backend dùng trong backend/src/main/java/vn/clinic/store/cassandra/CassandraStores.java)
 --
 -- Cách chạy:
 --   1. Chạy với cqlsh:
---      cqlsh -f scripts/03_cassandra_queries.cql   (hoặc scripts/cassandra/queries_by_feature.cql – bản sao y hệt)
+--      cqlsh -f scripts/cassandra/queries_by_feature.cql
 --   2. Chạy qua Docker Container:
---      docker exec -i clinic-cassandra cqlsh < scripts/03_cassandra_queries.cql
+--      docker exec -i clinic-cassandra cqlsh < scripts/cassandra/queries_by_feature.cql
 --
 -- Nguyên tắc thiết kế NoSQL: Query-Driven Modeling.
 -- Mọi truy vấn đều chỉ định đủ Partition Key -> đọc trực tiếp 1 partition,
@@ -182,3 +182,38 @@ SELECT action_time,
        summary
 FROM audit_logs_by_action
 WHERE action_type = 'CANCEL' AND log_date = '2026-11-18';
+
+
+-- ==============================================================================================
+-- TÍNH NĂNG 6 (NÂNG CAO - UC21 & UC24): ĐỐI SOÁT KIỂM TOÁN THANH TOÁN VNPAY & ĐIỀU CHỈNH KHO
+-- Phục vụ Admin đối chiếu giao dịch VNPay/Tiền mặt và phát hiện điều chỉnh kho bất thường (BR-22, BR-28)
+-- ==============================================================================================
+
+-- 6.1 Đối soát tất cả giao dịch thanh toán VNPay trong ngày (so khớp với collection bills trên MongoDB)
+SELECT action_time,
+       actor_id,
+       actor_role,
+       entity_id AS bill_id,
+       client_ip,
+       summary
+FROM audit_logs_by_action
+WHERE action_type = 'PAY_VNPAY' AND log_date = '2026-12-05';
+
+-- 6.2 Giám sát các thao tác điều chỉnh tồn kho thủ công (ADJUST_STOCK) theo ngày
+SELECT action_time,
+       actor_id,
+       entity_id AS drug_id,
+       client_ip,
+       summary
+FROM audit_logs_by_action
+WHERE action_type = 'ADJUST_STOCK' AND log_date = '2026-12-05';
+
+-- 6.3 Truy vết toàn bộ lịch sử biến động/chỉnh sửa của một thuốc cụ thể (bất biến theo entity)
+SELECT toTimestamp(event_id) AS thoi_gian_ghi,
+       action_type,
+       actor_id,
+       actor_role,
+       client_ip,
+       summary
+FROM audit_logs_by_entity
+WHERE entity_type = 'PHARMACY' AND entity_id = 'DRUG-04';

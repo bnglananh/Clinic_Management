@@ -46,6 +46,10 @@ Tất cả 4 cơ sở dữ liệu được cấu hình đồng bộ trong file `
 
 ---
 
+## Vị trí các lệnh schema và dữ liệu mẫu
+
+Toàn bộ lệnh khởi tạo hiện nằm trong `scripts/<database>/` cùng với truy vấn theo tính năng: `scripts/mongodb/`, `scripts/redis/`, `scripts/cassandra/`, `scripts/neo4j/`. Docker Compose mount và chạy trực tiếp các file tại đây. Volume giữ dữ liệu qua các lần dừng và khởi động; seed không ghi đè dữ liệu hiện có. Dùng `docker compose down -v` chỉ khi chủ động muốn xóa dữ liệu rồi khởi tạo lại.
+
 ## 3. HƯỚNG DẪN KHỞI CHẠY CỤM DATABASE BẰNG DOCKER COMPOSE
 
 ### Bước 1: Đảm bảo Docker Desktop đang chạy
@@ -61,12 +65,14 @@ docker compose up -d
 
 ### Bước 3: Cơ chế tự động nạp dữ liệu mẫu (Seed Data Containers)
 Khi chạy lệnh trên, Docker Compose sẽ tự động khởi chạy 4 service chính và 3 service `-init` bổ trợ để nạp schema & dữ liệu mẫu:
-1. `clinic-mongodb`: Tự động chạy script `init-mongo.js`, `seed-data.sh` và nạp toàn bộ 11 file JSON dữ liệu mẫu trong thư mục `database/mongodb/seed/`.
-2. `clinic-redis-init`: Đợi `clinic-redis` healthy $\rightarrow$ nạp key/cấu hình ban đầu từ `database/redis/init-redis.redis`.
+1. `clinic-mongodb`: Khi volume mới, chạy script `init-mongo.js`, `seed-data.sh` và nạp 12 file JSON dữ liệu mẫu trong thư mục `scripts/mongodb/seed/`.
+2. `clinic-redis-init`: Đợi `clinic-redis` healthy $\rightarrow$ nạp key/cấu hình ban đầu từ `scripts/redis/init-redis.redis`.
 3. `clinic-cassandra-init`: Đợi `clinic-cassandra` healthy $\rightarrow$ khởi tạo keyspace `clinic_keyspace` từ `init-schema.cql` và nạp dữ liệu sinh hiệu từ `seed-data.cql`.
-4. `clinic-neo4j-init`: Đợi `clinic-cassandra` và `clinic-neo4j` healthy $\rightarrow$ nạp toàn bộ mạng lưới đồ thị thuốc và tương tác DDI từ `database/neo4j/init-graph.cypher`.
+4. `clinic-neo4j-init`: Đợi `clinic-cassandra` và `clinic-neo4j` healthy $\rightarrow$ nạp toàn bộ mạng lưới đồ thị thuốc và tương tác DDI từ `scripts/neo4j/init-graph.cypher`.
 
 > ⏳ **Lưu ý**: Cassandra và Neo4j chạy máy ảo Java JVM nên cần từ **30 - 60 giây** để hoàn tất nạp schema và chuyển sang trạng thái `healthy`.
+
+Các volume giữ dữ liệu qua lần dừng/chạy lại. MongoDB chỉ chạy entrypoint khi volume mới; Redis có marker seed; Cassandra dùng schema `IF NOT EXISTS` và upsert theo khóa; Neo4j dùng `MERGE`. Vì vậy `docker compose up -d` ở những lần sau không xóa dữ liệu đang có. Dùng `docker compose down -v` nếu chủ động muốn xóa volume và nạp lại từ đầu.
 
 ### Bước 4: Kiểm tra trạng thái hoạt động của cụm
 ```powershell

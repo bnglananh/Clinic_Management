@@ -548,7 +548,7 @@ Hoặc API (token admin): `GET http://localhost:8080/api/admin/audit-logs?entity
 > 163 test JUnit, 80 test API Pytest trên 4 CSDL thật (nghiệp vụ, bảo mật, biên, đa luồng, cả luồng demo trọn vẹn), 12 test E2E Playwright, bộ test case Excel và Postman Collection, benchmark trên cả 4 CSDL. Đợt kiểm tra trước demo phát hiện và sửa 9 lỗi (bảng ở phần kết).
 
 **H11. Dữ liệu Neo4j lấy từ đâu, cập nhật thế nào?**
-> Khởi tạo từ `database/neo4j/init-graph.cypher`. Thêm tương tác mới chỉ cần tạo thêm quan hệ `INTERACTS_WITH`, không sửa code.
+> Khởi tạo từ `scripts/neo4j/init-graph.cypher`. Thêm tương tác mới chỉ cần tạo thêm quan hệ `INTERACTS_WITH`, không sửa code.
 
 ---
 

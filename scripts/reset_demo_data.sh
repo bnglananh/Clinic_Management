@@ -10,10 +10,10 @@
 #
 # - MongoDB : xóa sạch document của từng collection có file seed (gồm 15 bệnh nhân,
 #             65 mã ICD-10, lịch hẹn 15 phút...) + dọn cassandra_outbox (giữ nguyên validator $jsonSchema),
-#             rồi mongoimport lại từ database/mongodb/seed/*.json (đã dịch ngày).
-# - Cassandra: TRUNCATE 4 bảng sinh hiệu / nhật ký kiểm toán rồi nạp lại database/cassandra/seed-data.cql.
+#             rồi mongoimport lại từ scripts/mongodb/seed/*.json (đã dịch ngày).
+# - Cassandra: TRUNCATE 4 bảng sinh hiệu / nhật ký kiểm toán rồi nạp lại scripts/cassandra/seed-data.cql.
 # - Redis   : xóa bảng xếp hạng, bộ đếm số thứ tự, khóa giữ chỗ 15 phút, bộ đếm đăng nhập sai,
-#             OTP, blacklist/refresh/session JWT rồi nạp lại database/redis/init-redis.redis.
+#             OTP, blacklist/refresh/session JWT rồi nạp lại scripts/redis/init-redis.redis.
 # - Neo4j   : đồng bộ lại đồ thị tri thức dược lý (74 nút DDI) bằng init-graph.cypher (MERGE).
 #
 # Cần Python 3 (lệnh python3 hoặc python).
@@ -34,7 +34,7 @@ shift_file() { PYTHONIOENCODING=utf-8 "$PY" scripts/shift_demo_dates.py "$1" "$D
 echo "==> Ngày demo (\"hôm nay\" của dữ liệu mẫu): $DEMO_DATE"
 
 echo "==> MongoDB"
-for f in database/mongodb/seed/*.json; do
+for f in scripts/mongodb/seed/*.json; do
   c="$(basename "$f" .json)"
   docker exec clinic-mongodb mongosh clinic_db --quiet --eval "db.getCollection('$c').deleteMany({})" > /dev/null
   shift_file "$f" | docker exec -i clinic-mongodb mongoimport --quiet \
@@ -50,7 +50,7 @@ echo "==> Cassandra"
 for t in patient_vital_signs audit_logs_by_entity audit_logs_by_actor audit_logs_by_action; do
   docker exec clinic-cassandra cqlsh -e "TRUNCATE clinic_keyspace.$t;"
 done
-shift_file database/cassandra/seed-data.cql | docker exec -i clinic-cassandra cqlsh
+shift_file scripts/cassandra/seed-data.cql | docker exec -i clinic-cassandra cqlsh
 docker exec clinic-cassandra cqlsh -e "SELECT COUNT(*) FROM clinic_keyspace.audit_logs_by_entity;" | sed -n 4p | sed 's/^/    audit_logs_by_entity: /'
 
 echo "==> Redis"
@@ -58,12 +58,12 @@ for p in 'leaderboard:*' 'counter:ticket:*' 'slot:lock:*' 'auth:login-fail:*' 'a
   keys=$(docker exec clinic-redis redis-cli --scan --pattern "$p")
   [ -n "$keys" ] && echo "$keys" | xargs docker exec clinic-redis redis-cli DEL > /dev/null
 done
-shift_file database/redis/init-redis.redis | docker exec -i clinic-redis redis-cli > /dev/null
+shift_file scripts/redis/init-redis.redis | docker exec -i clinic-redis redis-cli > /dev/null
 MONTH="${DEMO_DATE:0:7}"
 echo "    leaderboard:doctors:$MONTH -> $(docker exec clinic-redis redis-cli ZCARD "leaderboard:doctors:$MONTH") bác sĩ"
 
 echo "==> Neo4j"
-if docker exec -i clinic-neo4j cypher-shell -u neo4j -p clinic12345 < database/neo4j/init-graph.cypher > /dev/null 2>&1; then
+if docker exec -i clinic-neo4j cypher-shell -u neo4j -p clinic12345 < scripts/neo4j/init-graph.cypher > /dev/null 2>&1; then
   echo "    Neo4j DDI graph synced (MERGE OK)"
 else
   echo "    Neo4j skipped (container not ready)"

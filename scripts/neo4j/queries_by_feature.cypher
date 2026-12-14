@@ -118,4 +118,3 @@ RETURN s.icdCode AS ma_icd,
        count(DISTINCT a) AS so_luong_hoat_chat_dieu_tri, 
        collect(DISTINCT d.name)[0..3] AS cac_biet_duoc_tieu_bieu
 ORDER BY so_luong_hoat_chat_dieu_tri DESC;
-

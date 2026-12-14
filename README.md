@@ -74,10 +74,12 @@ docker compose up -d
 ```
 
 Docker sẽ tự động tải các image và khởi tạo 4 service chính cùng các container `*-init` nạp dữ liệu mẫu:
-- **MongoDB** (`clinic-mongodb`): Lắng nghe tại `127.0.0.1:27017`, tự động nạp toàn bộ 11 file JSON dữ liệu mẫu từ thư mục `database/mongodb/seed/`.
-- **Redis** (`clinic-redis`): Lắng nghe tại `127.0.0.1:6379`, `clinic-redis-init` tự động nạp key cấu hình từ `database/redis/init-redis.redis`.
+- **MongoDB** (`clinic-mongodb`): Lắng nghe tại `127.0.0.1:27017`, nạp 12 file JSON dữ liệu mẫu từ thư mục `scripts/mongodb/seed/` khi khởi tạo volume mới.
+- **Redis** (`clinic-redis`): Lắng nghe tại `127.0.0.1:6379`, `clinic-redis-init` tự động nạp key cấu hình từ `scripts/redis/init-redis.redis`.
 - **Cassandra** (`clinic-cassandra`): Lắng nghe tại `127.0.0.1:9042`, `clinic-cassandra-init` tự động chạy script `init-schema.cql` và `seed-data.cql`.
-- **Neo4j** (`clinic-neo4j`): Lắng nghe tại `127.0.0.1:7474` (Web) và `7687` (Bolt), `clinic-neo4j-init` nạp mạng lưới tương tác thuốc từ `database/neo4j/init-graph.cypher`.
+- **Neo4j** (`clinic-neo4j`): Lắng nghe tại `127.0.0.1:7474` (Web) và `7687` (Bolt), `clinic-neo4j-init` nạp mạng lưới tương tác thuốc từ `scripts/neo4j/init-graph.cypher`.
+
+Các volume giữ dữ liệu sau khi dừng dự án. Khởi động lại bằng `docker compose up -d` sẽ dùng dữ liệu hiện có; không nạp lại seed MongoDB/Redis và các seed Cassandra/Neo4j được thiết kế để chạy lặp an toàn. Chỉ dùng `docker compose down -v` khi muốn xóa dữ liệu và khởi tạo lại từ đầu.
 
 ### Bước 3: Kiểm tra trạng thái cụm container
 ```powershell
