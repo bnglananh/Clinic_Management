@@ -1,6 +1,6 @@
--- =========================================================================
+﻿-- =========================================================================
 -- SMART CLINIC EMR – Apache Cassandra Keyspace & Tables
--- Chạy:  cqlsh -f database/cassandra/init-schema.cql   (Docker tự chạy qua cassandra-init)
+-- Chạy:  cqlsh -f scripts/cassandra/init-schema.cql   (Docker tự chạy qua cassandra-init)
 --
 -- Cassandra phục vụ dữ liệu ghi nhiều, chỉ thêm (append-only), truy vấn theo thời gian:
 --   1. patient_vital_signs      – chuỗi thời gian sinh hiệu của từng bệnh nhân
@@ -102,3 +102,4 @@ CREATE TABLE IF NOT EXISTS audit_logs_by_action (
     PRIMARY KEY ((action_type, log_date), event_id)
 ) WITH CLUSTERING ORDER BY (event_id DESC)
   AND comment = 'Audit log - truy vấn theo loại hành động và ngày';
+

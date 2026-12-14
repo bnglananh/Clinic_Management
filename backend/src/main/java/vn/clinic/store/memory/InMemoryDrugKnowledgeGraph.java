@@ -10,7 +10,7 @@ import java.util.Map;
 
 /**
  * Bản thay thế Neo4j tối giản cho unit test / profile "memory": vài hoạt chất và tương tác tiêu biểu.
- * Dữ liệu đầy đủ nằm trong database/neo4j/init-graph.cypher.
+ * Dữ liệu đầy đủ nằm trong scripts/neo4j/init-graph.cypher.
  */
 @Component
 @StorageMode.Memory

@@ -1,8 +1,8 @@
-/**
+﻿/**
  * SMART CLINIC EMR – MongoDB Initialization Script
  * Tạo database `clinic_db`, 12 collection (kèm JSON Schema validator) và index.
  *
- * Chạy tay:   mongosh mongodb://localhost:27017 database/mongodb/init-mongo.js
+ * Chạy tay:   mongosh mongodb://localhost:27017 scripts/mongodb/init-mongo.js
  * Docker:     tự chạy lần đầu qua /docker-entrypoint-initdb.d (xem docker-compose.yml)
  *
  * Tên trường khớp với model Java trong backend/src/main/java/vn/clinic/model.
@@ -130,3 +130,4 @@ db.icd10_codes.createIndex({ code: 'text', nameVi: 'text', nameEn: 'text' });
 if (!db.getCollectionNames().includes('counters')) db.createCollection('counters');
 
 print('--> Hoàn tất khởi tạo MongoDB: ' + db.getCollectionNames().length + ' collection.');
+

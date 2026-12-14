@@ -40,10 +40,6 @@ type ProfileTab = 'general' | 'medical' | 'security' | 'ecard';
           <div class="user-meta">
             <div class="name-tier-row">
               <h1 class="user-full-name font-serif">{{ profile()?.fullName }}</h1>
-              <span class="vip-badge">
-                <app-clinic-icon name="sparkle" [size]="13" color="#B8955A"></app-clinic-icon>
-                {{ profile()?.membershipTier || 'Thành viên' }}
-              </span>
             </div>
             <div class="sub-meta-row">
               <span class="meta-tag code-tag">
@@ -162,7 +158,7 @@ type ProfileTab = 'general' | 'medical' | 'security' | 'ecard';
               </div>
               <div class="tab-btn-text">
                 <span class="tab-title">Thẻ khám bệnh điện tử</span>
-                <span class="tab-desc">Mã QR tiếp đón, quyền lợi VIP</span>
+                <span class="tab-desc">Mã QR tiếp đón & định danh EMR</span>
               </div>
               <span class="tab-indicator"></span>
             </button>
@@ -625,9 +621,9 @@ type ProfileTab = 'general' | 'medical' | 'security' | 'ecard';
             <div class="tab-section animate-fade-in">
               <div class="section-top-bar">
                 <div>
-                  <h2 class="section-heading font-serif">Thẻ khám bệnh điện tử & Đặc quyền VIP</h2>
+                  <h2 class="section-heading font-serif">Thẻ khám bệnh điện tử</h2>
                   <p class="section-sub">
-                    Quý khách có thể xuất trình thẻ điện tử này tại cây Kiosk tự động để lấy số thứ tự ưu tiên ngay khi đến phòng khám
+                    Quý khách có thể xuất trình thẻ điện tử này tại quầy tiếp đón để tra cứu hồ sơ và lấy số thứ tự nhanh chóng
                   </p>
                 </div>
               </div>
@@ -644,8 +640,7 @@ type ProfileTab = 'general' | 'medical' | 'security' | 'ecard';
                       </div>
                     </div>
                     <div class="vip-emblem">
-                      <span class="emblem-star">★</span>
-                      <span class="emblem-txt">VIP MEMBER</span>
+                      <span class="emblem-txt">HỒ SƠ EMR</span>
                     </div>
                   </div>
 
@@ -684,32 +679,32 @@ type ProfileTab = 'general' | 'medical' | 'security' | 'ecard';
                   </div>
                 </div>
 
-                <!-- Membership Perks Box -->
+                <!-- Electronic Card Features Box -->
                 <div class="perks-panel clinic-card">
                   <h3 class="perks-title font-serif">
-                    <app-clinic-icon name="sparkle" [size]="16" color="#B8955A"></app-clinic-icon>
-                    Đặc quyền Hạng Vàng VIP
+                    <app-clinic-icon name="shield-check" [size]="16" color="#0E4A55"></app-clinic-icon>
+                    Tiện ích thẻ khám bệnh điện tử
                   </h3>
                   <div class="perks-grid">
                     <div class="perk-item">
                       <div class="perk-icon">⚡</div>
                       <div>
-                        <strong>Ưu tiên số thứ tự:</strong>
-                        <p>Được đưa vào luồng ưu tiên hàng đợi tiếp đón và buồng khám bác sĩ chuyên khoa.</p>
+                        <strong>Tiếp đón nhanh tại quầy:</strong>
+                        <p>Xuất trình mã bệnh nhân hoặc CCCD để lễ tân đối chiếu hồ sơ và cấp số thứ tự ngay lập tức.</p>
                       </div>
                     </div>
                     <div class="perk-item">
-                      <div class="perk-icon">🏷️</div>
+                      <div class="perk-icon">📋</div>
                       <div>
-                        <strong>Ưu đãi 15% viện phí:</strong>
-                        <p>Áp dụng tự động trên toàn bộ hóa đơn tiền khám và các dịch vụ cận lâm sàng.</p>
+                        <strong>Đồng bộ hồ sơ EMR trọn đời:</strong>
+                        <p>Lưu trữ đầy đủ lịch sử khám bệnh, kết quả cận lâm sàng, đơn thuốc và tiền sử dị ứng.</p>
                       </div>
                     </div>
                     <div class="perk-item">
                       <div class="perk-icon">📱</div>
                       <div>
                         <strong>Nhắc lịch tái khám tự động:</strong>
-                        <p>Thông báo kết quả xét nghiệm và lịch hẹn qua Zalo & SMS cá nhân 24h trước giờ khám.</p>
+                        <p>Nhận thông báo lịch hẹn khám và nhắc lịch tái khám ngay trên hệ thống.</p>
                       </div>
                     </div>
                   </div>

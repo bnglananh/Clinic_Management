@@ -93,7 +93,7 @@ const STATUS_MAP: Record<SupportedStatus, StatusConfig> = {
     dotColor: '#5B6672',
   },
   PRIORITY: {
-    label: 'Ưu tiên VIP',
+    label: 'Ưu tiên',
     bgColor: 'rgba(184, 149, 90, 0.18)',
     textColor: '#8C6C32',
     borderColor: '#B8955A',

@@ -5,8 +5,8 @@ Dữ liệu mẫu được dựng quanh NGÀY GỐC 05/12/2026 ("hôm nay" của
 (ngày demo - ngày gốc) cho mọi ngày dạng yyyy-MM-dd, dd/MM/yyyy, dd/MM và tháng của khóa
 leaderboard:doctors:yyyy-MM, rồi in kết quả ra stdout (không sửa file gốc).
 
-    python scripts/shift_demo_dates.py database/mongodb/seed/queue_tickets.json            # dịch sang hôm nay
-    python scripts/shift_demo_dates.py database/cassandra/seed-data.cql 2026-12-20         # dịch sang ngày chỉ định
+    python scripts/shift_demo_dates.py scripts/mongodb/seed/queue_tickets.json            # dịch sang hôm nay
+    python scripts/shift_demo_dates.py scripts/cassandra/seed-data.cql 2026-12-20         # dịch sang ngày chỉ định
 """
 import re
 import sys

@@ -23,9 +23,9 @@ services:
       MONGO_INITDB_DATABASE: clinic_db
     volumes:
       - mongo-data:/data/db
-      - ./database/mongodb/init-mongo.js:/docker-entrypoint-initdb.d/01-init-mongo.js:ro
-      - ./database/mongodb/seed-data.sh:/docker-entrypoint-initdb.d/02-seed-data.sh:ro
-      - ./database/mongodb/seed:/seed:ro
+      - ./scripts/mongodb/init-mongo.js:/docker-entrypoint-initdb.d/01-init-mongo.js:ro
+      - ./scripts/mongodb/seed-data.sh:/docker-entrypoint-initdb.d/02-seed-data.sh:ro
+      - ./scripts/mongodb/seed:/seed:ro
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
       interval: 10s
@@ -55,8 +55,8 @@ services:
       redis:
         condition: service_healthy
     volumes:
-      - ./database/redis/init-redis.redis:/init/init-redis.redis:ro
-    entrypoint: ["sh", "-c", "redis-cli -h redis < /init/init-redis.redis && echo 'Redis seed OK'"]
+      - ./scripts/redis/init-redis.redis:/init/init-redis.redis:ro
+    entrypoint: ["sh", "-c", "if [ \"$(redis-cli -h redis GET clinic:init:redis:v1)\" = done ]; then echo 'Redis seed already applied'; else redis-cli -h redis < /init/init-redis.redis && redis-cli -h redis SET clinic:init:redis:v1 done && echo 'Redis seed OK'; fi"]
     restart: "no"
 
   cassandra:
@@ -88,8 +88,8 @@ services:
       cassandra:
         condition: service_healthy
     volumes:
-      - ./database/cassandra/init-schema.cql:/init/init-schema.cql:ro
-      - ./database/cassandra/seed-data.cql:/init/seed-data.cql:ro
+      - ./scripts/cassandra/init-schema.cql:/init/init-schema.cql:ro
+      - ./scripts/cassandra/seed-data.cql:/init/seed-data.cql:ro
     entrypoint: ["sh", "-c", "cqlsh cassandra -f /init/init-schema.cql && cqlsh cassandra -f /init/seed-data.cql && echo 'Cassandra seed OK'"]
     restart: "no"
 
@@ -125,7 +125,7 @@ services:
       neo4j:
         condition: service_healthy
     volumes:
-      - ./database/neo4j/init-graph.cypher:/init/init-graph.cypher:ro
+      - ./scripts/neo4j/init-graph.cypher:/init/init-graph.cypher:ro
     entrypoint: ["sh", "-c", "cypher-shell -a bolt://neo4j:7687 -u neo4j -p clinic12345 -f /init/init-graph.cypher && echo 'Neo4j seed OK'"]
     restart: "no"
 

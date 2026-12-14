@@ -1,6 +1,6 @@
-// =========================================================================
+﻿// =========================================================================
 // SMART CLINIC EMR – Neo4j: đồ thị tri thức dược lý & cảnh báo an toàn kê đơn
-// Chạy:  cypher-shell -u neo4j -p clinic12345 -f database/neo4j/init-graph.cypher
+// Chạy:  cypher-shell -u neo4j -p clinic12345 -f scripts/neo4j/init-graph.cypher
 //        (Docker tự chạy qua container neo4j-init)
 //
 // 4 loại node:
@@ -249,3 +249,4 @@ SET r.severity = row.severity, r.title = row.title, r.mechanism = row.mechanism,
 // ---------- 9. Kiểm tra nhanh ----------
 MATCH (n) RETURN labels(n)[0] AS loaiNode, count(*) AS soLuong ORDER BY loaiNode;
 MATCH ()-[r]->() RETURN type(r) AS loaiQuanHe, count(*) AS soLuong ORDER BY loaiQuanHe;
+

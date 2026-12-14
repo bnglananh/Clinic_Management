@@ -44,7 +44,7 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
             @if (ticket.priority === 'EMERGENCY') {
               <span class="badge-priority badge-emergency">ƯU TIÊN CẤP CỨU</span>
             } @else if (ticket.priority === 'PRIORITY') {
-              <span class="badge-priority badge-vip">ƯU TIÊN VIP</span>
+              <span class="badge-priority badge-vip">ƯU TIÊN</span>
             }
           </div>
 
