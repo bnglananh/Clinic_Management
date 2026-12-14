@@ -1598,44 +1598,79 @@ export class AdminSchedulesComponent {
   // View Mode: Ma Trận Tuần (Weekly Matrix) hoặc Danh Sách Thẻ (Grid)
   viewMode = signal<ScheduleViewMode>('MATRIX');
 
+  private formatIsoDate(d: Date): string {
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  }
+
+  private formatShortDate(d: Date): string {
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    return `${dd}/${mm}`;
+  }
+
+  private addDays(base: Date, days: number): Date {
+    const d = new Date(base);
+    d.setDate(d.getDate() + days);
+    return d;
+  }
+
+  private buildWeekPeriods(): WeekPeriod[] {
+    const now = new Date();
+    const day = now.getDay(); // 0=CN, 1=T2 ... 6=T7
+    const diffToMonday = day === 0 ? -6 : 1 - day;
+    const w1Start = this.addDays(now, diffToMonday);
+    const w1End = this.addDays(w1Start, 6);
+    const w2Start = this.addDays(w1Start, 7);
+    const w2End = this.addDays(w1Start, 13);
+    const w3Start = this.addDays(w1Start, 14);
+    const w3End = this.addDays(w1Start, 20);
+
+    return [
+      {
+        key: 'WEEK_1',
+        label: `Tuần này (${this.formatShortDate(w1Start)} - ${this.formatShortDate(w1End)})`,
+        startDate: this.formatIsoDate(w1Start),
+        endDate: this.formatIsoDate(w1End),
+      },
+      {
+        key: 'WEEK_2',
+        label: `Tuần tới (${this.formatShortDate(w2Start)} - ${this.formatShortDate(w2End)})`,
+        startDate: this.formatIsoDate(w2Start),
+        endDate: this.formatIsoDate(w2End),
+      },
+      {
+        key: 'WEEK_3',
+        label: `Tuần sau nữa (${this.formatShortDate(w3Start)} - ${this.formatShortDate(w3End)})`,
+        startDate: this.formatIsoDate(w3Start),
+        endDate: this.formatIsoDate(w3End),
+      },
+      {
+        key: 'TWO_WEEKS',
+        label: `Kế hoạch 2 tuần tới (${this.formatShortDate(w1Start)} - ${this.formatShortDate(w2End)})`,
+        startDate: this.formatIsoDate(w1Start),
+        endDate: this.formatIsoDate(w2End),
+      },
+      {
+        key: 'ALL',
+        label: 'Toàn bộ 3 tuần',
+        startDate: this.formatIsoDate(w1Start),
+        endDate: this.formatIsoDate(w3End),
+      },
+    ];
+  }
+
+  readonly todayIso = this.formatIsoDate(new Date());
+
   // Navigation Preset Weeks (Tuần 1, Tuần 2, Tuần 3, Cả 2 Tuần, Toàn bộ)
-  weekPeriods: WeekPeriod[] = [
-    {
-      key: 'WEEK_1',
-      label: 'Tuần này (05/10 - 11/10)',
-      startDate: '2026-10-05',
-      endDate: '2026-10-11',
-    },
-    {
-      key: 'WEEK_2',
-      label: 'Tuần tới (12/10 - 18/10)',
-      startDate: '2026-10-12',
-      endDate: '2026-10-18',
-    },
-    {
-      key: 'WEEK_3',
-      label: 'Tuần sau nữa (19/10 - 25/10)',
-      startDate: '2026-10-19',
-      endDate: '2026-10-25',
-    },
-    {
-      key: 'TWO_WEEKS',
-      label: 'Kế hoạch 2 tuần tới (05/10 - 18/10)',
-      startDate: '2026-10-05',
-      endDate: '2026-10-18',
-    },
-    {
-      key: 'ALL',
-      label: 'Toàn bộ 3 tuần',
-      startDate: '2026-10-05',
-      endDate: '2026-10-25',
-    },
-  ];
+  weekPeriods: WeekPeriod[] = this.buildWeekPeriods();
 
   selectedWeekKey = signal<string>('WEEK_1');
   selectedDayFilter = signal<string>('ALL'); // 'ALL' or specific YYYY-MM-DD
   selectedShiftFilter = signal<string>('ALL'); // 'ALL', 'MORNING', 'AFTERNOON', 'EVENING'
-  customDateInput = '2026-10-06';
+  customDateInput = this.todayIso;
   actionToast = signal<string>('');
 
   // 14-Day Calendar Day Strip definition
@@ -1643,8 +1678,8 @@ export class AdminSchedulesComponent {
     const period = this.weekPeriods.find((p) => p.key === this.selectedWeekKey()) || this.weekPeriods[0];
     const days: DayColumn[] = [];
 
-    const start = new Date(period.startDate);
-    const end = new Date(period.endDate);
+    const start = new Date(period.startDate + 'T00:00:00');
+    const end = new Date(period.endDate + 'T00:00:00');
 
     const weekdayLabels = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 
@@ -1661,7 +1696,7 @@ export class AdminSchedulesComponent {
         date: dateStr,
         dayLabel: weekdayLabels[d.getDay()],
         formattedDate: `${dd}/${mm}`,
-        isToday: dateStr === '2026-10-06',
+        isToday: dateStr === this.todayIso,
         shiftCount: shiftsForDay.length,
         hasLeave,
       });
@@ -1745,17 +1780,19 @@ export class AdminSchedulesComponent {
   }
 
   copyCurrentWeekToNext(): void {
-    const week1Dates = [
-      '2026-10-05', '2026-10-06', '2026-10-07', '2026-10-08', '2026-10-09', '2026-10-10', '2026-10-11'
-    ];
-    const week2Dates = [
-      '2026-10-12', '2026-10-13', '2026-10-14', '2026-10-15', '2026-10-16', '2026-10-17', '2026-10-18'
-    ];
+    const w1 = this.weekPeriods[0];
+    const w2 = this.weekPeriods[1];
+    const buildRange = (startStr: string) => {
+      const base = new Date(startStr + 'T00:00:00');
+      return Array.from({ length: 7 }, (_, i) => this.formatIsoDate(this.addDays(base, i)));
+    };
+    const week1Dates = buildRange(w1.startDate);
+    const week2Dates = buildRange(w2.startDate);
 
     const copiedCount = this.adminService.copyWeekSchedule(week1Dates, week2Dates);
     this.selectedWeekKey.set('WEEK_2');
     this.selectedDayFilter.set('ALL');
-    this.showToast(`Đã sao chép thành công ${copiedCount} ca trực sang Tuần tới (12/10 - 18/10)!`);
+    this.showToast(`Đã sao chép thành công ${copiedCount} ca trực sang ${w2.label}!`);
   }
 
   showToast(msg: string): void {
@@ -1770,7 +1807,7 @@ export class AdminSchedulesComponent {
   assignError = signal<string>('');
 
   selectedDoctorId = '';
-  shiftDate = '2026-10-06';
+  shiftDate = this.todayIso;
   shiftSlot: WorkShift = 'MORNING';
   roomName = 'Phòng khám Nội 101';
   maxPatients = 25;
@@ -1779,7 +1816,7 @@ export class AdminSchedulesComponent {
     this.assignError.set('');
     const doctors = this.activeDoctors();
     this.selectedDoctorId = doctors.length > 0 ? doctors[0].id : '';
-    this.shiftDate = this.selectedDayFilter() !== 'ALL' ? this.selectedDayFilter() : '2026-10-06';
+    this.shiftDate = this.selectedDayFilter() !== 'ALL' ? this.selectedDayFilter() : this.todayIso;
     this.shiftSlot = 'MORNING';
     this.roomName = 'Phòng khám Nội 101';
     this.maxPatients = 25;

@@ -118,3 +118,31 @@ RETURN s.icdCode AS ma_icd,
        count(DISTINCT a) AS so_luong_hoat_chat_dieu_tri, 
        collect(DISTINCT d.name)[0..3] AS cac_biet_duoc_tieu_bieu
 ORDER BY so_luong_hoat_chat_dieu_tri DESC;
+
+
+// ==============================================================================================
+// TÍNH NĂNG 9: ĐỒNG BỘ THUỐC MỚI TỪ MONGODB SANG ĐỒ THỊ DƯỢC LÝ NEO4J (UC20 - SYNC)
+// Khi Admin thêm thuốc mới vào kho MongoDB, hệ thống tự MERGE nút :Drug và nối :CONTAINS tới :ActiveIngredient.
+// ==============================================================================================
+MERGE (d:Drug {code: 'DEMO-SYNC-DRUG'})
+SET d.name = 'Paracetamol 500mg Sync Demo', d.unit = 'Viên'
+WITH d
+OPTIONAL MATCH (a:ActiveIngredient)
+WHERE toLower(a.name) CONTAINS 'paracetamol'
+FOREACH (_ IN CASE WHEN a IS NOT NULL THEN [1] ELSE [] END |
+  MERGE (d)-[:CONTAINS]->(a)
+)
+RETURN d.code AS ma_thuoc_moi, d.name AS ten_thuoc_moi;
+
+// Dọn nút thuốc demo sau khi kiểm tra đồng bộ
+MATCH (d:Drug {code: 'DEMO-SYNC-DRUG'})
+DETACH DELETE d;
+
+
+// ==============================================================================================
+// TÍNH NĂNG 10: THỐNG KÊ TỔNG QUAN ĐỒ THỊ TRI THỨC DƯỢC LÝ (GRAPH OVERVIEW)
+// Kiểm tra số lượng nút biệt dược, hoạt chất, nhóm dược lý, bệnh lý ICD-10 và cạnh tương tác DDI.
+// ==============================================================================================
+MATCH (n)
+RETURN labels(n)[0] AS loai_nut, count(n) AS so_luong
+ORDER BY so_luong DESC;

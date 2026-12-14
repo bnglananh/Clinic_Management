@@ -9,8 +9,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MONGO_SEED = ROOT / "database" / "mongodb" / "seed"
-CASS_SEED = ROOT / "database" / "cassandra" / "seed-data.cql"
+MONGO_SEED = ROOT / "scripts" / "mongodb" / "seed"
+CASS_SEED = ROOT / "scripts" / "cassandra" / "seed-data.cql"
 
 
 def load_json(name: str):
