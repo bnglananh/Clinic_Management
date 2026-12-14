@@ -58,7 +58,7 @@ bash scripts/reset_demo_data.sh 2026-12-20     # hoặc chỉ định ngày demo
 ```
 
 - Script xóa dữ liệu cũ rồi nạp lại MongoDB (11 collection), Cassandra (16 bản ghi sinh hiệu + 20 sự kiện Audit Log) và Redis (bảng xếp hạng bác sĩ, bộ đếm số thứ tự...). Validator `$jsonSchema` của MongoDB giữ nguyên.
-- Dữ liệu mẫu gốc dựng quanh ngày 05/12/2026; `scripts/shift_demo_dates.py` **tự dịch mọi ngày tháng sang ngày demo**, nên 6 phiếu hàng đợi buổi sáng, ca trực, lịch hẹn 10:00 của anh An, doanh thu "hôm nay" luôn khớp với ngày chạy lệnh.
+- Dữ liệu mẫu gốc dựng quanh ngày 05/12/2026; `scripts/tools/shift_demo_dates.py` **tự dịch mọi ngày tháng sang ngày demo**, nên 6 phiếu hàng đợi buổi sáng, ca trực, lịch hẹn 10:00 của anh An, doanh thu "hôm nay" luôn khớp với ngày chạy lệnh.
 - **Không** chạy kèm `| head` hay `| less` (script sẽ bị ngắt giữa chừng).
 - Chạy xong thì **khởi động lại backend** để xóa cache trong bộ nhớ.
 

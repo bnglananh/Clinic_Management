@@ -1,15 +1,56 @@
+# =========================================================================
+# SMART CLINIC EMR – Tập lệnh truy vấn Redis (có chú thích từng lệnh)
+# Copy từng lệnh (không cần copy dòng #) dán vào Redis Insight (Workbench)
+# hoặc chạy cả file: Get-Content database/redis/queries.redis -Raw | docker exec -i clinic-redis redis-cli
+# =========================================================================
+
+# 1. Liệt kê tất cả các key hiện có trong Redis
 KEYS *
+
+# 2. Kiểm tra kiểu dữ liệu (string, hash, set, zset...) của key OTP đặt lại mật khẩu
 TYPE otp:reset:demo.patient@example.com
+
+# 3. Xem toàn bộ trường (mã OTP `code` và số lần nhập sai `failedAttempts`) của key OTP
 HGETALL otp:reset:demo.patient@example.com
+
+# 4. Kiểm tra thời gian sống còn lại (tính bằng giây) của mã OTP (-2 nếu đã hết hạn/chưa tạo)
 TTL otp:reset:demo.patient@example.com
+
+# 5. Tăng bộ đếm số lần nhập sai OTP thêm 1 (chặn brute-force OTP)
 HINCRBY otp:reset:demo.patient@example.com failedAttempts 1
-GET slot:lock:usr-doc-01:2026-12-07:08:00-08:30
-TTL slot:lock:usr-doc-01:2026-12-07:08:00-08:30
-SET slot:lock:usr-doc-01:2026-12-07:08:00-08:30 usr-pat-99 NX EX 600
+
+# 6. Kiểm tra bệnh nhân nào đang giữ chỗ khung giờ 15 phút (08:00-08:15) của bác sĩ usr-doc-01
+GET slot:lock:usr-doc-01:2026-12-07:08:00-08:15
+
+# 7. Kiểm tra thời gian giữ chỗ còn lại (tối đa 600 giây = 10 phút)
+TTL slot:lock:usr-doc-01:2026-12-07:08:00-08:15
+
+# 8. Khóa giữ chỗ khung giờ 15 phút cho bệnh nhân usr-pat-99: chỉ ghi nếu chưa ai giữ (NX), tự hết hạn sau 600s (EX)
+SET slot:lock:usr-doc-01:2026-12-07:08:00-08:15 usr-pat-99 NX EX 600
+
+# 9. Quét tìm các key bộ đếm số thứ tự khám theo mẫu `counter:ticket:*` (an toàn hơn KEYS)
 SCAN 0 MATCH counter:ticket:* COUNT 100
+
+# 10. Tăng nguyên tử bộ đếm số thứ tự quầy A lên 1 (đảm bảo nhiều quầy tiếp đón không cấp trùng số)
 INCR counter:ticket:A:2026-12-05
+
+# 11. Xem thời gian sống còn lại của bộ đếm số thứ tự trong ngày
 TTL counter:ticket:A:2026-12-05
+
+# 12. Lấy Top 3 bác sĩ được đặt lịch nhiều nhất tháng 12/2026 kèm điểm số (Sorted Set giảm dần)
 ZREVRANGE leaderboard:doctors:2026-12 0 2 WITHSCORES
+
+# 13. Xem tổng số lượt đặt lịch trong tháng 12/2026 của riêng TS.BS Trần Minh Hoàng
 ZSCORE leaderboard:doctors:2026-12 "TS.BS Trần Minh Hoàng"
+
+# 14. Xem thứ hạng (0 = hạng 1) của BS.CKI Lê Quốc Hưng trong bảng xếp hạng tháng 12/2026
 ZREVRANK leaderboard:doctors:2026-12 "BS.CKI Lê Quốc Hưng"
+
+# 15. Kiểm tra phiên đăng nhập đang hoạt động (danh sách JTI) của bệnh nhân Phạm Văn An (usr-pat-01)
+SMEMBERS auth:sessions:usr-pat-01
+
+# 16. Quét các refresh token hoặc bộ đếm đăng nhập sai hiện có trên hệ thống
+SCAN 0 MATCH auth:* COUNT 100
+
+# 17. Xem thống kê tổng số key và key có TTL trong từng database của Redis
 INFO keyspace

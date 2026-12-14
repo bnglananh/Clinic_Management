@@ -5,7 +5,7 @@
 #     bash scripts/reset_demo_data.sh               # "hôm nay" của dữ liệu = ngày chạy lệnh
 #     bash scripts/reset_demo_data.sh 2026-12-20    # "hôm nay" của dữ liệu = ngày chỉ định
 #
-# Dữ liệu mẫu gốc dựng quanh ngày 05/12/2026; scripts/shift_demo_dates.py dịch mọi ngày tháng
+# Dữ liệu mẫu gốc dựng quanh ngày 05/12/2026; scripts/tools/shift_demo_dates.py dịch mọi ngày tháng
 # sang ngày demo, nên phiếu hàng đợi, lịch hẹn 10:00 của anh An, ca trực, doanh thu luôn là "hôm nay".
 #
 # - MongoDB : xóa sạch document của từng collection có file seed (gồm 15 bệnh nhân,
@@ -29,7 +29,7 @@ for cand in python3 python; do
   fi
 done
 [ -z "$PY" ] && { echo "Không tìm thấy Python 3"; exit 1; }
-shift_file() { PYTHONIOENCODING=utf-8 "$PY" scripts/shift_demo_dates.py "$1" "$DEMO_DATE"; }
+shift_file() { PYTHONIOENCODING=utf-8 "$PY" scripts/tools/shift_demo_dates.py "$1" "$DEMO_DATE"; }
 
 echo "==> Ngày demo (\"hôm nay\" của dữ liệu mẫu): $DEMO_DATE"
 

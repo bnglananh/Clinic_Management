@@ -185,11 +185,11 @@ WHERE action_type = 'CANCEL' AND log_date = '2026-11-18';
 
 
 -- ==============================================================================================
--- TÍNH NĂNG 6 (NÂNG CAO - UC21 & UC24): ĐỐI SOÁT KIỂM TOÁN THANH TOÁN VNPAY & ĐIỀU CHỈNH KHO
--- Phục vụ Admin đối chiếu giao dịch VNPay/Tiền mặt và phát hiện điều chỉnh kho bất thường (BR-22, BR-28)
+-- TÍNH NĂNG 6 (NÂNG CAO - UC21 & UC24): ĐỐI SOÁT KIỂM TOÁN THANH TOÁN VIETQR & ĐIỀU CHỈNH KHO
+-- Phục vụ Admin đối chiếu giao dịch VietQR/Tiền mặt và phát hiện điều chỉnh kho bất thường (BR-22, BR-28)
 -- ==============================================================================================
 
--- 6.1 Đối soát tất cả giao dịch thanh toán VNPay trong ngày (so khớp với collection bills trên MongoDB)
+-- 6.1 Đối soát tất cả giao dịch thanh toán VietQR trong ngày (so khớp với collection bills trên MongoDB)
 SELECT action_time,
        actor_id,
        actor_role,
@@ -197,7 +197,17 @@ SELECT action_time,
        client_ip,
        summary
 FROM audit_logs_by_action
-WHERE action_type = 'PAY_VNPAY' AND log_date = '2026-12-05';
+WHERE action_type = 'PAY_VIETQR' AND log_date = '2026-12-05';
+
+-- 6.1b Đối soát các giao dịch thanh toán Tiền mặt trong ngày
+SELECT action_time,
+       actor_id,
+       actor_role,
+       entity_id AS bill_id,
+       client_ip,
+       summary
+FROM audit_logs_by_action
+WHERE action_type = 'PAY_CASH' AND log_date = '2026-12-05';
 
 -- 6.2 Giám sát các thao tác điều chỉnh tồn kho thủ công (ADJUST_STOCK) theo ngày
 SELECT action_time,
@@ -217,3 +227,35 @@ SELECT toTimestamp(event_id) AS thoi_gian_ghi,
        summary
 FROM audit_logs_by_entity
 WHERE entity_type = 'PHARMACY' AND entity_id = 'DRUG-04';
+
+
+-- ==============================================================================================
+-- TÍNH NĂNG 7: TRUY VẾT CẬN LÂM SÀNG (CLS_RESULT), KHÓA TÀI KHOẢN (UPDATE_STATUS) & TẠO HỒ SƠ (CREATE)
+-- ==============================================================================================
+
+-- 7.1 Tra cứu các lượt trả kết quả cận lâm sàng tại phòng chức năng (UC17)
+SELECT action_time,
+       actor_id,
+       entity_type,
+       entity_id AS record_id,
+       summary
+FROM audit_logs_by_action
+WHERE action_type = 'CLS_RESULT' AND log_date = '2026-12-05';
+
+-- 7.2 Tra cứu các thao tác khóa / mở khóa tài khoản nhân viên & bệnh nhân (UC19)
+SELECT action_time,
+       actor_id,
+       entity_type,
+       entity_id AS account_id,
+       summary
+FROM audit_logs_by_action
+WHERE action_type = 'UPDATE_STATUS' AND log_date = '2026-12-05';
+
+-- 7.3 Tra cứu các thao tác tạo mới hồ sơ bệnh nhân / lịch hẹn trong ngày (UC09, UC12)
+SELECT action_time,
+       actor_id,
+       entity_type,
+       entity_id,
+       summary
+FROM audit_logs_by_action
+WHERE action_type = 'CREATE' AND log_date = '2026-12-05';
