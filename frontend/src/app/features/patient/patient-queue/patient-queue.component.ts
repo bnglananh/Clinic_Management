@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { QueueService } from '../../../core/services/queue.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { BillingService } from '../../../core/services/billing.service';
 import { StatusTagComponent } from '../../../shared/components/status-tag/status-tag.component';
 import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clinic-icon.component';
 
@@ -102,11 +103,17 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
               </div>
               <div class="step-line" [class.filled]="myTicket().status === 'COMPLETED'"></div>
 
-              <div class="step-3-item" [class.active]="myTicket().status === 'COMPLETED'" [class.done]="myTicket().status === 'COMPLETED'">
-                <div class="step-circle">3</div>
+              <div class="step-3-item" [class.active]="myTicket().status === 'COMPLETED'" [class.done]="isVisitPaid()">
+                <div class="step-circle">
+                  @if (isVisitPaid()) {
+                    <app-clinic-icon name="check" [size]="14"></app-clinic-icon>
+                  } @else {
+                    3
+                  }
+                </div>
                 <div class="step-info">
-                  <strong>3. Hoàn tất (COMPLETED)</strong>
-                  <small>Nhận đơn thuốc & ra quầy viện phí</small>
+                  <strong>3. {{ isVisitPaid() ? 'Đã hoàn tất & thanh toán' : 'Hoàn tất (COMPLETED)' }}</strong>
+                  <small>{{ isVisitPaid() ? 'Đã hoàn tất khám & thanh toán viện phí' : 'Nhận đơn thuốc & ra quầy viện phí' }}</small>
                 </div>
               </div>
             </div>
@@ -870,6 +877,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 export class PatientQueueComponent {
   private queueService = inject(QueueService);
   private authService = inject(AuthService);
+  private billingService = inject(BillingService);
 
   showRescheduleModal = signal(false);
   newRescheduleDate = new Date(Date.now() + 86400000).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -880,13 +888,24 @@ export class PatientQueueComponent {
   currentCallingNumber = signal('—');
   peopleAhead = signal(0);
 
+  isVisitPaid = computed(() => {
+    const t = this.myTicket();
+    if (!t || t.status !== 'COMPLETED') return false;
+    const bills = this.billingService.bills();
+    const hasUnpaid = bills.some((b) => b.paymentStatus === 'UNPAID');
+    const hasPaid = bills.some((b) => b.paymentStatus === 'PAID');
+    return hasPaid && !hasUnpaid;
+  });
+
   constructor() {
-    const load = () =>
+    const load = () => {
       this.queueService.getMyActiveTicket().subscribe((t) => {
         this.myTicket.set(t);
         this.currentCallingNumber.set(t?.currentCallingNumber || '—');
         this.peopleAhead.set(t?.peopleAhead ?? 0);
       });
+      this.billingService.getBills().subscribe();
+    };
     load();
     const timer = setInterval(load, 15000);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));

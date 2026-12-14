@@ -319,6 +319,21 @@ public class MedicalRecordServiceImpl implements MedicalRecordService {
                         if (queueEventBroadcaster != null) {
                             queueEventBroadcaster.broadcast("RESULTS_READY", QueueTicketDto.fromEntity(updatedTicket));
                         }
+                        if (notificationService != null && updatedTicket.getDoctorId() != null && !updatedTicket.getDoctorId().isBlank()) {
+                            try {
+                                notificationService.sendNotification(SendNotificationRequest.builder()
+                                        .userId(updatedTicket.getDoctorId())
+                                        .title("Bệnh nhân đã có đủ kết quả CLS")
+                                        .content(String.format("Bệnh nhân %s (STT %s) đã hoàn tất cận lâm sàng và quay lại hàng đợi %s. Mời bác sĩ gọi vào khám.",
+                                                updatedTicket.getPatientName(), updatedTicket.getTicketNumber(),
+                                                updatedTicket.getRoomName() != null ? updatedTicket.getRoomName() : "phòng khám"))
+                                        .type(NotificationType.QUEUE)
+                                        .referenceId(updatedTicket.getId())
+                                        .build());
+                            } catch (Exception e) {
+                                log.warn("Không gửi được thông báo hoàn tất CLS cho bác sĩ: {}", e.getMessage());
+                            }
+                        }
                     });
 
             if (notificationService != null && saved.getPatientId() != null) {

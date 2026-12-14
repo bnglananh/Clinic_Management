@@ -4,7 +4,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { PatientService } from '../../../core/services/patient.service';
 import { NzMessageService } from 'ng-zorro-antd/message';
-import { QueueService } from '../../../core/services/queue.service';
+import { QueueService, BookingDoctor, NearestSlotSuggestion } from '../../../core/services/queue.service';
+import { switchMap, of } from 'rxjs';
 import { Patient } from '../../../core/models/patient.model';
 import { Appointment } from '../../../core/models/appointment.model';
 import { QueueTicket, PriorityLevel } from '../../../core/models/queue.model';
@@ -222,12 +223,11 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
                 <form [formGroup]="walkinForm" (ngSubmit)="submitWalkinCheckin()" class="walkin-form">
                   <div class="form-row-2">
                     <div class="form-group">
-                      <label class="form-label">Chọn Chuyên khoa / Buồng khám *</label>
-                      <select formControlName="roomName" class="clinic-select">
-                        <option value="Phòng Khám Nội 101">Phòng Khám Nội 101 – Tim mạch (TS.BS Trần Minh Hoàng)</option>
-                        <option value="Phòng Khám Nội 102">Phòng Khám Nội 102 – Nội tổng quát (ThS.BS Nguyễn Thị Mai Lan)</option>
-                        <option value="Phòng Khám Tiêu Hóa 202">Phòng Khám Tiêu Hóa 202 (BS.CKI Lê Quốc Hưng)</option>
-                        <option value="Phòng Tai Mũi Họng 104">Phòng Tai Mũi Họng 104 (TS.BS Phạm Đức Trí)</option>
+                      <label class="form-label">Chọn Chuyên khoa khám *</label>
+                      <select formControlName="department" (change)="refreshNearestSlot()" class="clinic-select">
+                        @for (dept of departments(); track dept) {
+                          <option [value]="dept">{{ dept }}</option>
+                        }
                       </select>
                     </div>
 
@@ -239,6 +239,29 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
                         <option value="EMERGENCY">Cấp cứu (Đưa ngay lên đầu hàng đợi)</option>
                       </select>
                     </div>
+                  </div>
+
+                  <div class="nearest-slot-box" style="padding: 12px 14px; border-radius: 10px; background: #F4F8F7; border: 1px solid #C9DFDA; display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+                    @if (loadingNearest()) {
+                      <span style="font-size: 0.85rem; color: #3D4A59;">Đang tìm bác sĩ cùng khoa & khung giờ 15 phút trống gần nhất...</span>
+                    } @else if (nearestSuggestion(); as sug) {
+                      <div style="font-size: 0.85rem; color: #1C2733; line-height: 1.45;">
+                        <div style="font-weight: 700; color: #0E4A55;">Tự động xếp lịch trống gần nhất:</div>
+                        <div>
+                          Bác sĩ: <strong>{{ sug.doctorName }}</strong> • <strong>{{ sug.roomName }}</strong>
+                        </div>
+                        <div>
+                          Khung giờ: <strong>{{ sug.timeSlot }}</strong> ({{ sug.appointmentDate }})
+                        </div>
+                      </div>
+                      <button type="button" (click)="refreshNearestSlot()" style="padding: 6px 10px; border-radius: 8px; border: 1px solid #0E4A55; background: #FFFFFF; color: #0E4A55; font-size: 0.78rem; font-weight: 600; cursor: pointer; white-space: nowrap;">
+                        Tìm lại
+                      </button>
+                    } @else {
+                      <span style="font-size: 0.84rem; color: #9B3D45;">
+                        Hôm nay không còn khung giờ trống ở chuyên khoa này. Vẫn có thể cấp số chờ khám bổ sung vào phòng mặc định của khoa.
+                      </span>
+                    }
                   </div>
 
                   <div class="form-group">
@@ -1119,12 +1142,45 @@ export class ReceptionCheckinComponent {
   cccdDuplicateError = signal<boolean>(false);
 
   currentIssuedTicket = signal<QueueTicket | null>(null);
+  bookingDoctors = signal<BookingDoctor[]>([]);
+  departments = computed(() => {
+    const set = new Set(
+      this.bookingDoctors()
+        .map((d) => d.department)
+        .filter((d): d is string => !!d && d.trim().length > 0)
+    );
+    return set.size > 0
+      ? Array.from(set)
+      : ['Khoa Tim Mạch', 'Khoa Nội Tổng Quát', 'Khoa Tiêu Hóa', 'Khoa Tai Mũi Họng'];
+  });
+  nearestSuggestion = signal<NearestSlotSuggestion | null>(null);
+  loadingNearest = signal<boolean>(false);
 
   walkinForm = this.fb.group({
-    roomName: ['Phòng Khám Nội 101', [Validators.required]],
+    department: ['Khoa Tim Mạch', [Validators.required]],
     priority: ['NORMAL' as PriorityLevel, [Validators.required]],
     notes: [''],
   });
+
+  constructor() {
+    this.queueService.getBookingDoctors().subscribe((docs) => {
+      this.bookingDoctors.set(docs);
+      const firstDept = docs.find((d) => d.department)?.department;
+      if (firstDept) {
+        this.walkinForm.patchValue({ department: firstDept });
+      }
+      this.refreshNearestSlot();
+    });
+  }
+
+  refreshNearestSlot(): void {
+    const dept = this.walkinForm.value.department || 'Khoa Tim Mạch';
+    this.loadingNearest.set(true);
+    this.queueService.getNearestAvailable(dept).subscribe((sug) => {
+      this.nearestSuggestion.set(sug);
+      this.loadingNearest.set(false);
+    });
+  }
 
   patientForm = this.fb.group({
     cccd: ['', [Validators.required, cccdValidator]],
@@ -1196,19 +1252,45 @@ export class ReceptionCheckinComponent {
 
     this.isSubmitting.set(true);
     const formVal = this.walkinForm.value;
+    const dept = formVal.department || 'Khoa Tim Mạch';
+    const sug = this.nearestSuggestion();
 
-    this.queueService
-      .issueTicket({
-        patientId: p.id,
-        patientCode: p.patientCode,
-        patientName: p.fullName,
-        gender: p.gender,
-        yearOfBirth: parseInt(p.dateOfBirth.slice(0, 4), 10) || 1990,
-        phone: p.phone,
-        roomName: formVal.roomName || 'Phòng Khám Nội 101',
-        priority: formVal.priority || 'NORMAL',
-        notes: formVal.notes || undefined,
-      })
+    const reserve$ = sug
+      ? this.queueService.createAppointment({
+          patientId: p.id,
+          patientCode: p.patientCode,
+          patientName: p.fullName,
+          phone: p.phone,
+          department: sug.department || dept,
+          doctorId: sug.doctorId,
+          doctorName: sug.doctorName,
+          appointmentDate: sug.appointmentDate,
+          timeSlot: sug.timeSlot,
+          reasonForVisit: formVal.notes || 'Khám vãng lai tại quầy',
+        })
+      : of(null as Appointment | null);
+
+    const fallbackDoc = this.bookingDoctors().find((d) => d.department === dept);
+
+    reserve$
+      .pipe(
+        switchMap((apt: Appointment | null) =>
+          this.queueService.issueTicket({
+            patientId: p.id,
+            patientCode: p.patientCode,
+            patientName: p.fullName,
+            gender: p.gender,
+            yearOfBirth: parseInt(p.dateOfBirth.slice(0, 4), 10) || 1990,
+            phone: p.phone,
+            roomName: sug?.roomName || fallbackDoc?.roomName || 'Phòng Khám Nội 101',
+            doctorId: sug?.doctorId || fallbackDoc?.id,
+            doctorName: sug?.doctorName || fallbackDoc?.fullName,
+            appointmentId: apt?.id,
+            priority: formVal.priority || 'NORMAL',
+            notes: formVal.notes || undefined,
+          })
+        )
+      )
       .subscribe({
         next: (ticket) => {
           this.isSubmitting.set(false);
@@ -1216,10 +1298,12 @@ export class ReceptionCheckinComponent {
           this.selectedWalkinPatient.set(null);
           this.walkinSearchQuery = '';
           this.foundPatients.set([]);
+          this.refreshNearestSlot();
         },
         error: (err: Error) => {
           this.isSubmitting.set(false);
           this.message.error(err.message);
+          this.refreshNearestSlot();
         },
       });
   }
