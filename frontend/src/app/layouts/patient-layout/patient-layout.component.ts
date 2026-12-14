@@ -88,11 +88,7 @@ import { NotificationCenterComponent } from '../../shared/components/notificatio
                   {{ patientMonogram() }}
                 </div>
                 <div class="patient-name-block">
-                  <span class="patient-user-name">{{ currentUser()?.fullName || 'Phạm Văn An' }}</span>
-                  <span class="patient-vip-badge">
-                    <app-clinic-icon name="sparkle" [size]="10" color="#B8955A"></app-clinic-icon>
-                    <span>VIP Vàng</span>
-                  </span>
+                  <span class="patient-user-name">{{ currentUser()?.fullName || 'Bệnh nhân' }}</span>
                 </div>
                 <app-clinic-icon name="chevron-right" [size]="13" class="profile-arrow-icon"></app-clinic-icon>
               </a>

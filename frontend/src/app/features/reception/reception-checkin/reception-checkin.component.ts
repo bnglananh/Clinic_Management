@@ -235,7 +235,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
                       <label class="form-label">Mức độ ưu tiên *</label>
                       <select formControlName="priority" class="clinic-select">
                         <option value="NORMAL">Thường (Xếp theo thứ tự đến)</option>
-                        <option value="PRIORITY">Ưu tiên (VIP, Người cao tuổi, Trẻ em)</option>
+                        <option value="PRIORITY">Ưu tiên (Người cao tuổi, Trẻ em, Thai sản)</option>
                         <option value="EMERGENCY">Cấp cứu (Đưa ngay lên đầu hàng đợi)</option>
                       </select>
                     </div>
@@ -366,6 +366,10 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
                 rows="2"
                 placeholder="Ghi rõ tên thuốc dị ứng (ví dụ: Penicillin, Aspirin...) hoặc ghi 'Không có'"
               ></textarea>
+            </div>
+
+            <div class="form-hint" style="margin-top: 8px; padding: 10px 12px; border-radius: 8px; background: #F4F8F7; border: 1px solid #D3E4E0; font-size: 0.82rem; color: #0E4A55;">
+              Hệ thống tự động kích hoạt tài khoản cổng bệnh nhân theo <strong>Số điện thoại</strong> với mật khẩu mặc định: <strong>123456</strong> (bệnh nhân có thể đổi sau khi đăng nhập).
             </div>
 
             <div class="modal-footer">

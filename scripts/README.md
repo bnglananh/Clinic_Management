@@ -80,3 +80,10 @@ cypher-shell -a bolt://localhost:7687 -u neo4j -p clinic12345 -f scripts/neo4j/q
 ```
 
 Thông tin kết nối phát sinh từ `docker-compose.yml` và `backend/src/main/resources/application.properties`. Backend dùng các database này khi `clinic.storage=nosql`.
+
+## 5. Thông tin đăng nhập Neo4j (Browser / Bolt / cypher-shell)
+
+- **Neo4j Browser (GUI)**: `http://localhost:7474`
+- **Connect URL (Bolt)**: `bolt://localhost:7687`
+- **Username**: `neo4j`
+- **Password**: `clinic12345`

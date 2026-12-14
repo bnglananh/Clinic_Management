@@ -7,8 +7,10 @@ import org.springframework.stereotype.Service;
 import vn.clinic.dto.*;
 import vn.clinic.exception.DuplicateResourceException;
 import vn.clinic.exception.ResourceNotFoundException;
+import vn.clinic.model.AccountStatus;
 import vn.clinic.model.PatientProfile;
 import vn.clinic.model.UserRole;
+import vn.clinic.security.Passwords;
 import vn.clinic.repository.AppointmentRepository;
 import vn.clinic.repository.PatientProfileRepository;
 import vn.clinic.repository.QueueTicketRepository;
@@ -69,14 +71,18 @@ public class PatientServiceImpl implements PatientService {
         String patientCode = String.format("BN-2026-%04d", count + 910);
         String today = LocalDate.now().format(DateTimeFormatter.ISO_DATE);
 
+        String normalizedPhone = request.getPhone().trim();
+
         PatientProfile newPatient = PatientProfile.builder()
                 .id("p-" + System.currentTimeMillis())
                 .patientCode(patientCode)
+                .username(normalizedPhone)
+                .password(Passwords.hash("123456"))
                 .identityCardNumber(request.getCccd().trim())
                 .fullName(request.getFullName().trim())
                 .dateOfBirth(request.getDateOfBirth().trim())
                 .gender(request.getGender().trim().toUpperCase())
-                .phone(request.getPhone().trim())
+                .phone(normalizedPhone)
                 .email(request.getEmail() != null ? request.getEmail().trim() : null)
                 .address(request.getAddress().trim())
                 .allergies(request.getAllergyHistory() != null ? request.getAllergyHistory().trim() : "Không ghi nhận tiền sử dị ứng")
@@ -87,6 +93,7 @@ public class PatientServiceImpl implements PatientService {
                 .medicalNotes(request.getMedicalNotes() != null ? request.getMedicalNotes().trim() : null)
                 .totalVisits(1)
                 .role(UserRole.PATIENT)
+                .status(AccountStatus.ACTIVE)
                 .createdAt(today)
                 .updatedAt(today)
                 .build();

@@ -66,16 +66,6 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
           <span class="kpi-value text-burgundy">{{ lockedCount() }} tài khoản</span>
         </div>
       </div>
-
-      <div class="kpi-metric-card">
-        <div class="kpi-icon-box gold">
-          <app-clinic-icon name="sparkle" [size]="20"></app-clinic-icon>
-        </div>
-        <div class="kpi-content">
-          <span class="kpi-label">Hội viên VIP & Hạng Vàng</span>
-          <span class="kpi-value text-gold">{{ vipCount() }} bệnh nhân</span>
-        </div>
-      </div>
     </div>
 
     <!-- 2. Toolbar: Search Box & Status Filter Pills -->
@@ -118,15 +108,6 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
           <app-clinic-icon name="lock" [size]="12"></app-clinic-icon>
           Tạm khóa ({{ lockedCount() }})
         </button>
-        <button
-          type="button"
-          class="filter-pill"
-          [class.active]="selectedFilter() === 'VIP_GOLD'"
-          (click)="selectedFilter.set('VIP_GOLD')"
-        >
-          <app-clinic-icon name="sparkle" [size]="12"></app-clinic-icon>
-          Hạng VIP & Vàng ({{ vipCount() }})
-        </button>
       </div>
     </div>
 
@@ -140,7 +121,6 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
               <th>Họ và Tên</th>
               <th>Tài khoản đăng nhập (SĐT)</th>
               <th>Định danh CCCD</th>
-              <th>Hạng Hội Viên</th>
               <th>Lần đăng nhập cuối</th>
               <th>Trạng thái</th>
               <th style="text-align: right;">Thao tác</th>
@@ -170,16 +150,6 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
                 </td>
                 <td>
                   <span class="cccd-text font-mono">{{ pat.cccd }}</span>
-                </td>
-                <td>
-                  <span class="tier-pill" [class]="pat.membershipTier.toLowerCase()">
-                    @switch (pat.membershipTier) {
-                      @case ('VIP') { ★ Hạng VIP }
-                      @case ('GOLD') { ◆ Hạng Vàng }
-                      @case ('SILVER') { ● Hạng Bạc }
-                      @default { Tiêu chuẩn }
-                    }
-                  </span>
                 </td>
                 <td>
                   <div class="activity-block">
@@ -336,16 +306,6 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
                 </select>
               </div>
 
-              <div class="form-group">
-                <label>Hạng Hội Viên</label>
-                <select [(ngModel)]="newTier" name="tier" class="clinic-select">
-                  <option value="STANDARD">Tiêu chuẩn</option>
-                  <option value="SILVER">Hạng Bạc</option>
-                  <option value="GOLD">Hạng Vàng</option>
-                  <option value="VIP">Hạng VIP</option>
-                </select>
-              </div>
-
               <div class="form-group full-width">
                 <label>Địa chỉ thường trú</label>
                 <input
@@ -418,13 +378,6 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
             <div class="detail-item">
               <span class="detail-label">Ngày sinh & Giới tính:</span>
               <span class="detail-val">{{ selectedDetailAccount()!.dateOfBirth }} ({{ selectedDetailAccount()!.gender === 'NAM' ? 'Nam' : 'Nữ' }})</span>
-            </div>
-
-            <div class="detail-item">
-              <span class="detail-label">Hạng Hội Viên:</span>
-              <span class="tier-pill" [class]="selectedDetailAccount()!.membershipTier.toLowerCase()">
-                {{ selectedDetailAccount()!.membershipTier }}
-              </span>
             </div>
 
             <div class="detail-item">
@@ -528,7 +481,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
       /* 1. KPI Metrics Summary Row */
       .kpi-metrics-row {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(3, 1fr);
         gap: 16px;
         margin-bottom: 24px;
 
