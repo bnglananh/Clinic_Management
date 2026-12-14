@@ -41,9 +41,10 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
       <!-- Stat Cards -->
       <div class="stats-row">
         <app-stat-card
-          title="Đang chờ khám"
-          [value]="waitingTickets().length"
+          title="Chờ gọi vào khám"
+          [value]="waitingTickets().length + resultsReadyTickets().length"
           unit="bệnh nhân"
+          [subText]="resultsReadyTickets().length > 0 ? resultsReadyTickets().length + ' ca đã có kết quả CLS' : 'Sẵn sàng gọi vào phòng'"
           iconName="clock"
           iconBg="rgba(184, 149, 90, 0.15)"
           iconColor="#B8955A"
@@ -78,7 +79,14 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
           [class.active]="statusFilter() === 'ALL'"
           (click)="statusFilter.set('ALL')"
         >
-          Tất cả ({{ allTickets().length }})
+          Sẵn sàng ({{ visibleTickets().length }})
+        </button>
+        <button
+          class="f-tab"
+          [class.active]="statusFilter() === 'RESULTS_READY'"
+          (click)="statusFilter.set('RESULTS_READY')"
+        >
+          Có kết quả CLS ({{ resultsReadyTickets().length }})
         </button>
         <button
           class="f-tab"
@@ -136,9 +144,9 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
                 </td>
                 <td>
                   <div class="tbl-actions">
-                    @if (ticket.status === 'WAITING') {
+                    @if (ticket.status === 'WAITING' || ticket.status === 'RESULTS_READY') {
                       <button class="btn-call-item" (click)="callTicket(ticket)">
-                        Gọi vào khám
+                        {{ ticket.status === 'RESULTS_READY' ? 'Gọi vào đọc KQ' : 'Gọi vào khám' }}
                       </button>
                     }
                     <button class="btn-view-emr" (click)="openWorkspace(ticket)">
@@ -326,17 +334,27 @@ export class DoctorQueueComponent {
   private medicalService = inject(MedicalService);
   private router = inject(Router);
 
-  statusFilter = signal<'ALL' | 'WAITING' | 'IN_PROGRESS' | 'COMPLETED'>('ALL');
+  statusFilter = signal<'ALL' | 'RESULTS_READY' | 'WAITING' | 'IN_PROGRESS' | 'COMPLETED'>('ALL');
 
   allTickets = this.queueService.queueTickets;
-  waitingTickets = () => this.allTickets().filter((t) => t.status === 'WAITING');
-  inProgressTicket = () => this.allTickets().find((t) => t.status === 'IN_PROGRESS');
-  completedTickets = () => this.allTickets().filter((t) => t.status === 'COMPLETED');
+  // Ẩn bệnh nhân đang đi làm CLS (WAITING_RESULTS); chỉ hiện lại khi phòng CLS đã trả đủ kết quả (RESULTS_READY)
+  visibleTickets = () =>
+    this.allTickets()
+      .filter((t) => t.status !== 'WAITING_RESULTS')
+      .sort((a, b) => {
+        const rank = (s: string) =>
+          s === 'IN_PROGRESS' ? 0 : s === 'RESULTS_READY' ? 1 : s === 'WAITING' ? 2 : 3;
+        return rank(a.status) - rank(b.status);
+      });
+  resultsReadyTickets = () => this.visibleTickets().filter((t) => t.status === 'RESULTS_READY');
+  waitingTickets = () => this.visibleTickets().filter((t) => t.status === 'WAITING');
+  inProgressTicket = () => this.visibleTickets().find((t) => t.status === 'IN_PROGRESS');
+  completedTickets = () => this.visibleTickets().filter((t) => t.status === 'COMPLETED');
 
   filteredTickets = () => {
     const f = this.statusFilter();
-    if (f === 'ALL') return this.allTickets();
-    return this.allTickets().filter((t) => t.status === f);
+    if (f === 'ALL') return this.visibleTickets();
+    return this.visibleTickets().filter((t) => t.status === f);
   };
 
   callNext(): void {

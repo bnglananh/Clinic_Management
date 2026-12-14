@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, signal, computed } from '@angular/core';
+import { Component, Input, Output, EventEmitter, HostListener, ElementRef, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Icd10Item } from '../../../core/models/medical-record.model';
@@ -19,12 +19,13 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
             <input
               type="text"
               class="search-input"
-              [(ngModel)]="searchQuery"
+              [ngModel]="searchQuery()"
+              (ngModelChange)="onSearchChange($event)"
               (focus)="isDropdownOpen.set(true)"
               placeholder="Tìm kiếm mã ICD-10 hoặc tên bệnh (ví dụ: I10, Tăng huyết áp, Đái tháo đường...)"
             />
-            @if (searchQuery) {
-              <button class="clear-btn" (click)="searchQuery = ''">
+            @if (searchQuery()) {
+              <button type="button" class="clear-btn" (click)="searchQuery.set('')">
                 <app-clinic-icon name="close" [size]="14"></app-clinic-icon>
               </button>
             }
@@ -348,34 +349,79 @@ import { ClinicIconComponent } from '../clinic-icon/clinic-icon.component';
   ],
 })
 export class Icd10SelectComponent {
-  @Input() catalog: Icd10Item[] = [];
-  @Input() selectedList: Icd10Item[] = [];
+  private elRef = inject(ElementRef);
+  private catalogSignal = signal<Icd10Item[]>([]);
+  private selectedSignal = signal<Icd10Item[]>([]);
+
+  @Input() set catalog(val: Icd10Item[]) {
+    this.catalogSignal.set(val ?? []);
+  }
+  get catalog(): Icd10Item[] {
+    return this.catalogSignal();
+  }
+
+  @Input() set selectedList(val: Icd10Item[]) {
+    this.selectedSignal.set(val ?? []);
+  }
+  get selectedList(): Icd10Item[] {
+    return this.selectedSignal();
+  }
+
   @Input() isLocked = false;
 
   @Output() addDiagnosis = new EventEmitter<Icd10Item>();
   @Output() removeDiagnosis = new EventEmitter<string>();
   @Output() setPrimary = new EventEmitter<string>();
 
-  searchQuery = '';
+  searchQuery = signal('');
   isDropdownOpen = signal(false);
 
-  filteredList = computed(() => {
-    const q = this.searchQuery.toLowerCase().trim();
-    if (!q) return this.catalog.slice(0, 8);
+  private normalize(text: string): string {
+    return text
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd');
+  }
 
-    return this.catalog
-      .filter(
-        (item) =>
-          item.code.toLowerCase().includes(q) ||
-          item.nameVi.toLowerCase().includes(q) ||
-          (item.nameEn && item.nameEn.toLowerCase().includes(q))
-      )
-      .slice(0, 10);
+  filteredList = computed(() => {
+    const q = this.searchQuery().toLowerCase().trim();
+    const qNorm = this.normalize(q);
+    const selectedCodes = new Set(this.selectedSignal().map((s) => s.code));
+    const available = this.catalogSignal().filter((item) => !selectedCodes.has(item.code));
+
+    if (!q) return available.slice(0, 10);
+
+    return available
+      .filter((item) => {
+        const code = (item.code || '').toLowerCase();
+        const nameVi = (item.nameVi || '').toLowerCase();
+        const nameEn = (item.nameEn || '').toLowerCase();
+        return (
+          code.includes(q) ||
+          nameVi.includes(q) ||
+          nameEn.includes(q) ||
+          this.normalize(nameVi).includes(qNorm)
+        );
+      })
+      .slice(0, 12);
   });
+
+  onSearchChange(value: string): void {
+    this.searchQuery.set(value);
+    this.isDropdownOpen.set(true);
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (!this.elRef.nativeElement.contains(event.target)) {
+      this.isDropdownOpen.set(false);
+    }
+  }
 
   selectItem(item: Icd10Item): void {
     this.addDiagnosis.emit(item);
-    this.searchQuery = '';
+    this.searchQuery.set('');
     this.isDropdownOpen.set(false);
   }
 

@@ -38,6 +38,17 @@ export interface TimeSlotAvailability {
   lockedBy?: string | null;
 }
 
+export interface NearestSlotSuggestion {
+  doctorId: string;
+  doctorName: string;
+  doctorTitle?: string;
+  department: string;
+  roomName: string;
+  appointmentDate: string;
+  timeSlot: string;
+  startTime: string;
+}
+
 /** Tiến trình lượt khám của bệnh nhân (PatientQueueTrackingDto). */
 export interface PatientQueueTracking {
   ticketId: string;
@@ -175,9 +186,13 @@ export class QueueService {
    * cập nhật ngay trên giao diện rồi ghi trạng thái IN_PROGRESS xuống backend.
    */
   callNextPatient(roomName = 'Phòng Khám Nội 101'): QueueTicket | null {
+    const tickets = this.queueTicketsSignal();
+    // Ưu tiên gọi bệnh nhân đã hoàn tất cận lâm sàng (RESULTS_READY) trước, sau đó tới WAITING
     const waiting =
-      this.queueTicketsSignal().find((t) => t.status === 'WAITING' && t.roomName === roomName) ??
-      this.queueTicketsSignal().find((t) => t.status === 'WAITING');
+      tickets.find((t) => t.status === 'RESULTS_READY' && t.roomName === roomName) ??
+      tickets.find((t) => t.status === 'WAITING' && t.roomName === roomName) ??
+      tickets.find((t) => t.status === 'RESULTS_READY') ??
+      tickets.find((t) => t.status === 'WAITING');
     if (!waiting) return null;
     const updated: QueueTicket = { ...waiting, status: 'IN_PROGRESS' };
     this.patchLocal(updated);
@@ -233,6 +248,15 @@ export class QueueService {
     return unwrap(
       this.http.get<ApiResponse<TimeSlotAvailability[]>>('/api/appointments/slots', { params })
     ).pipe(catchError(() => of([])));
+  }
+
+  /** Gợi ý bác sĩ cùng khoa đang trống và khung giờ 15 phút trống gần nhất cho khách vãng lai. */
+  getNearestAvailable(department: string, date?: string): Observable<NearestSlotSuggestion | null> {
+    const params: Record<string, string> = { department };
+    if (date) params['date'] = date;
+    return unwrap(
+      this.http.get<ApiResponse<NearestSlotSuggestion | null>>('/api/appointments/nearest-available', { params })
+    ).pipe(catchError(() => of(null)));
   }
 
   cancelAppointment(id: string, reason?: string): Observable<boolean> {

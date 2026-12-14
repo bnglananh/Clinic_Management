@@ -5,6 +5,7 @@ import vn.clinic.dto.BookingDoctorDto;
 import vn.clinic.dto.CancelAppointmentRequest;
 import vn.clinic.dto.CreateAppointmentRequest;
 import vn.clinic.dto.LeaderboardEntryDto;
+import vn.clinic.dto.NearestSlotSuggestionDto;
 import vn.clinic.dto.RescheduleAppointmentRequest;
 import vn.clinic.dto.SlotLockDto;
 import vn.clinic.dto.SlotLockRequest;
@@ -35,4 +36,7 @@ public interface AppointmentService {
 
     /** Danh sách khung giờ 15 phút (1 bệnh nhân / 1 bác sĩ / 1 phòng) kèm trạng thái thực từ MongoDB + Redis. */
     List<TimeSlotAvailabilityDto> getAvailableSlots(String doctorId, String date, String currentOwner);
+
+    /** Gợi ý bác sĩ đang trống cùng chuyên khoa và khung giờ 15 phút trống gần nhất cho khách vãng lai. */
+    NearestSlotSuggestionDto findNearestAvailable(String department, String date);
 }

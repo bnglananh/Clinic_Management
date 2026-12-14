@@ -154,4 +154,16 @@ public class AppointmentController {
                 appointmentService.getAvailableSlots(doctorId, date, ownerId),
                 "Lấy danh sách khung giờ 15 phút thành công"));
     }
+
+    /** Gợi ý bác sĩ cùng khoa đang trống và khung giờ 15 phút gần nhất cho khách vãng lai. */
+    @GetMapping("/nearest-available")
+    public ResponseEntity<ApiResponse<NearestSlotSuggestionDto>> getNearestAvailable(
+            @RequestParam String department,
+            @RequestParam(required = false) String date) {
+        NearestSlotSuggestionDto suggestion = appointmentService.findNearestAvailable(department, date);
+        String msg = suggestion != null
+                ? "Đã tìm thấy lịch trống gần nhất"
+                : "Hôm nay không còn khung giờ trống trong chuyên khoa này";
+        return ResponseEntity.ok(ApiResponse.success(suggestion, msg));
+    }
 }

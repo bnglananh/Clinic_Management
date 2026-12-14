@@ -1,6 +1,7 @@
 package vn.clinic.service;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import vn.clinic.audit.Audited;
 import vn.clinic.dto.PatientDto;
@@ -11,8 +12,10 @@ import vn.clinic.model.PatientProfile;
 import vn.clinic.repository.PatientProfileRepository;
 import vn.clinic.security.Passwords;
 import vn.clinic.store.LoginAttemptStore;
+import vn.clinic.store.TokenBlacklist;
 
 import java.security.SecureRandom;
+import java.time.Duration;
 import java.time.LocalDate;
 
 /** Quản trị tài khoản cổng bệnh nhân: khóa / mở khóa và cấp lại mật khẩu tạm (ghi MongoDB {@code patients}). */
@@ -24,10 +27,16 @@ public class PatientAccountService {
 
     private final PatientProfileRepository repository;
     private final LoginAttemptStore loginAttempts;
+    private TokenBlacklist tokenBlacklist;
 
     public PatientAccountService(PatientProfileRepository repository, LoginAttemptStore loginAttempts) {
         this.repository = repository;
         this.loginAttempts = loginAttempts;
+    }
+
+    @Autowired(required = false)
+    public void setTokenBlacklist(TokenBlacklist tokenBlacklist) {
+        this.tokenBlacklist = tokenBlacklist;
     }
 
     @Audited(entity = "ACCOUNT", action = "UPDATE_STATUS", id = "id", summary = "Khóa / mở khóa tài khoản bệnh nhân")
@@ -37,6 +46,9 @@ public class PatientAccountService {
         p.setStatus(next);
         if (next == AccountStatus.ACTIVE) {
             loginAttempts.reset(p.getId()); // mở khóa cũng xóa khóa tạm do đăng nhập sai (BR-30)
+        } else if (next == AccountStatus.LOCKED && tokenBlacklist != null) {
+            tokenBlacklist.revokeAllForUser(p.getId(), Duration.ofHours(8));
+            log.info("Revoked all active JWT sessions for locked patient account: id={}", p.getId());
         }
         p.setUpdatedAt(LocalDate.now().toString());
         PatientDto saved = PatientDto.fromEntity(repository.save(p));

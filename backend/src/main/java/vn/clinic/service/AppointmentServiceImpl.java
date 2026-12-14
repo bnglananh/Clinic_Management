@@ -434,6 +434,75 @@ public class AppointmentServiceImpl implements AppointmentService {
         return result;
     }
 
+    @Override
+    public NearestSlotSuggestionDto findNearestAvailable(String department, String date) {
+        String targetDate = (date != null && !date.isBlank()) ? date.trim() : LocalDate.now().toString();
+        boolean isToday = targetDate.equals(LocalDate.now().toString());
+        LocalTime nowCutoff = LocalTime.now().minusMinutes(5);
+        String deptFilter = department != null ? department.trim().toLowerCase() : "";
+
+        List<BookingDoctorDto> doctors = getBookingDoctors().stream()
+                .filter(d -> deptFilter.isEmpty()
+                        || (d.getDepartment() != null && d.getDepartment().toLowerCase().contains(deptFilter)))
+                .toList();
+        if (doctors.isEmpty()) {
+            return null;
+        }
+
+        List<Appointment> dayApts = appointmentRepository.search(targetDate, null, null, null, null);
+        NearestSlotSuggestionDto best = null;
+        LocalTime bestTime = null;
+        long bestLoad = Long.MAX_VALUE;
+
+        for (BookingDoctorDto doc : doctors) {
+            List<TimeSlotAvailabilityDto> slots = getAvailableSlots(doc.getId(), targetDate, null);
+            TimeSlotAvailabilityDto earliest = null;
+            LocalTime earliestTime = null;
+            for (TimeSlotAvailabilityDto s : slots) {
+                if (!"AVAILABLE".equals(s.getStatus())) continue;
+                LocalTime start = parseSlotStart(s.getTime());
+                if (start == null) continue;
+                if (isToday && start.isBefore(nowCutoff)) continue;
+                earliest = s;
+                earliestTime = start;
+                break;
+            }
+            if (earliest == null) continue;
+
+            long docLoad = dayApts.stream()
+                    .filter(a -> doc.getId().equals(a.getDoctorId()) && a.getStatus() != AppointmentStatus.CANCELLED)
+                    .count();
+
+            boolean isBetter = best == null
+                    || earliestTime.isBefore(bestTime)
+                    || (earliestTime.equals(bestTime) && docLoad < bestLoad);
+            if (isBetter) {
+                bestTime = earliestTime;
+                bestLoad = docLoad;
+                best = NearestSlotSuggestionDto.builder()
+                        .doctorId(doc.getId())
+                        .doctorName(doc.getFullName())
+                        .doctorTitle(doc.getTitle())
+                        .department(doc.getDepartment())
+                        .roomName(earliest.getRoomName() != null ? earliest.getRoomName() : doc.getRoomName())
+                        .appointmentDate(targetDate)
+                        .timeSlot(earliest.getTime())
+                        .startTime(earliestTime.format(DateTimeFormatter.ofPattern("HH:mm")))
+                        .build();
+            }
+        }
+        return best;
+    }
+
+    private static LocalTime parseSlotStart(String timeSlot) {
+        if (timeSlot == null || !timeSlot.contains("-")) return null;
+        try {
+            return LocalTime.parse(timeSlot.split("-")[0].trim(), DateTimeFormatter.ofPattern("HH:mm"));
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     /** Kiểm tra khung giờ đã bị đặt (trùng hoặc chồng lấn) theo bác sĩ hoặc cùng phòng khám. */
     private boolean isSlotOccupied(String doctorId, String date, String timeSlot, String excludeAppointmentId) {
         if (excludeAppointmentId == null
