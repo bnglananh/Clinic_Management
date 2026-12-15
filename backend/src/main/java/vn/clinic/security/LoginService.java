@@ -90,7 +90,7 @@ public class LoginService {
             return issue(AuthUserDto.builder()
                     .id(p.getId()).username(p.getUsername()).fullName(p.getFullName()).role("PATIENT")
                     .email(p.getEmail()).phone(p.getPhone())
-                    .title(p.getMembershipTier() != null ? "Bệnh nhân – " + p.getMembershipTier() : "Bệnh nhân")
+                    .title("Bệnh nhân")
                     .avatarUrl(p.getAvatarUrl())
                     .build());
         }
@@ -199,7 +199,7 @@ public class LoginService {
             return issue(AuthUserDto.builder()
                     .id(p.getId()).username(p.getUsername()).fullName(p.getFullName()).role("PATIENT")
                     .email(p.getEmail()).phone(p.getPhone())
-                    .title(p.getMembershipTier() != null ? "Bệnh nhân – " + p.getMembershipTier() : "Bệnh nhân")
+                    .title("Bệnh nhân")
                     .avatarUrl(p.getAvatarUrl())
                     .build());
         }
