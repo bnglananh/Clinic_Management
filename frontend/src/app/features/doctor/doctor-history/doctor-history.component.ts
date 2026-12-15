@@ -375,38 +375,61 @@ import { MedicalRecord } from '../../../core/models/medical-record.model';
       }
 
       /* Modal */
+      @keyframes backdropFadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      @keyframes modalPopIn {
+        from {
+          opacity: 0;
+          transform: translateY(16px) scale(0.97);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
       .modal-overlay {
         position: fixed;
         inset: 0;
-        background: rgba(28, 39, 51, 0.7);
-        backdrop-filter: blur(4px);
+        background: rgba(28, 39, 51, 0.58);
+        backdrop-filter: blur(6px);
         display: flex;
         align-items: center;
         justify-content: center;
-        z-index: 1000;
-        padding: 20px;
+        z-index: 2000;
+        padding: 24px;
+        animation: backdropFadeIn 0.2s ease-out both;
       }
 
       .detail-modal {
         background: #FFFFFF;
         width: 100%;
-        max-width: 720px;
-        border-radius: 16px;
-        box-shadow: 0 20px 48px rgba(0, 0, 0, 0.3);
-        border: 1.5px solid #5E8B7E;
-        max-height: 85vh;
+        max-width: 740px;
+        border-radius: 18px;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+        border: 1px solid #D5CDBD;
+        max-height: calc(100vh - 48px);
         display: flex;
         flex-direction: column;
         overflow: hidden;
+        animation: modalPopIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
       }
 
       .modal-header {
         background: #FAF8F5;
         border-bottom: 1px solid #E4DED2;
-        padding: 16px 20px;
+        padding: 16px 22px;
         display: flex;
         justify-content: space-between;
         align-items: center;
+        flex-shrink: 0;
 
         .header-left {
           display: flex;
@@ -439,20 +462,34 @@ import { MedicalRecord } from '../../../core/models/medical-record.model';
         }
 
         .btn-close {
-          border: none;
+          width: 32px;
+          height: 32px;
+          border-radius: 8px;
+          border: 1px solid transparent;
           background: transparent;
-          font-size: 1.2rem;
+          color: #3D4A59;
+          font-size: 1.1rem;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
           cursor: pointer;
+          transition: all 0.18s ease;
+
+          &:hover {
+            background: rgba(28, 39, 51, 0.08);
+            color: #1C2733;
+          }
         }
       }
 
       .modal-body {
-        padding: 20px;
+        padding: 20px 22px;
         overflow-y: auto;
         flex: 1;
         display: flex;
         flex-direction: column;
-        gap: 16px;
+        gap: 14px;
+        scroll-behavior: smooth;
       }
 
       .detail-section {

@@ -51,7 +51,6 @@ interface EquipmentItem {
       <!-- 1. Patient Hero Welcome Banner -->
       <div class="patient-hero-banner">
         <div class="hero-text-content">
-          <span class="welcome-badge">XIN CHÀO AN TÂM</span>
           <h1 class="hero-heading font-serif">Kính chào Quý khách, {{ currentUser()?.fullName || 'Phạm Văn An' }}</h1>
           <p class="hero-desc">
             Chào mừng quý khách đến với Cổng chăm sóc sức khỏe trực tuyến Smart Clinic. Quý khách có 1 lượt khám đang diễn ra trong ngày hôm nay.
@@ -468,7 +467,7 @@ interface EquipmentItem {
       }
 
       .hero-desc {
-        color: rgba(246, 243, 236, 0.85);
+        color: #FFFFFF;
         font-size: 0.95rem;
         max-width: 660px;
         margin: 0 0 24px 0;
