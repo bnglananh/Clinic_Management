@@ -8,6 +8,8 @@ import { StatCardComponent } from '../../../shared/components/stat-card/stat-car
 import { StockBadgeComponent } from '../../../shared/components/stock-badge/stock-badge.component';
 import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clinic-icon.component';
 import { AdminService } from '../../../core/services/admin.service';
+import { apiErrorMessage } from '../../../core/services/auth.service';
+import { NzMessageService } from 'ng-zorro-antd/message';
 import { PharmacyDrugItem } from '../../../core/models/admin.model';
 
 interface FollowUpDueItem {
@@ -1337,6 +1339,8 @@ export class AdminHomeComponent implements OnInit {
     });
   }
 
+  private message = inject(NzMessageService);
+
   triggerFollowUpReminders(): void {
     this.sendingReminders.set(true);
     this.http.post<{ data: { sentCount: number; totalDue: number } }>('/api/notifications/send-follow-up-reminders', {}).subscribe({
@@ -1346,8 +1350,9 @@ export class AdminHomeComponent implements OnInit {
         this.exportSuccessMessage.set(`Đã gửi ${sent} thông báo nhắc lịch tái khám cho bệnh nhân.`);
         this.loadDueFollowUps();
       },
-      error: () => {
+      error: (err) => {
         this.sendingReminders.set(false);
+        this.message.error(apiErrorMessage(err, 'Không gửi được thông báo nhắc tái khám.'));
       },
     });
   }

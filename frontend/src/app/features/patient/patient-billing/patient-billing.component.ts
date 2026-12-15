@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { BillingService } from '../../../core/services/billing.service';
+import { NzMessageService } from 'ng-zorro-antd/message';
 import { AuthService } from '../../../core/services/auth.service';
 import { UserProfileService } from '../../../core/services/user-profile.service';
 import { Bill, VietQrResponse } from '../../../core/models/billing.model';
@@ -639,6 +640,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 })
 export class PatientBillingComponent {
   billingService = inject(BillingService);
+  private message = inject(NzMessageService);
   private authService = inject(AuthService);
   private userProfileService = inject(UserProfileService);
 
@@ -697,6 +699,9 @@ export class PatientBillingComponent {
     this.billingService.createVietQr(bill.id).subscribe({
       next: (res) => {
         this.vietQrData.set(res);
+      },
+      error: (err: Error) => {
+        this.message.error(err.message || 'Không thể tạo mã VietQR thanh toán.');
       },
     });
   }
