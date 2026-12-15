@@ -121,7 +121,7 @@ interface MenuItem {
 
         <!-- Page Content Canvas -->
         <main class="content-canvas">
-          <div class="canvas-inner animate-fade-in-up">
+          <div class="canvas-inner">
             <router-outlet></router-outlet>
           </div>
         </main>

@@ -26,3 +26,44 @@ cqlsh -f init-schema.cql
 # Hoặc qua container Docker:
 docker exec -i clinic-cassandra cqlsh < init-schema.cql
 ```
+
+---
+
+## 3. HƯỚNG DẪN TRUY VẤN BẰNG WINDOWS POWERSHELL
+
+### Cách 1: Mở shell tương tác `cqlsh>` trong PowerShell
+```powershell
+docker exec -it clinic-cassandra cqlsh
+```
+Sau khi vào dấu nhắc `cqlsh>`, chọn keyspace và chạy các lệnh CQL:
+```sql
+USE clinic_keyspace;
+
+-- Xem danh sách bảng trong keyspace
+DESCRIBE TABLES;
+
+-- Xem 5 lần đo sinh hiệu gần nhất của bệnh nhân Phạm Văn An
+SELECT patient_id, recorded_at, heart_rate, systolic_bp, diastolic_bp, temperature
+FROM patient_vital_signs
+WHERE patient_id = 'usr-pat-01'
+LIMIT 5;
+
+-- Truy vết nhật ký kiểm toán thanh toán VietQR
+SELECT action_time, actor_id, entity_id, summary
+FROM audit_logs_by_action
+WHERE action_type = 'PAY_VIETQR' AND log_date = '2026-12-05';
+```
+
+### Cách 2: Chạy nhanh 1 lệnh trực tiếp từ PowerShell
+```powershell
+docker exec clinic-cassandra cqlsh -k clinic_keyspace -e "SELECT patient_id, recorded_at, heart_rate FROM patient_vital_signs WHERE patient_id = 'usr-pat-01' LIMIT 5;"
+```
+
+### Cách 3: Chạy toàn bộ file script truy vấn từ PowerShell
+```powershell
+# Chạy file truy vấn mẫu trong database/cassandra/queries.cql
+Get-Content database/cassandra/queries.cql -Raw -Encoding UTF8 | docker exec -i clinic-cassandra cqlsh
+
+# Hoặc chạy bộ truy vấn đầy đủ theo tính năng trong scripts/cassandra/queries_by_feature.cql
+Get-Content scripts/cassandra/queries_by_feature.cql -Raw -Encoding UTF8 | docker exec -i clinic-cassandra cqlsh
+```
