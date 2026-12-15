@@ -73,7 +73,7 @@ public class InMemoryNotificationRepository implements NotificationRepository {
                 .id("NOTIF-05")
                 .userId("usr-pat-01")
                 .title("Chào mừng đến với Hệ thống Y tế SmartClinic")
-                .content("Tài khoản của bạn đã được nâng hạng thành Bệnh nhân thân thiết (Hạng Vàng). Tận hưởng các quyền lợi ưu tiên đặt hẹn và hỗ trợ chăm sóc y tế toàn diện.")
+                .content("Tài khoản của bạn đã sẵn sàng sử dụng trên Hệ thống Y tế SmartClinic để đặt lịch khám và theo dõi hồ sơ sức khỏe trực tuyến.")
                 .type(NotificationType.SYSTEM)
                 .referenceId("SYS-WELCOME")
                 .channel("IN_APP")
