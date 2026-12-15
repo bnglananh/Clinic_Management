@@ -264,6 +264,28 @@ const AVAILABLE_DAYS = buildAvailableDays();
                 }
               </div>
             </div>
+
+            @if (eveningSlots().length > 0) {
+              <div class="slot-group mt-4">
+                <h4 class="period-title">Ca Tối (17:30 - 20:30 · 15 phút/lượt · 1 bệnh nhân/phòng)</h4>
+                <div class="slots-grid">
+                  @for (slot of eveningSlots(); track slot.id) {
+                    <button
+                      type="button"
+                      class="slot-btn"
+                      [class.selected]="selectedSlot()?.id === slot.id"
+                      [disabled]="slot.availableSeats === 0 || isPastSlot(slot)"
+                      (click)="selectSlot(slot)"
+                    >
+                      <span class="slot-time">{{ slot.time }}</span>
+                      <span class="slot-seats" [class.full]="slot.availableSeats === 0 || isPastSlot(slot)">
+                        {{ slotStatusLabel(slot) }}
+                      </span>
+                    </button>
+                  }
+                </div>
+              </div>
+            }
           </div>
 
           <div class="step-actions">
@@ -1282,6 +1304,7 @@ export class PatientBookingComponent implements OnInit {
   slotsLoading = signal<boolean>(false);
   morningSlots = signal<TimeSlotOption[]>([]);
   afternoonSlots = signal<TimeSlotOption[]>([]);
+  eveningSlots = signal<TimeSlotOption[]>([]);
 
   ngOnInit(): void {
     const serviceId = this.route.snapshot.queryParamMap.get('serviceId');
@@ -1403,6 +1426,7 @@ export class PatientBookingComponent implements OnInit {
     this.queueService.getAvailableSlots(doc.id, isoDate, ownerId).subscribe((slots) => {
       this.morningSlots.set(slots.filter((s) => s.period === 'SÁNG'));
       this.afternoonSlots.set(slots.filter((s) => s.period === 'CHIỀU'));
+      this.eveningSlots.set(slots.filter((s) => s.period === 'TỐI'));
       this.slotsLoading.set(false);
       // Nếu slot đang chọn vừa bị đặt/khóa bởi người khác thì bỏ chọn
       const cur = this.selectedSlot();

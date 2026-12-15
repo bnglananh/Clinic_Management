@@ -417,7 +417,8 @@ public class AppointmentServiceImpl implements AppointmentService {
             String period = slotDef[1];
             if (!scheduledShifts.isEmpty() && scheduledShifts.stream().noneMatch(schedule ->
                     ("SÁNG".equals(period) && schedule.getShift() == WorkShift.MORNING)
-                            || ("CHIỀU".equals(period) && schedule.getShift() == WorkShift.AFTERNOON))) {
+                            || ("CHIỀU".equals(period) && schedule.getShift() == WorkShift.AFTERNOON)
+                            || ("TỐI".equals(period) && schedule.getShift() == WorkShift.EVENING))) {
                 continue;
             }
             boolean booked = activeDayAppointments.stream().anyMatch(a ->
@@ -565,6 +566,7 @@ public class AppointmentServiceImpl implements AppointmentService {
         List<String[]> slots = new ArrayList<>();
         addRangeSlots(slots, LocalTime.of(8, 0), LocalTime.of(11, 30), "SÁNG");
         addRangeSlots(slots, LocalTime.of(13, 30), LocalTime.of(17, 0), "CHIỀU");
+        addRangeSlots(slots, LocalTime.of(17, 30), LocalTime.of(20, 30), "TỐI");
         return slots;
     }
 

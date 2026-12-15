@@ -107,7 +107,7 @@
     "price": {
       "$numberDecimal": "250000"
     },
-    "roomName": "Phòng Siêu Âm 01",
+    "roomName": "Phòng Chẩn Đoán Hình Ảnh",
     "unit": "Lần",
     "estimatedDurationMinutes": 15,
     "active": true,
@@ -127,7 +127,7 @@
     "price": {
       "$numberDecimal": "150000"
     },
-    "roomName": "Phòng X-Quang",
+    "roomName": "Phòng Chẩn Đoán Hình Ảnh",
     "unit": "Lần",
     "estimatedDurationMinutes": 10,
     "active": true,
@@ -147,7 +147,7 @@
     "price": {
       "$numberDecimal": "120000"
     },
-    "roomName": "Phòng Xét Nghiệm Trung Tâm",
+    "roomName": "Phòng Xét Nghiệm",
     "unit": "Mẫu",
     "estimatedDurationMinutes": 30,
     "active": true,
@@ -167,7 +167,7 @@
     "price": {
       "$numberDecimal": "200000"
     },
-    "roomName": "Phòng Xét Nghiệm Trung Tâm",
+    "roomName": "Phòng Xét Nghiệm",
     "unit": "Mẫu",
     "estimatedDurationMinutes": 45,
     "active": true,
@@ -187,7 +187,7 @@
     "price": {
       "$numberDecimal": "150000"
     },
-    "roomName": "Phòng Xét Nghiệm Trung Tâm",
+    "roomName": "Phòng Xét Nghiệm",
     "unit": "Mẫu",
     "estimatedDurationMinutes": 60,
     "active": true,
@@ -207,7 +207,7 @@
     "price": {
       "$numberDecimal": "50000"
     },
-    "roomName": "Phòng Xét Nghiệm Trung Tâm",
+    "roomName": "Phòng Xét Nghiệm",
     "unit": "Mẫu",
     "estimatedDurationMinutes": 20,
     "active": true,
@@ -227,7 +227,7 @@
     "price": {
       "$numberDecimal": "100000"
     },
-    "roomName": "Phòng Xét Nghiệm Trung Tâm",
+    "roomName": "Phòng Xét Nghiệm",
     "unit": "Mẫu",
     "estimatedDurationMinutes": 30,
     "active": true,

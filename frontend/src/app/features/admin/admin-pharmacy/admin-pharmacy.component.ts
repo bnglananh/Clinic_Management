@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { AdminService } from '../../../core/services/admin.service';
+import { NzMessageService } from 'ng-zorro-antd/message';
 import { ApiResponse, unwrap } from '../../../core/services/api';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { StockBadgeComponent } from '../../../shared/components/stock-badge/stock-badge.component';
@@ -350,6 +351,7 @@ interface StockForecastItem {
                 <input
                   type="date"
                   [(ngModel)]="restockExpiryDate"
+                  [min]="minExpiryDate"
                   name="expiryDate"
                   class="clinic-input"
                 />
@@ -487,11 +489,13 @@ interface StockForecastItem {
               </div>
 
               <div class="form-group">
-                <label>Hạn sử dụng</label>
+                <label>Hạn sử dụng <span class="required">*</span></label>
                 <input
                   type="date"
                   [(ngModel)]="newExpiry"
+                  [min]="minExpiryDate"
                   name="expiry"
+                  required
                   class="clinic-input"
                 />
               </div>
@@ -1293,9 +1297,28 @@ export class AdminPharmacyComponent {
     this.selectedDrugForRestock.set(null);
   }
 
+  private message = inject(NzMessageService);
+  readonly todayIso = (() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  })();
+  readonly minExpiryDate = (() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  })();
+
   submitRestock(): void {
     const drug = this.selectedDrugForRestock();
-    if (!drug || this.restockQuantity <= 0) return;
+    if (!drug) return;
+    if (this.restockQuantity <= 0) {
+      this.message.error('Số lượng nhập kho phải lớn hơn 0.');
+      return;
+    }
+    if (this.restockExpiryDate && this.restockExpiryDate <= this.todayIso) {
+      this.message.error(`Hạn sử dụng (HSD) của lô thuốc phải lớn hơn ngày hiện tại (${this.todayIso}).`);
+      return;
+    }
 
     this.adminService.restockDrug(
       drug.id,
@@ -1356,6 +1379,22 @@ export class AdminPharmacyComponent {
       !this.newManufacturer.trim()
     ) {
       this.createFormError.set('Vui lòng điền đầy đủ các trường thông tin bắt buộc (*).');
+      return;
+    }
+    if (!this.newExpiry || this.newExpiry <= this.todayIso) {
+      this.createFormError.set(`Hạn sử dụng (HSD) của lô thuốc phải lớn hơn ngày hiện tại (${this.todayIso}).`);
+      return;
+    }
+    if (Number(this.newImportPrice) < 0 || Number(this.newSalePrice) < 0) {
+      this.createFormError.set('Giá nhập và giá bán không được âm.');
+      return;
+    }
+    if (Number(this.newSalePrice) < Number(this.newImportPrice)) {
+      this.createFormError.set('Giá bán không được nhỏ hơn giá nhập.');
+      return;
+    }
+    if (Number(this.newInitialStock) < 0) {
+      this.createFormError.set('Số lượng tồn ban đầu không được âm.');
       return;
     }
 

@@ -43,7 +43,8 @@ public class PharmacyServiceImpl implements PharmacyService {
     }
 
     private void syncDrugToKnowledgeGraph(PharmacyDrug drug) {
-        if (drugKnowledgeGraph == null || drug == null) return;
+        if (drugKnowledgeGraph == null || drug == null)
+            return;
         try {
             drugKnowledgeGraph.upsertDrug(drug.getCode(), drug.getName(), drug.getActiveIngredient());
         } catch (Exception e) {
@@ -83,8 +84,9 @@ public class PharmacyServiceImpl implements PharmacyService {
             throw new DuplicateResourceException("Mã thuốc đã tồn tại trong danh mục hệ thống: " + request.getCode());
         }
 
-        // Kiểm tra giá bán >= giá nhập
+        // Kiểm tra giá bán >= giá nhập và hạn sử dụng (nếu có) không ở quá khứ
         validatePrices(request.getImportPrice(), request.getSalePrice());
+        validateExpiryDate(request.getExpiryDate(), false);
 
         PharmacyDrug drug = PharmacyDrug.builder()
                 .code(request.getCode().trim().toUpperCase())
@@ -139,10 +141,16 @@ public class PharmacyServiceImpl implements PharmacyService {
         if (request.getMinAlertThreshold() > 0) {
             drug.setMinAlertThreshold(request.getMinAlertThreshold());
         }
-        if (request.getBatchNumber() != null) drug.setBatchNumber(request.getBatchNumber());
-        if (request.getExpiryDate() != null) drug.setExpiryDate(request.getExpiryDate());
-        if (request.getManufacturer() != null) drug.setManufacturer(request.getManufacturer());
-        if (request.getStatus() != null) drug.setStatus(request.getStatus());
+        if (request.getBatchNumber() != null)
+            drug.setBatchNumber(request.getBatchNumber());
+        if (request.getExpiryDate() != null) {
+            validateExpiryDate(request.getExpiryDate(), false);
+            drug.setExpiryDate(request.getExpiryDate().trim());
+        }
+        if (request.getManufacturer() != null)
+            drug.setManufacturer(request.getManufacturer());
+        if (request.getStatus() != null)
+            drug.setStatus(request.getStatus());
 
         PharmacyDrug updated = pharmacyDrugRepository.save(drug);
         log.info("Updated pharmacy drug: id={}, name={}", updated.getId(), updated.getName());
@@ -197,6 +205,7 @@ public class PharmacyServiceImpl implements PharmacyService {
                     drug.setBatchNumber(request.getBatchNumber().trim());
                 }
                 if (request.getExpiryDate() != null && !request.getExpiryDate().isBlank()) {
+                    validateExpiryDate(request.getExpiryDate(), false);
                     drug.setExpiryDate(request.getExpiryDate().trim());
                 }
                 break;
@@ -258,14 +267,17 @@ public class PharmacyServiceImpl implements PharmacyService {
     @Audited(entity = "PHARMACY", action = "DEDUCT_STOCK", id = "request.invoiceId", summary = "Trừ kho theo đơn thuốc")
     @Override
     public void batchDeductStock(BatchDeductStockRequest request) {
-        // Trừ kho nguyên tử từng thuốc ở tầng CSDL (MongoDB findAndModify: stockQuantity >= qty)
-        // kèm cơ chế bù trừ (compensating rollback) nếu 1 thuốc trong đơn không đủ tồn hoặc bị trừ đồng thời.
+        // Trừ kho nguyên tử từng thuốc ở tầng CSDL (MongoDB findAndModify:
+        // stockQuantity >= qty)
+        // kèm cơ chế bù trừ (compensating rollback) nếu 1 thuốc trong đơn không đủ tồn
+        // hoặc bị trừ đồng thời.
         List<StockDeductionItem> deductedItems = new java.util.ArrayList<>();
         List<PharmacyDrug> updatedDrugs = new java.util.ArrayList<>();
 
         for (StockDeductionItem item : request.getItems()) {
             PharmacyDrug existing = findDrugOrThrow(item.getDrugId());
-            java.util.Optional<PharmacyDrug> deductedOpt = pharmacyDrugRepository.atomicDeductStock(item.getDrugId(), item.getQuantity());
+            java.util.Optional<PharmacyDrug> deductedOpt = pharmacyDrugRepository.atomicDeductStock(item.getDrugId(),
+                    item.getQuantity());
             if (deductedOpt.isEmpty()) {
                 // Bù trừ hoàn kho toàn bộ các thuốc đã trừ trước đó trong cùng lô
                 for (StockDeductionItem prev : deductedItems) {
@@ -289,13 +301,15 @@ public class PharmacyServiceImpl implements PharmacyService {
                     .type(StockTransactionType.PRESCRIPTION_DISPENSE)
                     .quantityChange(-item.getQuantity())
                     .balanceAfter(drug.getStockQuantity())
-                    .reason("Tự động trừ kho thuốc sau khi thanh toán hóa đơn: " + (request.getInvoiceId() != null ? request.getInvoiceId() : "N/A"))
+                    .reason("Tự động trừ kho thuốc sau khi thanh toán hóa đơn: "
+                            + (request.getInvoiceId() != null ? request.getInvoiceId() : "N/A"))
                     .batchNumber(drug.getBatchNumber())
                     .performedBy(request.getPerformedBy() != null ? request.getPerformedBy() : "cashier")
                     .timestamp(LocalDateTime.now())
                     .build());
         }
-        log.info("Batch deducted stock atomically for {} items for invoice={}", request.getItems().size(), request.getInvoiceId());
+        log.info("Batch deducted stock atomically for {} items for invoice={}", request.getItems().size(),
+                request.getInvoiceId());
     }
 
     @Override
@@ -318,10 +332,12 @@ public class PharmacyServiceImpl implements PharmacyService {
         int days = Math.max(1, Math.min(windowDays, 365));
         LocalDateTime cutoff = LocalDateTime.now().minusDays(days);
 
-        // Tính tổng lượng xuất kho (EXPORT / PRESCRIPTION_DISPENSE) theo drugId trong cửa sổ ngày
+        // Tính tổng lượng xuất kho (EXPORT / PRESCRIPTION_DISPENSE) theo drugId trong
+        // cửa sổ ngày
         java.util.Map<String, Integer> exportedByDrug = new java.util.HashMap<>();
         for (PharmacyDrug drug : pharmacyDrugRepository.findAll()) {
-            if (drug.getStatus() == DrugStatus.DISCONTINUED) continue;
+            if (drug.getStatus() == DrugStatus.DISCONTINUED)
+                continue;
             int totalOut = 0;
             for (StockTransaction tx : stockTransactionRepository.findByDrugId(drug.getId())) {
                 if (tx.getType() != StockTransactionType.EXPORT
@@ -401,6 +417,30 @@ public class PharmacyServiceImpl implements PharmacyService {
     private PharmacyDrug findDrugOrThrow(String id) {
         return pharmacyDrugRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thông tin thuốc với ID: " + id));
+    }
+
+    /**
+     * Kiểm tra giá nhập/giá bán và hạn sử dụng của lô thuốc (YYYY-MM-DD, phải lớn
+     * hơn ngày hiện tại).
+     */
+    private void validateExpiryDate(String expiryDate, boolean required) {
+        if (expiryDate == null || expiryDate.isBlank()) {
+            if (required) {
+                throw new BusinessRuleException("Hạn sử dụng (HSD) của lô thuốc không được để trống.");
+            }
+            return;
+        }
+        java.time.LocalDate parsed;
+        try {
+            parsed = java.time.LocalDate.parse(expiryDate.trim());
+        } catch (java.time.format.DateTimeParseException e) {
+            throw new BusinessRuleException("Hạn sử dụng (HSD) phải đúng định dạng YYYY-MM-DD.");
+        }
+        if (!parsed.isAfter(java.time.LocalDate.now())) {
+            throw new BusinessRuleException(
+                    "Hạn sử dụng (HSD) của lô thuốc (" + parsed + ") phải lớn hơn ngày hiện tại ("
+                            + java.time.LocalDate.now() + ").");
+        }
     }
 
     private void validatePrices(BigDecimal importPrice, BigDecimal salePrice) {

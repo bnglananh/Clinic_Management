@@ -436,5 +436,341 @@
     "createdAt": "2026-11-25T08:00:00",
     "updatedAt": "2026-12-01T08:00:00",
     "_class": "vn.clinic.model.DoctorSchedule"
+  },
+  {
+    "_id": "SCH-27",
+    "doctorId": "usr-doc-05",
+    "doctorName": "ThS.BS Đặng Quang Huy",
+    "specialty": "Tim Mạch",
+    "roomName": "Phòng Khám Tim Mạch 103",
+    "date": {
+      "$date": "2026-12-04T17:00:00.000Z"
+    },
+    "shift": "MORNING",
+    "status": "CONFIRMED",
+    "maxPatients": 20,
+    "bookedPatients": 0,
+    "createdAt": {
+      "$date": "2026-11-28T02:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-01T02:00:00.000Z"
+    },
+    "_class": "vn.clinic.model.DoctorSchedule"
+  },
+  {
+    "_id": "SCH-28",
+    "doctorId": "usr-doc-05",
+    "doctorName": "ThS.BS Đặng Quang Huy",
+    "specialty": "Tim Mạch",
+    "roomName": "Phòng Khám Tim Mạch 103",
+    "date": {
+      "$date": "2026-12-05T17:00:00.000Z"
+    },
+    "shift": "AFTERNOON",
+    "status": "CONFIRMED",
+    "maxPatients": 20,
+    "bookedPatients": 0,
+    "createdAt": {
+      "$date": "2026-11-28T02:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-01T02:00:00.000Z"
+    },
+    "_class": "vn.clinic.model.DoctorSchedule"
+  },
+  {
+    "_id": "SCH-29",
+    "doctorId": "usr-doc-06",
+    "doctorName": "BS.CKI Võ Anh Tuấn",
+    "specialty": "Tim Mạch",
+    "roomName": "Phòng Khám Tim Mạch 105",
+    "date": {
+      "$date": "2026-12-04T17:00:00.000Z"
+    },
+    "shift": "MORNING",
+    "status": "CONFIRMED",
+    "maxPatients": 20,
+    "bookedPatients": 0,
+    "createdAt": {
+      "$date": "2026-11-28T02:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-01T02:00:00.000Z"
+    },
+    "_class": "vn.clinic.model.DoctorSchedule"
+  },
+  {
+    "_id": "SCH-30",
+    "doctorId": "usr-doc-06",
+    "doctorName": "BS.CKI Võ Anh Tuấn",
+    "specialty": "Tim Mạch",
+    "roomName": "Phòng Khám Tim Mạch 105",
+    "date": {
+      "$date": "2026-12-05T17:00:00.000Z"
+    },
+    "shift": "AFTERNOON",
+    "status": "CONFIRMED",
+    "maxPatients": 20,
+    "bookedPatients": 0,
+    "createdAt": {
+      "$date": "2026-11-28T02:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-01T02:00:00.000Z"
+    },
+    "_class": "vn.clinic.model.DoctorSchedule"
+  },
+  {
+    "_id": "SCH-31",
+    "doctorId": "usr-doc-07",
+    "doctorName": "BS.CKI Lý Thanh Thảo",
+    "specialty": "Nội Tổng Quát",
+    "roomName": "Phòng Khám Nội 106",
+    "date": {
+      "$date": "2026-12-04T17:00:00.000Z"
+    },
+    "shift": "MORNING",
+    "status": "CONFIRMED",
+    "maxPatients": 20,
+    "bookedPatients": 0,
+    "createdAt": {
+      "$date": "2026-11-28T02:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-01T02:00:00.000Z"
+    },
+    "_class": "vn.clinic.model.DoctorSchedule"
+  },
+  {
+    "_id": "SCH-32",
+    "doctorId": "usr-doc-07",
+    "doctorName": "BS.CKI Lý Thanh Thảo",
+    "specialty": "Nội Tổng Quát",
+    "roomName": "Phòng Khám Nội 106",
+    "date": {
+      "$date": "2026-12-05T17:00:00.000Z"
+    },
+    "shift": "AFTERNOON",
+    "status": "CONFIRMED",
+    "maxPatients": 20,
+    "bookedPatients": 0,
+    "createdAt": {
+      "$date": "2026-11-28T02:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-01T02:00:00.000Z"
+    },
+    "_class": "vn.clinic.model.DoctorSchedule"
+  },
+  {
+    "_id": "SCH-33",
+    "doctorId": "usr-doc-08",
+    "doctorName": "ThS.BS Phan Tiến Dũng",
+    "specialty": "Nội Tổng Quát",
+    "roomName": "Phòng Khám Nội 107",
+    "date": {
+      "$date": "2026-12-04T17:00:00.000Z"
+    },
+    "shift": "MORNING",
+    "status": "CONFIRMED",
+    "maxPatients": 20,
+    "bookedPatients": 0,
+    "createdAt": {
+      "$date": "2026-11-28T02:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-01T02:00:00.000Z"
+    },
+    "_class": "vn.clinic.model.DoctorSchedule"
+  },
+  {
+    "_id": "SCH-34",
+    "doctorId": "usr-doc-08",
+    "doctorName": "ThS.BS Phan Tiến Dũng",
+    "specialty": "Nội Tổng Quát",
+    "roomName": "Phòng Khám Nội 107",
+    "date": {
+      "$date": "2026-12-05T17:00:00.000Z"
+    },
+    "shift": "AFTERNOON",
+    "status": "CONFIRMED",
+    "maxPatients": 20,
+    "bookedPatients": 0,
+    "createdAt": {
+      "$date": "2026-11-28T02:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-01T02:00:00.000Z"
+    },
+    "_class": "vn.clinic.model.DoctorSchedule"
+  },
+  {
+    "_id": "SCH-35",
+    "doctorId": "usr-doc-09",
+    "doctorName": "ThS.BS Bùi Khánh Linh",
+    "specialty": "Tiêu Hóa",
+    "roomName": "Phòng Khám Tiêu Hóa 203",
+    "date": {
+      "$date": "2026-12-04T17:00:00.000Z"
+    },
+    "shift": "MORNING",
+    "status": "CONFIRMED",
+    "maxPatients": 20,
+    "bookedPatients": 0,
+    "createdAt": {
+      "$date": "2026-11-28T02:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-01T02:00:00.000Z"
+    },
+    "_class": "vn.clinic.model.DoctorSchedule"
+  },
+  {
+    "_id": "SCH-36",
+    "doctorId": "usr-doc-09",
+    "doctorName": "ThS.BS Bùi Khánh Linh",
+    "specialty": "Tiêu Hóa",
+    "roomName": "Phòng Khám Tiêu Hóa 203",
+    "date": {
+      "$date": "2026-12-05T17:00:00.000Z"
+    },
+    "shift": "AFTERNOON",
+    "status": "CONFIRMED",
+    "maxPatients": 20,
+    "bookedPatients": 0,
+    "createdAt": {
+      "$date": "2026-11-28T02:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-01T02:00:00.000Z"
+    },
+    "_class": "vn.clinic.model.DoctorSchedule"
+  },
+  {
+    "_id": "SCH-37",
+    "doctorId": "usr-doc-10",
+    "doctorName": "BS.CKII Ngô Hải Nam",
+    "specialty": "Tiêu Hóa",
+    "roomName": "Phòng Khám Tiêu Hóa 204",
+    "date": {
+      "$date": "2026-12-04T17:00:00.000Z"
+    },
+    "shift": "MORNING",
+    "status": "CONFIRMED",
+    "maxPatients": 20,
+    "bookedPatients": 0,
+    "createdAt": {
+      "$date": "2026-11-28T02:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-01T02:00:00.000Z"
+    },
+    "_class": "vn.clinic.model.DoctorSchedule"
+  },
+  {
+    "_id": "SCH-38",
+    "doctorId": "usr-doc-10",
+    "doctorName": "BS.CKII Ngô Hải Nam",
+    "specialty": "Tiêu Hóa",
+    "roomName": "Phòng Khám Tiêu Hóa 204",
+    "date": {
+      "$date": "2026-12-05T17:00:00.000Z"
+    },
+    "shift": "AFTERNOON",
+    "status": "CONFIRMED",
+    "maxPatients": 20,
+    "bookedPatients": 0,
+    "createdAt": {
+      "$date": "2026-11-28T02:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-01T02:00:00.000Z"
+    },
+    "_class": "vn.clinic.model.DoctorSchedule"
+  },
+  {
+    "_id": "SCH-39",
+    "doctorId": "usr-doc-11",
+    "doctorName": "ThS.BS Hồ Ngọc Tường Vy",
+    "specialty": "Tai Mũi Họng",
+    "roomName": "Phòng Tai Mũi Họng 108",
+    "date": {
+      "$date": "2026-12-04T17:00:00.000Z"
+    },
+    "shift": "MORNING",
+    "status": "CONFIRMED",
+    "maxPatients": 20,
+    "bookedPatients": 0,
+    "createdAt": {
+      "$date": "2026-11-28T02:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-01T02:00:00.000Z"
+    },
+    "_class": "vn.clinic.model.DoctorSchedule"
+  },
+  {
+    "_id": "SCH-40",
+    "doctorId": "usr-doc-11",
+    "doctorName": "ThS.BS Hồ Ngọc Tường Vy",
+    "specialty": "Tai Mũi Họng",
+    "roomName": "Phòng Tai Mũi Họng 108",
+    "date": {
+      "$date": "2026-12-05T17:00:00.000Z"
+    },
+    "shift": "AFTERNOON",
+    "status": "CONFIRMED",
+    "maxPatients": 20,
+    "bookedPatients": 0,
+    "createdAt": {
+      "$date": "2026-11-28T02:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-01T02:00:00.000Z"
+    },
+    "_class": "vn.clinic.model.DoctorSchedule"
+  },
+  {
+    "_id": "SCH-41",
+    "doctorId": "usr-doc-12",
+    "doctorName": "BS.CKI Đinh Gia Khang",
+    "specialty": "Tai Mũi Họng",
+    "roomName": "Phòng Tai Mũi Họng 109",
+    "date": {
+      "$date": "2026-12-04T17:00:00.000Z"
+    },
+    "shift": "MORNING",
+    "status": "CONFIRMED",
+    "maxPatients": 20,
+    "bookedPatients": 0,
+    "createdAt": {
+      "$date": "2026-11-28T02:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-01T02:00:00.000Z"
+    },
+    "_class": "vn.clinic.model.DoctorSchedule"
+  },
+  {
+    "_id": "SCH-42",
+    "doctorId": "usr-doc-12",
+    "doctorName": "BS.CKI Đinh Gia Khang",
+    "specialty": "Tai Mũi Họng",
+    "roomName": "Phòng Tai Mũi Họng 109",
+    "date": {
+      "$date": "2026-12-05T17:00:00.000Z"
+    },
+    "shift": "AFTERNOON",
+    "status": "CONFIRMED",
+    "maxPatients": 20,
+    "bookedPatients": 0,
+    "createdAt": {
+      "$date": "2026-11-28T02:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-01T02:00:00.000Z"
+    },
+    "_class": "vn.clinic.model.DoctorSchedule"
   }
 ]

@@ -51,6 +51,11 @@ public class DoctorScheduleServiceImpl implements DoctorScheduleService {
     @Audited(entity = "SCHEDULE", action = "CREATE", summary = "Phân ca trực bác sĩ")
     @Override
     public DoctorScheduleDto createSchedule(CreateScheduleRequest request) {
+        if (request.getDate() != null && request.getDate().isBefore(LocalDate.now())) {
+            throw new BusinessRuleException(
+                    "Không thể phân ca trực cho ngày trong quá khứ (" + request.getDate() + ").");
+        }
+
         // Kiểm tra xung đột lịch - Bác sĩ đã có ca trực trong khung giờ ngày đó
         Optional<DoctorSchedule> conflictDoctor = doctorScheduleRepository.findByDoctorDateAndShift(
                 request.getDoctorId(), request.getDate(), request.getShift());

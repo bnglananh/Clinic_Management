@@ -1850,6 +1850,16 @@ export class AdminSchedulesComponent {
       return;
     }
 
+    if (this.shiftDate < this.todayIso) {
+      this.assignError.set(`Không thể phân ca trực cho ngày trong quá khứ (${this.shiftDate}).`);
+      return;
+    }
+
+    if (Number(this.maxPatients) < 1) {
+      this.assignError.set('Số lượng bệnh nhân tối đa mỗi ca phải lớn hơn hoặc bằng 1.');
+      return;
+    }
+
     // Schedule conflict check
     const conflict = this.allSchedules().find(
       (s) =>

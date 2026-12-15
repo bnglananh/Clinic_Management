@@ -15,15 +15,25 @@ Tài liệu này tổng hợp **tất cả các tài khoản có thể đăng nh
 
 ---
 
-## 2. TÀI KHOẢN BÁC SĨ (`DOCTOR`)
+## 2. TÀI KHOẢN BÁC SĨ (`DOCTOR`) — 4 CHUYÊN KHOA (3 PHÒNG/KHOA) & 3 PHÒNG CẬN LÂM SÀNG
 
-| Tên đăng nhập | Mật khẩu | Họ và tên | Chuyên khoa | Email | Trạng thái |
+| Tên đăng nhập | Mật khẩu | Họ và tên | Chuyên khoa | Phòng phụ trách | Trạng thái |
 |---|---|---|---|---|---|
-| `bacsi` | `123456` | TS.BS Trần Minh Hoàng | Khoa Tim Mạch | `bacsi@smartclinic.vn` | `ACTIVE` |
-| `mai.lan` | `123456` | ThS.BS Nguyễn Thị Mai Lan | Khoa Nội Tổng Quát | `mailan.nguyen@smartclinic.vn` | `ACTIVE` |
-| `hung.le` | `123456` | BS.CKI Lê Quốc Hưng | Khoa Tiêu Hóa | `hung.le@smartclinic.vn` | `ACTIVE` |
-| `tri.pham` | `123456` | TS.BS Phạm Đức Trí | Khoa Tai Mũi Họng | `tri.pham@smartclinic.vn` | `ACTIVE` |
-| `bs.canlamsang` | `123456` | BS.CKI Nguyễn Minh Khoa | Khoa Cận Lâm Sàng (Xét nghiệm & CĐHA) | `khoa.cls@smartclinic.vn` | `ACTIVE` |
+| `bacsi` | `123456` | TS.BS Trần Minh Hoàng | Khoa Tim Mạch | Phòng Khám Nội 101 | `ACTIVE` |
+| `tim.huy` | `123456` | ThS.BS Đặng Quang Huy | Khoa Tim Mạch | Phòng Khám Tim Mạch 103 | `ACTIVE` |
+| `tim.tuan` | `123456` | BS.CKI Võ Anh Tuấn | Khoa Tim Mạch | Phòng Khám Tim Mạch 105 | `ACTIVE` |
+| `mai.lan` | `123456` | ThS.BS Nguyễn Thị Mai Lan | Khoa Nội Tổng Quát | Phòng Khám Nội 102 | `ACTIVE` |
+| `noi.thao` | `123456` | BS.CKI Lý Thanh Thảo | Khoa Nội Tổng Quát | Phòng Khám Nội 106 | `ACTIVE` |
+| `noi.dung` | `123456` | ThS.BS Phan Tiến Dũng | Khoa Nội Tổng Quát | Phòng Khám Nội 107 | `ACTIVE` |
+| `hung.le` | `123456` | BS.CKI Lê Quốc Hưng | Khoa Tiêu Hóa | Phòng Khám Tiêu Hóa 202 | `ACTIVE` |
+| `tieuhoa.linh` | `123456` | ThS.BS Bùi Khánh Linh | Khoa Tiêu Hóa | Phòng Khám Tiêu Hóa 203 | `ACTIVE` |
+| `tieuhoa.nam` | `123456` | BS.CKII Ngô Hải Nam | Khoa Tiêu Hóa | Phòng Khám Tiêu Hóa 204 | `ACTIVE` |
+| `tri.pham` | `123456` | TS.BS Phạm Đức Trí | Khoa Tai Mũi Họng | Phòng Tai Mũi Họng 104 | `ACTIVE` |
+| `tmh.vy` | `123456` | ThS.BS Hồ Ngọc Tường Vy | Khoa Tai Mũi Họng | Phòng Tai Mũi Họng 108 | `ACTIVE` |
+| `tmh.khang` | `123456` | BS.CKI Đinh Gia Khang | Khoa Tai Mũi Họng | Phòng Tai Mũi Họng 109 | `ACTIVE` |
+| `bs.canlamsang` | `123456` | BS.CKI Nguyễn Minh Khoa | Khoa Cận Lâm Sàng | Phòng Xét Nghiệm | `ACTIVE` |
+| `bs.cdha` | `123456` | BS.CKI Trịnh Hoài Nam | Khoa Cận Lâm Sàng | Phòng Chẩn Đoán Hình Ảnh | `ACTIVE` |
+| `bs.tdcn` | `123456` | ThS.BS Lương Minh Châu | Khoa Cận Lâm Sàng | Phòng Thăm Dò Chức Năng | `ACTIVE` |
 
 ---
 

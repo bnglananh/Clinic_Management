@@ -30,7 +30,7 @@ export interface BookingDoctor {
 export interface TimeSlotAvailability {
   id: string;
   time: string;
-  period: 'SÁNG' | 'CHIỀU';
+  period: 'SÁNG' | 'CHIỀU' | 'TỐI';
   roomName: string;
   maxSeats: number;
   availableSeats: number;
