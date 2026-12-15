@@ -1340,17 +1340,23 @@ export class ReceptionCheckinComponent {
         address: val.address || '',
         allergyHistory: val.allergyHistory || undefined,
       })
-      .subscribe((newP) => {
-        this.isSubmitting.set(false);
-        this.closeNewPatientModal();
-        this.patientForm.reset({
-          gender: 'NAM',
-          address: 'TP. Hồ Chí Minh',
-          allergyHistory: 'Không có tiền sử dị ứng',
-        });
-        // Auto select newly created patient in walkin tab
-        this.activeTab.set('WALKIN');
-        this.selectedWalkinPatient.set(newP);
+      .subscribe({
+        next: (newP) => {
+          this.isSubmitting.set(false);
+          this.closeNewPatientModal();
+          this.patientForm.reset({
+            gender: 'NAM',
+            address: 'TP. Hồ Chí Minh',
+            allergyHistory: 'Không có tiền sử dị ứng',
+          });
+          // Auto select newly created patient in walkin tab
+          this.activeTab.set('WALKIN');
+          this.selectedWalkinPatient.set(newP);
+        },
+        error: (err: Error) => {
+          this.isSubmitting.set(false);
+          this.message.error(err.message || 'Không tạo được hồ sơ bệnh nhân.');
+        },
       });
   }
 }

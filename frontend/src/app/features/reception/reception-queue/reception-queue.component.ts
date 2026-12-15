@@ -2,6 +2,7 @@ import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { QueueService } from '../../../core/services/queue.service';
+import { NzMessageService } from 'ng-zorro-antd/message';
 import { QueueTicket, QueueStatus } from '../../../core/models/queue.model';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { StatCardComponent } from '../../../shared/components/stat-card/stat-card.component';
@@ -576,12 +577,18 @@ export class ReceptionQueueComponent {
     return list.filter((t) => t.status === filter);
   });
 
+  private message = inject(NzMessageService);
+
   promoteToTop(ticket: QueueTicket): void {
-    this.queueService.promoteToTop(ticket.id).subscribe();
+    this.queueService.promoteToTop(ticket.id).subscribe({
+      error: (err: Error) => this.message.error(err.message || 'Không thể đưa phiếu lên ưu tiên.'),
+    });
   }
 
   callTicket(ticket: QueueTicket): void {
-    this.queueService.updateTicketStatus(ticket.id, 'IN_PROGRESS').subscribe();
+    this.queueService.updateTicketStatus(ticket.id, 'IN_PROGRESS').subscribe({
+      error: (err: Error) => this.message.error(err.message || 'Không thể gọi phiếu khám.'),
+    });
   }
 
   openTicketPrint(ticket: QueueTicket): void {

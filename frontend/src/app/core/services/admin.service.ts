@@ -13,6 +13,7 @@ import {
 } from '../models/admin.model';
 import { ApiResponse, unwrap } from './api';
 import { AuthService, apiErrorMessage } from './auth.service';
+import { NzMessageService } from 'ng-zorro-antd/message';
 
 /** Backend dùng "active", giao diện dùng "isActive". */
 type MedicalServiceDto = Omit<MedicalServiceItem, 'isActive'> & { active: boolean };
@@ -91,6 +92,7 @@ export class AdminService {
   readonly doctorSchedules = this.doctorSchedulesSignal.asReadonly();
   readonly patientAccounts = this.patientAccountsSignal.asReadonly();
   readonly lastError = signal<string>('');
+  private message = inject(NzMessageService);
 
   readonly criticalStockDrugs = computed(() =>
     this.pharmacyDrugsSignal().filter((d) => d.status === 'ACTIVE' && d.stockQuantity <= d.minAlertThreshold)
@@ -362,7 +364,9 @@ export class AdminService {
         reload();
       },
       error: (err) => {
-        this.lastError.set(apiErrorMessage(err));
+        const msg = apiErrorMessage(err);
+        this.lastError.set(msg);
+        this.message.error(msg);
         reload();
       },
     });

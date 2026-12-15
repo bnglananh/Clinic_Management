@@ -3,6 +3,7 @@ import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { PatientService } from '../../../core/services/patient.service';
+import { NzMessageService } from 'ng-zorro-antd/message';
 import { Patient } from '../../../core/models/patient.model';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { AllergyBannerComponent } from '../../../shared/components/allergy-banner/allergy-banner.component';
@@ -990,6 +991,8 @@ export class ReceptionPatientsComponent {
     this.showFormModal.set(false);
   }
 
+  private message = inject(NzMessageService);
+
   savePatient(): void {
     if (this.patientForm.invalid) return;
 
@@ -1016,9 +1019,15 @@ export class ReceptionPatientsComponent {
           bloodType: (val.bloodType as any) || undefined,
           allergyHistory: val.allergyHistory || undefined,
         })
-        .subscribe(() => {
-          this.isSubmitting.set(false);
-          this.closeFormModal();
+        .subscribe({
+          next: () => {
+            this.isSubmitting.set(false);
+            this.closeFormModal();
+          },
+          error: (err: Error) => {
+            this.isSubmitting.set(false);
+            this.message.error(err.message || 'Không cập nhật được hồ sơ bệnh nhân.');
+          },
         });
     } else {
       this.patientService
@@ -1032,9 +1041,15 @@ export class ReceptionPatientsComponent {
           bloodType: (val.bloodType as any) || undefined,
           allergyHistory: val.allergyHistory || undefined,
         })
-        .subscribe(() => {
-          this.isSubmitting.set(false);
-          this.closeFormModal();
+        .subscribe({
+          next: () => {
+            this.isSubmitting.set(false);
+            this.closeFormModal();
+          },
+          error: (err: Error) => {
+            this.isSubmitting.set(false);
+            this.message.error(err.message || 'Không tạo được hồ sơ bệnh nhân.');
+          },
         });
     }
   }

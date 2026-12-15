@@ -282,6 +282,14 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
           }
         </div>
 
+        <!-- Server / API Error Banner -->
+        @if (errorMessage()) {
+          <div class="api-error-banner" role="alert" style="padding: 10px 14px; border-radius: 10px; background: #FDF2F2; border: 1px solid #F5C2C7; color: #9B3D45; font-size: 0.85rem; font-weight: 500; display: flex; align-items: center; gap: 8px;">
+            <app-clinic-icon name="alert-triangle" [size]="16" color="#9B3D45"></app-clinic-icon>
+            <span>{{ errorMessage() }}</span>
+          </div>
+        }
+
         <!-- Submit Button -->
         <button
           type="submit"
@@ -752,6 +760,7 @@ export class RegisterComponent {
   isLoading = signal<boolean>(false);
   showPassword = signal<boolean>(false);
   showConfirmPassword = signal<boolean>(false);
+  errorMessage = signal<string>('');
 
   registerForm = this.fb.group(
     {
@@ -786,6 +795,7 @@ export class RegisterComponent {
     }
 
     this.isLoading.set(true);
+    this.errorMessage.set('');
     const formValue = this.registerForm.value;
 
     this.authService
@@ -802,8 +812,9 @@ export class RegisterComponent {
           this.isLoading.set(false);
           // authService.registerPatient automatically redirects to /patient
         },
-        error: () => {
+        error: (err: Error) => {
           this.isLoading.set(false);
+          this.errorMessage.set(err?.message || 'Đăng ký thất bại. Vui lòng kiểm tra lại thông tin.');
         },
       });
   }
