@@ -177,7 +177,8 @@ class AppointmentServiceTest {
     void testAvailableSlots_15Min_SinglePatient_DeductsAndRestores() {
         String date = LocalDate.now().plusDays(10).toString();
         var before = appointmentService.getAvailableSlots("usr-doc-01", date, "usr-pat-01");
-        assertEquals(28, before.size(), "Phải có 28 khung giờ 15 phút (14 sáng + 14 chiều)");
+        assertEquals(40, before.size(), "Phải có 40 khung giờ 15 phút (14 sáng + 14 chiều + 12 tối)");
+        assertTrue(before.stream().anyMatch(s -> "TỐI".equals(s.getPeriod()) && "20:15 - 20:30".equals(s.getTime())));
         var slot0900 = before.stream().filter(s -> s.getTime().equals("09:00 - 09:15")).findFirst().orElseThrow();
         assertEquals(1, slot0900.getMaxSeats());
         assertEquals(1, slot0900.getAvailableSeats());

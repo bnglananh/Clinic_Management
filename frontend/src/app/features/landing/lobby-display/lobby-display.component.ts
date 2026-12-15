@@ -410,9 +410,18 @@ function buildStation(info: RoomInfo, board: LobbyBoardRoom | undefined): Clinic
   styles: [
     `
       .lobby-screen {
+        --text-primary: #FFFFFF;
+        --text-strong: #F1F5F9;
+        --text-secondary: #D6DEE8;
+        --text-muted: #B8C7D9;
+        --text-accent: #F4D58D;
+        --text-accent-strong: #FFE29A;
+        --bg-surface-sub: rgba(255, 255, 255, 0.06);
+        --border-subtle: rgba(255, 255, 255, 0.14);
+
         min-height: 100vh;
         background-color: #121A22;
-        color: #FFFFFF;
+        color: var(--text-primary);
         display: flex;
         flex-direction: column;
         padding: 24px 32px;
@@ -463,10 +472,12 @@ function buildStation(info: RoomInfo, board: LobbyBoardRoom | undefined): Clinic
         }
 
         .brand-subtitle {
-          font-size: 0.73rem;
-          color: rgba(255, 255, 255, 0.65);
-          letter-spacing: 0.06em;
-          margin-top: 2px;
+          font-size: 13px;
+          font-weight: 600;
+          color: var(--text-secondary);
+          letter-spacing: 0.05em;
+          line-height: 1.4;
+          margin-top: 3px;
         }
       }
 
@@ -516,9 +527,10 @@ function buildStation(info: RoomInfo, board: LobbyBoardRoom | undefined): Clinic
           padding: 0 !important;
 
           &::placeholder {
-            color: rgba(255, 255, 255, 0.55) !important;
-            -webkit-text-fill-color: rgba(255, 255, 255, 0.55) !important;
-            font-weight: 400;
+            color: var(--text-muted) !important;
+            -webkit-text-fill-color: var(--text-muted) !important;
+            font-weight: 500;
+            opacity: 1 !important;
           }
         }
 
@@ -558,8 +570,9 @@ function buildStation(info: RoomInfo, board: LobbyBoardRoom | undefined): Clinic
         }
 
         .clock-date {
-          font-size: 0.78rem;
-          color: #ECC880;
+          font-size: 13px;
+          font-weight: 600;
+          color: var(--text-accent);
         }
       }
 
@@ -710,12 +723,12 @@ function buildStation(info: RoomInfo, board: LobbyBoardRoom | undefined): Clinic
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        background: rgba(184, 149, 90, 0.15);
-        border: 1px solid rgba(184, 149, 90, 0.4);
-        color: #E6CE9F;
-        padding: 5px 12px;
+        background: rgba(184, 149, 90, 0.22);
+        border: 1px solid rgba(244, 213, 141, 0.55);
+        color: var(--text-accent-strong);
+        padding: 6px 14px;
         border-radius: 8px;
-        font-size: 0.78rem;
+        font-size: 13px;
         font-weight: 600;
         cursor: pointer;
         transition: all 0.2s ease;
@@ -745,11 +758,13 @@ function buildStation(info: RoomInfo, board: LobbyBoardRoom | undefined): Clinic
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        background: rgba(255, 255, 255, 0.08);
-        border: 1px solid rgba(255, 255, 255, 0.15);
-        padding: 5px 12px;
+        background: var(--bg-surface-sub);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-strong);
+        padding: 6px 14px;
         border-radius: 8px;
-        font-size: 0.78rem;
+        font-size: 13px;
+        font-weight: 600;
         cursor: pointer;
         user-select: none;
         transition: all 0.2s ease;
@@ -779,48 +794,51 @@ function buildStation(info: RoomInfo, board: LobbyBoardRoom | undefined): Clinic
       }
 
       .hero-ticket-box {
-        background: rgba(0, 0, 0, 0.45);
-        border: 2px dashed #B8955A;
+        background: var(--bg-surface-sub);
+        border: 2px dashed #ECC880;
         border-radius: 16px;
         padding: 16px 32px;
         display: flex;
         flex-direction: column;
         align-items: center;
-        min-width: 180px;
+        min-width: 190px;
 
         .ticket-prefix-row {
           display: flex;
           align-items: center;
           gap: 8px;
-          margin-bottom: 2px;
+          margin-bottom: 4px;
         }
 
         .ticket-prefix {
-          font-size: 0.78rem;
-          color: rgba(255, 255, 255, 0.7);
-          letter-spacing: 0.08em;
+          font-size: 13px;
+          font-weight: 600;
+          color: var(--text-secondary);
+          letter-spacing: 0.06em;
         }
 
         .series-tag {
-          font-size: 0.68rem;
-          background: rgba(184, 149, 90, 0.2);
-          color: #E6CE9F;
-          padding: 1px 6px;
-          border-radius: 4px;
+          font-size: 12.5px;
+          background: #ECC880;
+          color: #121A22;
+          padding: 2px 8px;
+          border-radius: 5px;
           font-weight: 700;
+          letter-spacing: 0.04em;
         }
 
         .hero-ticket-num {
           font-size: 4.2rem;
           line-height: 1;
-          color: #ECC880;
+          color: var(--text-accent-strong);
           text-shadow: 0 0 24px rgba(236, 200, 128, 0.6);
         }
 
         .called-time-label {
-          font-size: 0.75rem;
-          color: rgba(255, 255, 255, 0.85);
-          margin-top: 4px;
+          font-size: 13px;
+          font-weight: 600;
+          color: var(--text-strong);
+          margin-top: 6px;
         }
       }
 
@@ -884,25 +902,29 @@ function buildStation(info: RoomInfo, board: LobbyBoardRoom | undefined): Clinic
         .hero-room-meta {
           display: flex;
           align-items: center;
-          gap: 8px;
-          font-size: 1rem;
+          gap: 10px;
+          font-size: 15.5px;
+          line-height: 1.4;
           flex-wrap: wrap;
 
           .meta-specialty {
-            color: #E6CE9F;
-            font-weight: 600;
+            color: var(--text-accent);
+            font-weight: 700;
           }
 
           .meta-doc {
-            color: rgba(255, 255, 255, 0.85);
+            color: var(--text-primary);
+            font-weight: 600;
           }
 
           .meta-loc {
-            color: #5E8B7E;
+            color: var(--text-muted);
+            font-weight: 600;
           }
 
           .meta-divider {
-            color: rgba(255, 255, 255, 0.3);
+            color: var(--text-muted);
+            font-weight: 700;
           }
         }
       }
@@ -954,10 +976,11 @@ function buildStation(info: RoomInfo, board: LobbyBoardRoom | undefined): Clinic
         }
 
         .upcoming-hint {
-          font-size: 0.78rem;
-          color: #B5C4D0;
-          font-style: italic;
+          font-size: 13px;
+          color: var(--text-secondary);
+          font-style: normal;
           font-weight: 500;
+          line-height: 1.4;
         }
       }
 
@@ -1130,8 +1153,10 @@ function buildStation(info: RoomInfo, board: LobbyBoardRoom | undefined): Clinic
         }
 
         .section-sub {
-          font-size: 0.78rem;
-          color: rgba(255, 255, 255, 0.6);
+          font-size: 13.5px;
+          font-weight: 500;
+          color: var(--text-secondary);
+          line-height: 1.45;
           margin: 0;
         }
       }
@@ -1147,22 +1172,22 @@ function buildStation(info: RoomInfo, board: LobbyBoardRoom | undefined): Clinic
         .cat-pill {
           background: transparent;
           border: none;
-          color: rgba(255, 255, 255, 0.7);
-          padding: 6px 14px;
+          color: var(--text-secondary);
+          padding: 7px 14px;
           border-radius: 7px;
-          font-size: 0.78rem;
+          font-size: 13.5px;
           font-weight: 600;
           cursor: pointer;
           transition: all 0.2s ease;
 
           &:hover {
-            color: #FFFFFF;
+            color: var(--text-primary);
           }
 
           &.active {
             background: #0E4A55;
-            color: #E6CE9F;
-            border: 1px solid rgba(184, 149, 90, 0.4);
+            color: var(--text-accent-strong);
+            border: 1px solid rgba(244, 213, 141, 0.5);
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
           }
         }
@@ -1207,8 +1232,8 @@ function buildStation(info: RoomInfo, board: LobbyBoardRoom | undefined): Clinic
         }
 
         &.is-selected {
-          border-color: #B8955A;
-          background: rgba(184, 149, 90, 0.1);
+          border-color: #ECC880;
+          background: rgba(184, 149, 90, 0.12);
           box-shadow: 0 8px 24px rgba(184, 149, 90, 0.2), inset 0 0 16px rgba(184, 149, 90, 0.08);
 
           &::before {
@@ -1218,7 +1243,12 @@ function buildStation(info: RoomInfo, board: LobbyBoardRoom | undefined): Clinic
             left: 0;
             right: 0;
             height: 3px;
-            background: linear-gradient(90deg, #B8955A, #E6CE9F);
+            background: linear-gradient(90deg, #B8955A, #ECC880);
+          }
+
+          .select-hint {
+            color: var(--text-accent-strong);
+            font-weight: 600;
           }
         }
 
@@ -1240,50 +1270,57 @@ function buildStation(info: RoomInfo, board: LobbyBoardRoom | undefined): Clinic
         }
 
         .room-code-mini {
-          font-size: 0.68rem;
-          background: rgba(255, 255, 255, 0.1);
-          color: #E6CE9F;
-          font-weight: 700;
-          padding: 1px 5px;
-          border-radius: 4px;
-        }
-
-        .station-room-name {
-          font-size: 0.92rem;
-          font-weight: 700;
-          color: #FFFFFF;
-        }
-
-        .station-status-pill {
-          font-size: 0.68rem;
+          font-size: 12.5px;
+          background: rgba(255, 255, 255, 0.12);
+          color: var(--text-accent-strong);
           font-weight: 700;
           padding: 2px 7px;
           border-radius: 5px;
+          letter-spacing: 0.04em;
+        }
+
+        .station-room-name {
+          font-size: 15.5px;
+          font-weight: 700;
+          color: var(--text-primary);
+        }
+
+        .station-status-pill {
+          font-size: 12.5px;
+          font-weight: 700;
+          padding: 3px 9px;
+          border-radius: 6px;
+          letter-spacing: 0.03em;
 
           &.calling {
-            background: #B8955A;
+            background: #ECC880;
             color: #121A22;
           }
 
           &.serving {
-            background: rgba(94, 139, 126, 0.25);
-            color: #5E8B7E;
+            background: rgba(94, 139, 126, 0.35);
+            color: #C7F5EA;
+            border: 1px solid rgba(199, 245, 234, 0.25);
           }
         }
 
         .station-sub-info {
           display: flex;
           flex-direction: column;
-          gap: 1px;
+          gap: 3px;
 
           .station-specialty {
-            font-size: 0.8rem;
-            color: #E6CE9F;
+            font-size: 14.5px;
+            font-weight: 700;
+            color: var(--text-accent);
+            line-height: 1.35;
           }
 
           .station-doc {
-            font-size: 0.72rem;
-            color: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-strong);
+            line-height: 1.4;
           }
         }
 
@@ -1291,31 +1328,34 @@ function buildStation(info: RoomInfo, board: LobbyBoardRoom | undefined): Clinic
           display: flex;
           align-items: center;
           justify-content: space-between;
-          background: rgba(0, 0, 0, 0.35);
-          padding: 8px 12px;
-          border-radius: 8px;
-          border: 1px solid rgba(255, 255, 255, 0.05);
+          background: var(--bg-surface-sub);
+          padding: 10px 12px;
+          border-radius: 10px;
+          border: 1px solid var(--border-subtle);
 
           .stt-meta {
             display: flex;
             flex-direction: column;
+            gap: 2px;
           }
 
           .stt-label {
-            font-size: 0.72rem;
-            color: rgba(255, 255, 255, 0.6);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
           }
 
           .stt-series {
-            font-size: 0.66rem;
-            color: #B8955A;
-            font-weight: 600;
+            font-size: 12.5px;
+            color: var(--text-accent);
+            font-weight: 700;
+            letter-spacing: 0.04em;
           }
 
           .stt-val {
-            font-size: 1.85rem;
+            font-size: 1.9rem;
             line-height: 1;
-            color: #E6CE9F;
+            color: var(--text-accent-strong);
           }
         }
 
@@ -1323,41 +1363,43 @@ function buildStation(info: RoomInfo, board: LobbyBoardRoom | undefined): Clinic
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 6px;
-          background: rgba(255, 255, 255, 0.03);
-          padding: 5px 8px;
-          border-radius: 6px;
+          gap: 8px;
+          background: var(--bg-surface-sub);
+          border: 1px solid var(--border-subtle);
+          padding: 7px 10px;
+          border-radius: 8px;
 
           .preview-label {
-            font-size: 0.7rem;
-            color: rgba(255, 255, 255, 0.5);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
             flex-shrink: 0;
           }
 
           .preview-pills {
             display: flex;
-            gap: 4px;
+            gap: 5px;
             align-items: center;
             overflow: hidden;
           }
 
           .preview-pill {
-            font-size: 0.72rem;
+            font-size: 13px;
             font-weight: 700;
-            background: rgba(255, 255, 255, 0.09);
-            color: rgba(255, 255, 255, 0.85);
-            padding: 2px 6px;
-            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.12);
+            color: var(--text-primary);
+            padding: 2px 7px;
+            border-radius: 5px;
 
             &.ready {
-              background: rgba(184, 149, 90, 0.25);
-              color: #FFDE82;
+              background: rgba(236, 200, 128, 0.26);
+              color: var(--text-accent-strong);
             }
 
             &.more {
               background: transparent;
-              color: rgba(255, 255, 255, 0.4);
-              font-size: 0.68rem;
+              color: var(--text-secondary);
+              font-size: 13px;
             }
           }
         }
@@ -1366,20 +1408,23 @@ function buildStation(info: RoomInfo, board: LobbyBoardRoom | undefined): Clinic
           display: flex;
           justify-content: space-between;
           align-items: center;
-          font-size: 0.7rem;
+          font-size: 13px;
+          gap: 8px;
+          flex-wrap: wrap;
           margin-top: 2px;
 
           .waiting-total {
-            color: #B8955A;
+            color: var(--text-accent);
             display: inline-flex;
             align-items: center;
-            gap: 4px;
+            gap: 5px;
             font-weight: 600;
           }
 
           .select-hint {
-            color: rgba(255, 255, 255, 0.4);
-            font-size: 0.68rem;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 500;
           }
         }
       }
@@ -1389,12 +1434,14 @@ function buildStation(info: RoomInfo, board: LobbyBoardRoom | undefined): Clinic
         display: flex;
         justify-content: space-between;
         align-items: center;
-        font-size: 0.75rem;
-        color: rgba(255, 255, 255, 0.5);
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.4;
+        color: var(--text-muted);
         padding-top: 14px;
-        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        border-top: 1px solid var(--border-subtle);
         flex-wrap: wrap;
-        gap: 8px;
+        gap: 10px;
 
         .footer-note {
           display: inline-flex;
