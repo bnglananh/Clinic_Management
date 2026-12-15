@@ -67,15 +67,16 @@ class AuthControllerTest {
     }
 
     @Test
-    @DisplayName("POST /api/auth/forgot-password - Email không tồn tại báo lỗi 404")
+    @DisplayName("POST /api/auth/forgot-password - Email không tồn tại không tiết lộ tài khoản")
     void testRequestForgotPasswordNotFound() throws Exception {
         ForgotPasswordRequest req = new ForgotPasswordRequest("unknown@example.com");
 
         mockMvc.perform(post("/api/auth/forgot-password")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(req)))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.success", is(false)));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success", is(true)))
+                .andExpect(jsonPath("$.data.message", org.hamcrest.Matchers.containsString("Nếu tài khoản tồn tại")));
     }
 
     @Test

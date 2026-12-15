@@ -91,8 +91,8 @@ class UserProfileAndNotificationControllerTest {
     void testChangePasswordSuccess() throws Exception {
         ChangePasswordRequest req = ChangePasswordRequest.builder()
                 .currentPassword("password123")
-                .newPassword("brandNewPassword123")
-                .confirmPassword("brandNewPassword123")
+                .newPassword("Brand@NewPassword123")
+                .confirmPassword("Brand@NewPassword123")
                 .build();
 
         profileMockMvc.perform(put("/api/profile/change-password")

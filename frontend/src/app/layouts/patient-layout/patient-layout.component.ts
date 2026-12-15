@@ -385,6 +385,48 @@ import { NotificationCenterComponent } from '../../shared/components/notificatio
           display: none;
         }
       }
+
+      @media (max-width: 600px) {
+        .patient-header {
+          height: auto;
+          min-height: 64px;
+        }
+
+        .header-inner {
+          flex-wrap: wrap;
+          gap: 8px;
+          padding: 8px 12px;
+        }
+
+        .brand-zone {
+          min-width: 0;
+        }
+
+        .brand-name {
+          font-size: 0.95rem;
+        }
+
+        .patient-controls {
+          flex: 0 0 100%;
+          justify-content: flex-end;
+          gap: 8px;
+          min-width: 0;
+        }
+
+        .patient-profile-wrap {
+          gap: 6px;
+          padding-left: 8px;
+
+          .patient-name-block,
+          .profile-arrow-icon {
+            display: none;
+          }
+        }
+
+        .patient-content {
+          padding: 20px 12px;
+        }
+      }
     `,
   ],
 })

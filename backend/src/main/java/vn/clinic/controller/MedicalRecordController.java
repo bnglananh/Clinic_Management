@@ -74,18 +74,21 @@ public class MedicalRecordController {
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<MedicalRecordDto>> getRecordById(@PathVariable String id) {
         MedicalRecordDto record = medicalRecordService.getRecordById(id);
+        vn.clinic.security.AccessChecks.requirePatientSelfOrStaff(record.getPatientId());
         return ResponseEntity.ok(ApiResponse.success(record, "Lấy chi tiết hồ sơ bệnh án thành công"));
     }
 
     @GetMapping("/code/{visitCode}")
     public ResponseEntity<ApiResponse<MedicalRecordDto>> getRecordByVisitCode(@PathVariable String visitCode) {
         MedicalRecordDto record = medicalRecordService.getRecordByVisitCode(visitCode);
+        vn.clinic.security.AccessChecks.requirePatientSelfOrStaff(record.getPatientId());
         return ResponseEntity.ok(ApiResponse.success(record, "Tra cứu hồ sơ bệnh án theo mã lượt khám thành công"));
     }
 
     @GetMapping("/visit/{visitId}")
     public ResponseEntity<ApiResponse<MedicalRecordDto>> getRecordByVisitId(@PathVariable String visitId) {
         MedicalRecordDto record = medicalRecordService.getRecordByVisitId(visitId);
+        vn.clinic.security.AccessChecks.requirePatientSelfOrStaff(record.getPatientId());
         return ResponseEntity.ok(ApiResponse.success(record, "Tra cứu hồ sơ bệnh án theo lượt khám thành công"));
     }
 
@@ -107,6 +110,7 @@ public class MedicalRecordController {
     public ResponseEntity<ApiResponse<List<vn.clinic.dto.VitalSignsPointDto>>> getVitalSignsHistory(
             @PathVariable String patientId,
             @RequestParam(defaultValue = "20") int limit) {
+        vn.clinic.security.AccessChecks.requirePatientSelfOrStaff(patientId);
         return ResponseEntity.ok(ApiResponse.success(
                 medicalRecordService.getVitalSignsHistory(patientId, limit),
                 "Lấy lịch sử sinh hiệu thành công"));

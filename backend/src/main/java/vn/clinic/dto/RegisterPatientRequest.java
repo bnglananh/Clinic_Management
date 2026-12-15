@@ -33,6 +33,7 @@ public class RegisterPatientRequest {
     private String identityCardNumber;
 
     @NotBlank(message = "Mật khẩu không được để trống")
-    @Size(min = 6, message = "Mật khẩu tối thiểu 6 ký tự")
+    @Size(min = 8, message = "Mật khẩu tối thiểu 8 ký tự")
+    @Pattern(regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).+$", message = "Mật khẩu cần có chữ hoa, chữ thường, chữ số và ký tự đặc biệt")
     private String password;
 }

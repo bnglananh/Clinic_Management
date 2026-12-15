@@ -99,8 +99,9 @@ public class UserProfileServiceImpl implements UserProfileService {
             throw new BusinessRuleException("Mật khẩu mới không được trùng với mật khẩu hiện tại.");
         }
 
-        if (request.getNewPassword().length() < 6) {
-            throw new BusinessRuleException("Mật khẩu mới phải có tối thiểu 6 ký tự để đảm bảo an toàn.");
+        if (request.getNewPassword().length() < 8
+                || !request.getNewPassword().matches("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).+$")) {
+            throw new BusinessRuleException("Mật khẩu mới cần có ít nhất 8 ký tự gồm chữ hoa, chữ thường, chữ số và ký tự đặc biệt.");
         }
 
         profile.setPassword(vn.clinic.security.Passwords.hash(request.getNewPassword()));

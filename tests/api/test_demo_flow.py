@@ -181,10 +181,16 @@ def test_demo_checkin_rejects_cancelled_and_other_day_appointments(patient_a, re
     import random
     future = (dt.date.today() + dt.timedelta(days=random.randint(20, 300))).isoformat()
     h, m = random.randint(7, 16), random.randint(0, 59)
+    date = future
+    slot = f"{h:02d}:{m:02d} - {h + 1:02d}:{m:02d}"
+    lock = patient_a["client"].post("/api/appointments/slot-locks", json={
+        "doctorId": "usr-doc-04", "appointmentDate": date, "timeSlot": slot, "ownerId": uid,
+    })
+    assert lock.status_code == 200, lock.text
     apt = patient_a["client"].post("/api/appointments", json={
         "patientId": uid, "patientName": patient_a["user"]["fullName"], "phone": patient_a["payload"]["phone"],
         "department": "Khoa Tai Mũi Họng", "doctorId": "usr-doc-04", "doctorName": "TS.BS Phạm Đức Trí",
-        "appointmentDate": future, "timeSlot": f"{h:02d}:{m:02d} - {h + 1:02d}:{m:02d}",
+        "appointmentDate": future, "timeSlot": slot,
         "reasonForVisit": "Ù tai"})
     assert apt.status_code in (200, 201), apt.text
     apt_id = ApiClient.unwrap(apt)["id"]

@@ -139,6 +139,10 @@ public class AppointmentServiceImpl implements AppointmentService {
         String owner = lockOwnerOf(request);
         Optional<String> holder = slotLockStore.currentOwner(
                 request.getDoctorId(), request.getAppointmentDate(), request.getTimeSlot());
+        if (vn.clinic.security.AccessChecks.isPatientCaller()
+                && (holder.isEmpty() || !holder.get().equals(vn.clinic.security.AccessChecks.currentUserId()))) {
+            throw new BusinessRuleException("Bạn cần giữ chỗ khung giờ này trước khi xác nhận đặt lịch.");
+        }
         if (holder.isPresent() && !holder.get().equals(owner)) {
             throw new BusinessRuleException(String.format(
                     "Khung giờ %s ngày %s đang được một bệnh nhân khác giữ chỗ. Vui lòng chọn khung giờ khác hoặc thử lại sau ít phút.",
@@ -384,6 +388,18 @@ public class AppointmentServiceImpl implements AppointmentService {
     public List<TimeSlotAvailabilityDto> getAvailableSlots(String doctorId, String date, String currentOwner) {
         List<String[]> rawSlots = buildStandard15MinSlots();
         String normalizedDate = date != null ? date.trim() : LocalDate.now().toString();
+        List<DoctorSchedule> scheduledShifts = List.of();
+        if (doctorScheduleRepository != null) {
+            try {
+                LocalDate parsedDate = LocalDate.parse(normalizedDate);
+                scheduledShifts = doctorScheduleRepository.findByDoctorAndDate(doctorId, parsedDate).stream()
+                        .filter(schedule -> schedule.getStatus() == vn.clinic.model.ScheduleStatus.CONFIRMED)
+                        .toList();
+            } catch (Exception e) {
+                return List.of();
+            }
+            if (scheduledShifts.isEmpty()) return List.of();
+        }
         String roomName = resolveRoomForDoctorDate(doctorId, normalizedDate);
 
         // Lấy toàn bộ lịch hẹn chưa hủy trong ngày để kiểm tra trùng bác sĩ HOẶC trùng phòng
@@ -399,6 +415,11 @@ public class AppointmentServiceImpl implements AppointmentService {
         for (String[] slotDef : rawSlots) {
             String time = slotDef[0];
             String period = slotDef[1];
+            if (!scheduledShifts.isEmpty() && scheduledShifts.stream().noneMatch(schedule ->
+                    ("SÁNG".equals(period) && schedule.getShift() == WorkShift.MORNING)
+                            || ("CHIỀU".equals(period) && schedule.getShift() == WorkShift.AFTERNOON))) {
+                continue;
+            }
             boolean booked = activeDayAppointments.stream().anyMatch(a ->
                     (doctorId.equals(a.getDoctorId()) || sameRoomDoctorIds.contains(a.getDoctorId()))
                             && slotsOverlap(a.getTimeSlot(), time));

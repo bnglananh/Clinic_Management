@@ -214,8 +214,8 @@ export class AuthService {
     if (newPass !== confirmPass) {
       return throwError(() => new Error('Mật khẩu mới và xác nhận mật khẩu không trùng khớp.'));
     }
-    if (newPass.length < 6) {
-      return throwError(() => new Error('Mật khẩu mới phải có tối thiểu 6 ký tự.'));
+    if (newPass.length < 8 || !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/.test(newPass)) {
+      return throwError(() => new Error('Mật khẩu cần tối thiểu 8 ký tự, gồm chữ hoa, chữ thường, chữ số và ký tự đặc biệt.'));
     }
     return this.http
       .post<ApiResponse<void>>('/api/auth/reset-password', {

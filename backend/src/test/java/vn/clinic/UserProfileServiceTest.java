@@ -83,8 +83,8 @@ class UserProfileServiceTest {
     void testChangePasswordSuccess() {
         ChangePasswordRequest req = ChangePasswordRequest.builder()
                 .currentPassword("password123")
-                .newPassword("newSecurePassword456")
-                .confirmPassword("newSecurePassword456")
+                .newPassword("New@SecurePassword456")
+                .confirmPassword("New@SecurePassword456")
                 .build();
 
         assertDoesNotThrow(() -> service.changePassword("usr-pat-01", req));
@@ -136,7 +136,7 @@ class UserProfileServiceTest {
     }
 
     @Test
-    @DisplayName("UC01 - Quy tắc 4.2: Báo lỗi khi mật khẩu mới ngắn hơn 6 ký tự")
+    @DisplayName("UC01 - Quy tắc 4.2: Báo lỗi khi mật khẩu mới yếu")
     void testChangePasswordTooShort() {
         ChangePasswordRequest req = ChangePasswordRequest.builder()
                 .currentPassword("password123")
@@ -147,6 +147,6 @@ class UserProfileServiceTest {
         BusinessRuleException ex = assertThrows(BusinessRuleException.class, () -> {
             service.changePassword("usr-pat-01", req);
         });
-        assertTrue(ex.getMessage().contains("tối thiểu 6 ký tự"));
+        assertTrue(ex.getMessage().contains("ít nhất 8 ký tự"));
     }
 }

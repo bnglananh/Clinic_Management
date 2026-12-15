@@ -149,6 +149,10 @@ def test_tc_uc03_014_idor_patient_b_cannot_cancel_patient_a_appointment(patient_
     appt_date = future_date_str(random.randint(30, 180))
     slot = f"14:{random.randint(10, 59):02d}"
     uid_a = patient_a["user"]["id"]
+    lock = patient_a["client"].post("/api/appointments/slot-locks", json={
+        "doctorId": "usr-doc-01", "appointmentDate": appt_date, "timeSlot": slot, "ownerId": uid_a,
+    })
+    assert lock.status_code == 200, lock.text
     res = patient_a["client"].post(
         "/api/appointments",
         json={

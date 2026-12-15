@@ -70,7 +70,7 @@ class AuthServiceTest {
         OtpResponse res = authService.requestForgotPasswordOtp(req);
 
         assertNotNull(res);
-        assertEquals("hoang.tran@smartclinic.vn", res.getEmail());
+        assertEquals("hoang.tran", res.getEmail());
         assertNotNull(capturedOtp);
     }
 
@@ -81,7 +81,9 @@ class AuthServiceTest {
                 .email("notfound@gmail.com")
                 .build();
 
-        assertThrows(ResourceNotFoundException.class, () -> authService.requestForgotPasswordOtp(req));
+        OtpResponse response = authService.requestForgotPasswordOtp(req);
+        assertTrue(response.getMessage().contains("Nếu tài khoản tồn tại"));
+        assertNull(response.getEmail());
     }
 
     @Test
@@ -112,16 +114,16 @@ class AuthServiceTest {
         ResetPasswordWithOtpRequest resetReq = ResetPasswordWithOtpRequest.builder()
                 .email("an.pham@gmail.com")
                 .otp(capturedOtp)
-                .newPassword("newSecurePass2026")
-                .confirmPassword("newSecurePass2026")
+                .newPassword("New@SecurePass2026")
+                .confirmPassword("New@SecurePass2026")
                 .build();
 
         assertDoesNotThrow(() -> authService.resetPasswordWithOtp(resetReq));
 
         PatientProfile updatedPatient = patientRepo.findByEmail("an.pham@gmail.com").orElseThrow();
         // Mật khẩu mới được lưu dạng băm BCrypt, không lưu chữ thường
-        assertNotEquals("newSecurePass2026", updatedPatient.getPassword());
-        assertTrue(vn.clinic.security.Passwords.matches("newSecurePass2026", updatedPatient.getPassword()));
+        assertNotEquals("New@SecurePass2026", updatedPatient.getPassword());
+        assertTrue(vn.clinic.security.Passwords.matches("New@SecurePass2026", updatedPatient.getPassword()));
 
         // Sau khi đã đổi mật khẩu, mã OTP phải bị hủy
         assertThrows(BusinessRuleException.class, () -> authService.verifyOtp(new VerifyOtpRequest("an.pham@gmail.com", capturedOtp)));
@@ -135,7 +137,7 @@ class AuthServiceTest {
         ResetPasswordWithOtpRequest resetReq = ResetPasswordWithOtpRequest.builder()
                 .email("an.pham@gmail.com")
                 .otp(capturedOtp)
-                .newPassword("newSecurePass2026")
+                .newPassword("New@SecurePass2026")
                 .confirmPassword("differentPassword")
                 .build();
 

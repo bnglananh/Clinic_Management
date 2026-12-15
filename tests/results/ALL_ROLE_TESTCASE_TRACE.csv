@@ -1,0 +1,520 @@
+TC ID,UC,Role,Type,Title,Priority,Automation layer,Script references,Run status,Expected result,Steps
+TC-UC01-001,UC01,PATIENT,Positive,Đăng ký thành công với dữ liệu hợp lệ,P1,API+UI,tests/api/test_uc01_auth_profile.py,AUTOMATED_PASS,"201; tạo patients với patientCode dạng BN-yyyyMMdd-0001; mật khẩu lưu BCrypt (cost 12), không lưu plain text; chuyển trang login","Mở /auth/register; nhập SĐT 0912345678, CCCD 012345678901, họ tên, mật khẩu Abc@1234, email, ngày sinh, giới tính; Submit"
+TC-UC01-002,UC01,PATIENT,Positive,Đăng nhập bằng SĐT,P1,API+UI,tests/api/test_uc01_auth_profile.py,AUTOMATED_PASS,"200; JWT chứa userId, patientCode, role=ROLE_PATIENT; exp = 8 giờ; FE lưu LocalStorage","POST /api/auth/login {username=SĐT, password}"
+TC-UC01-003,UC01,PATIENT,Positive,Đăng nhập bằng CCCD,P1,API+UI,tests/api/test_patient_extended_cases.py,AUTOMATED_PASS,200; trả JWT hợp lệ,"POST /api/auth/login {username=CCCD, password}"
+TC-UC01-004,UC01,PATIENT,Positive,Quên mật khẩu - OTP đúng,P1,API+UI,tests/api/test_patient_extended_cases.py,AUTOMATED_PASS,"Redis có hash otp:reset:{email} (code, failedAttempts=0, TTL≈300s); verify 200; reset 200; đăng nhập được bằng mật khẩu mới, mật khẩu cũ bị từ chối",forgot-password với email đã đăng ký; lấy OTP từ email/Redis; verify-otp; reset-password mật khẩu mới
+TC-UC01-005,UC01,PATIENT,Positive,Đăng xuất thu hồi token,P1,API+UI,tests/api/test_uc01_auth_profile.py,AUTOMATED_PASS,Redis có auth:blacklist:{jti}=1 với TTL≈thời gian còn lại; request sau trả 401,Login; POST /api/auth/logout; gọi API bảo vệ với token cũ
+TC-UC01-006,UC01,PATIENT,Positive,Cập nhật hồ sơ và tiền sử dị ứng,P1,API+UI,tests/api/test_uc01_auth_profile.py,AUTOMATED_PASS,200; Mongo patients.allergies chứa 2 giá trị; F5 vẫn hiển thị,"/patient/profile; sửa địa chỉ, nghề nghiệp, người liên hệ khẩn, thêm dị ứng Penicillin, Aspirin; Lưu"
+TC-UC01-007,UC01,PATIENT,Negative,Đăng nhập sai mật khẩu,P1,API,tests/api/test_uc01_auth_profile.py,AUTOMATED_PASS,"401; thông báo chung, không lộ tài khoản tồn tại hay không; không phát JWT","Login đúng SĐT, sai mật khẩu"
+TC-UC01-008,UC01,PATIENT,Negative,Đăng nhập tài khoản không tồn tại,P2,API,tests/api/test_uc01_auth_profile.py,AUTOMATED_PASS,401 cùng thông điệp với sai mật khẩu,Login SĐT chưa đăng ký
+TC-UC01-009,UC01,PATIENT,Negative,Đăng ký trùng CCCD,P1,API,tests/api/test_patient_extended_cases.py,AUTOMATED_PASS,409/400; báo trùng CCCD; không tạo thêm document,"Đăng ký lần 2 cùng CCCD, khác SĐT"
+TC-UC01-010,UC01,PATIENT,Negative,Đăng ký trùng SĐT,P1,API,tests/api/test_uc01_auth_profile.py,AUTOMATED_PASS,409/400; báo trùng SĐT,"Đăng ký lần 2 cùng SĐT, khác CCCD"
+TC-UC01-011,UC01,PATIENT,Negative,OTP sai 3 lần khóa phiên,P1,API,tests/api/test_patient_extended_cases.py,AUTOMATED_PASS,failedAttempts tăng bằng HINCRBY; lần thứ 3 khóa phiên; OTP đúng sau đó vẫn bị từ chối,verify-otp sai 3 lần liên tiếp; sau đó gửi OTP đúng
+TC-UC01-012,UC01,PATIENT,Negative,OTP hết hạn sau 5 phút,P1,API,tests/api/test_patient_extended_cases.py,AUTOMATED_PASS,"Từ chối, báo OTP hết hạn; key không còn trong Redis",forgot-password; chờ >300s (hoặc DEL key/giảm TTL); verify-otp đúng mã
+TC-UC01-013,UC01,PATIENT,Negative,Quên mật khẩu với email chưa đăng ký,P2,API,tests/api/test_patient_extended_cases.py,AUTOMATED_PASS,"Không gửi mail, không tạo key Redis; phản hồi không lộ email có tồn tại",forgot-password email lạ
+TC-UC01-014,UC01,PATIENT,Negative,Reset password không qua verify OTP,P1,API,,NOT_EXPLICITLY_MAPPED,403/400; mật khẩu không đổi,Gọi thẳng reset-password khi chưa verify
+TC-UC01-015,UC01,PATIENT,Validation,CCCD sai định dạng,P1,UI+API,tests/api/test_patient_extended_cases.py,AUTOMATED_PASS,FE hiển thị lỗi inline; BE trả 400; không gọi/không tạo tài khoản,CCCD 11 số / 13 số / chứa chữ / ký tự đặc biệt
+TC-UC01-016,UC01,PATIENT,Validation,SĐT sai định dạng,P1,UI+API,tests/api/test_uc01_auth_profile.py,AUTOMATED_PASS,Báo lỗi định dạng ở FE và BE,"SĐT 9 số, 11 số, chứa chữ, không bắt đầu bằng 0"
+TC-UC01-017,UC01,PATIENT,Validation,Độ mạnh mật khẩu,P1,UI+API,tests/api/test_patient_extended_cases.py,AUTOMATED_PASS,Tất cả bị từ chối; chỉ mật khẩu đủ 4 nhóm ký tự và ≥8 được chấp nhận,"Thử: Abcdef1 (thiếu ký tự đặc biệt), abcdefg1@ (thiếu hoa), ABCDEFG1@ (thiếu thường), Abcdefg@ (thiếu số), Ab1@ (ngắn)"
+TC-UC01-018,UC01,PATIENT,Validation,Trường bắt buộc để trống,P1,UI+API,tests/api/test_uc01_auth_profile.py;tests/e2e/specs/06_ui_responsive_nav.spec.ts,AUTOMATED_PASS,Hiển thị lỗi Required đúng trường; nút Submit không tạo request hoặc BE trả 400,Lần lượt bỏ trống từng trường bắt buộc rồi Submit
+TC-UC01-019,UC01,PATIENT,Validation,Email sai định dạng,P2,UI+API,,NOT_EXPLICITLY_MAPPED,Báo lỗi định dạng email,"email = abc, a@b, a@@b.com"
+TC-UC01-020,UC01,PATIENT,Validation,Ngày sinh ở tương lai,P2,UI+API,,NOT_EXPLICITLY_MAPPED,Bị từ chối,Chọn ngày sinh > hôm nay
+TC-UC01-021,UC01,PATIENT,Boundary,Mật khẩu đúng 8 ký tự và 7 ký tự,P1,API,tests/api/test_patient_extended_cases.py,AUTOMATED_PASS,8 ký tự chấp nhận; 7 ký tự bị từ chối,Đăng ký với Abc@1234 (8) và Abc@123 (7)
+TC-UC01-022,UC01,PATIENT,Boundary,OTP lần sai thứ 2 và thứ 3,P1,API,,NOT_EXPLICITLY_MAPPED,Sai 2 lần rồi đúng vẫn thành công; sai 3 lần thì khóa,Nhập sai 2 lần rồi đúng; so sánh với sai 3 lần
+TC-UC01-023,UC01,PATIENT,Boundary,JWT sát thời điểm hết hạn,P2,API,,NOT_EXPLICITLY_MAPPED,Token còn hạn chấp nhận; quá hạn trả 401,Dùng token còn 1s và token đã quá hạn 1s
+TC-UC01-024,UC01,PATIENT,Boundary,Họ tên dài tối đa/vượt quá,P3,API,,NOT_EXPLICITLY_MAPPED,"Tối đa chấp nhận; +1 bị từ chối, không cắt cụt âm thầm",Nhập tên đúng độ dài tối đa và +1 ký tự (xác nhận ngưỡng với dev)
+TC-UC01-025,UC01,PATIENT,Security,Dùng lại token sau logout,P1,API,tests/api/test_uc01_auth_profile.py,AUTOMATED_PASS,401 do JwtAuthenticationFilter chặn qua Redis hasKey,Lưu token; logout; gọi GET /api/profile bằng token cũ
+TC-UC01-026,UC01,PATIENT,Security,Sửa claims JWT,P1,API,tests/api/test_uc01_auth_profile.py,AUTOMATED_PASS,401 (chữ ký không hợp lệ),"Đổi role thành ROLE_ADMIN trong payload, giữ chữ ký cũ; gọi /api/admin/users"
+TC-UC01-027,UC01,PATIENT,Security,JWT alg=none,P1,API,tests/api/test_uc01_auth_profile.py,AUTOMATED_PASS,Bị từ chối 401,Tạo token alg=none với role ADMIN
+TC-UC01-028,UC01,PATIENT,Security,SQL/NoSQL injection ở login,P1,API,tests/api/test_uc01_auth_profile.py,AUTOMATED_PASS,401/400; không đăng nhập được; không lỗi 500,"username = {""$ne"":null} hoặc ' OR 1=1 --"
+TC-UC01-029,UC01,PATIENT,Security,XSS ở trường họ tên/địa chỉ,P1,API,,NOT_EXPLICITLY_MAPPED,"Dữ liệu được escape, không thực thi script",Nhập <script>alert(1)</script>; xem lại ở profile và màn hình lễ tân
+TC-UC01-030,UC01,PATIENT,Security,Mật khẩu không lộ trong response/log,P1,API,,NOT_EXPLICITLY_MAPPED,Không trả passwordHash hoặc password,Kiểm tra response register/login/profile và log
+TC-UC01-031,UC01,PATIENT,Security,Brute-force đăng nhập,P2,API,,NOT_EXPLICITLY_MAPPED,Có rate limit/khóa tạm (xác nhận chính sách); không cho thử vô hạn,Gửi 20 lần login sai liên tiếp
+TC-UC01-032,UC01,PATIENT,Security,Token lưu trong LocalStorage,P2,API,,NOT_EXPLICITLY_MAPPED,Token bị xoá khỏi LocalStorage sau logout,Kiểm tra XSS tiềm ẩn và xoá token khi logout
+TC-UC01-033,UC01,PATIENT,Authorize,Bệnh nhân A sửa hồ sơ bệnh nhân B,P1,API,tests/api/test_uc01_auth_profile.py,AUTOMATED_PASS,403/404; dữ liệu B không đổi,Login A; PUT /api/profile/{userId của B}
+TC-UC01-034,UC01,PATIENT,Authorize,Truy cập chức năng khi chưa đăng nhập,P1,API,tests/api/test_uc01_auth_profile.py;tests/e2e/specs/01_patient_auth_booking.spec.ts,AUTOMATED_PASS,FE redirect /auth/login; API trả 401,Mở /patient/profile không token
+TC-UC01-035,UC01,PATIENT,Function,Mã bệnh nhân tăng liên tục,P2,API+DB,,NOT_EXPLICITLY_MAPPED,"patientCode BN-yyyyMMdd-0001, 0002, 0003 không trùng, counters Mongo tăng đúng",Đăng ký 3 tài khoản liên tiếp trong ngày
+TC-UC01-036,UC01,PATIENT,Function,Đăng ký đồng thời cùng CCCD,P1,API+DB,tests/api/test_concurrency.py,AUTOMATED_PASS,"Chỉ 1 tạo thành công, 1 bị unique index chặn",2 request song song cùng CCCD
+TC-UC01-037,UC01,PATIENT,UI,Hiển thị lỗi và trạng thái nút,P2,UI,,NOT_EXPLICITLY_MAPPED,Lỗi đỏ dưới trường; nút disable khi loading; không submit đúp,"Quan sát form đăng ký/đăng nhập khi lỗi, loading, thành công"
+TC-UC01-038,UC01,PATIENT,UI,Ẩn/hiện mật khẩu và đổi mật khẩu,P3,UI,tests/e2e/specs/01_patient_auth_booking.spec.ts,AUTOMATED_PASS,Toggle hoạt động; báo lỗi không khớp,Bấm icon mắt; xác nhận mật khẩu không khớp
+TC-UC01-039,UC01,PATIENT,Navigation,Điều hướng sau đăng nhập và đăng xuất,P2,UI,tests/e2e/specs/06_ui_responsive_nav.spec.ts,AUTOMATED_PASS,Vào đúng trang bệnh nhân; sau logout Back không xem lại dữ liệu bảo vệ,Login -> kiểm tra trang đích; logout; bấm Back trình duyệt
+TC-UC01-040,UC01,PATIENT,Navigation,Quay lại từ Quên mật khẩu,P3,UI,tests/e2e/specs/01_patient_auth_booking.spec.ts,AUTOMATED_PASS,"Về /auth/login, giữ form sạch",Bấm Quên mật khẩu rồi Quay lại đăng nhập
+TC-UC01-041,UC01,PATIENT,E2E,Đăng ký -> đăng nhập -> cập nhật hồ sơ -> đăng xuất,P1,UI+API+DB,tests/e2e/specs/01_patient_auth_booking.spec.ts,AUTOMATED_PASS,Dữ liệu nhất quán; token bị blacklist sau logout,"Thực hiện đầy đủ chuỗi, kiểm tra Mongo/Redis ở mỗi bước"
+TC-UC01-042,UC01,PATIENT,E2E,Quên mật khẩu -> đặt lại -> đăng nhập,P1,UI+API+DB,,NOT_EXPLICITLY_MAPPED,Đăng nhập thành công bằng mật khẩu mới; OTP không dùng lại được,forgot -> nhận OTP -> verify -> reset -> login
+TC-UC02-001,UC02,PATIENT,Positive,Đặt lịch thành công theo luồng đầy đủ,P1,API+UI,tests/api/test_uc02_03_appointments.py,AUTOMATED_PASS,Lock 200; POST /appointments 201; appointmentCode LH-yyyyMMdd-xxxx; trạng thái PENDING_CONFIRMATION/CONFIRMED; key slot:lock bị xoá,"Chọn chuyên khoa; chọn bác sĩ; chọn ngày; click slot 08:30; nhập lý do, triệu chứng, BHYT; Xác nhận"
+TC-UC02-002,UC02,PATIENT,Positive,Sơ đồ slot hiển thị đúng trạng thái,P1,API+UI,tests/api/test_patient_extended_cases.py,AUTOMATED_PASS,"Trả AVAILABLE, LOCKED_BY_OTHER, BOOKED đúng từng slot, bước 30 phút","GET slots với 1 slot đã BOOKED, 1 slot đang lock, còn lại trống"
+TC-UC02-003,UC02,PATIENT,Positive,Giữ chỗ tạo key Redis đúng,P1,API+UI,tests/api/test_uc02_03_appointments.py,AUTOMATED_PASS,Redis có slot:lock:{doctorId}:{date}:{slot}={patientId}; TTL ≤600 và ≥595,Click slot
+TC-UC02-004,UC02,PATIENT,Positive,Đếm ngược 10 phút trên UI,P2,API+UI,,NOT_EXPLICITLY_MAPPED,Hiển thị thanh/đồng hồ giảm từ 10:00; đồng bộ ±2s với TTL,Sau khi giữ chỗ quan sát
+TC-UC02-005,UC02,PATIENT,Positive,Đặt lịch tạo thông báo và tăng leaderboard,P2,API+UI,,NOT_EXPLICITLY_MAPPED,Có thông báo cho bệnh nhân và bác sĩ; ZINCRBY leaderboard:doctors:{yyyy-MM} +1 cho bác sĩ,Đặt thành công; kiểm tra notifications và ZSet
+TC-UC02-006,UC02,PATIENT,Positive,Chủ động huỷ giữ chỗ,P1,API+UI,tests/api/test_uc02_03_appointments.py,AUTOMATED_PASS,POST slot-locks/release 200; key Redis bị xoá; slot về AVAILABLE,Chọn slot; bấm Chọn lại
+TC-UC02-007,UC02,PATIENT,Negative,Slot đã bị người khác giữ,P1,API,tests/api/test_uc02_03_appointments.py,AUTOMATED_PASS,B nhận 409 'Khung giờ này đang có người giữ chỗ...'; lock của A không đổi,BN A giữ 08:30; BN B click 08:30
+TC-UC02-008,UC02,PATIENT,Negative,Slot đã BOOKED,P1,API,,NOT_EXPLICITLY_MAPPED,Không cho chọn; API trả lỗi,Click slot đã đặt chốt
+TC-UC02-009,UC02,PATIENT,Negative,Hết 10 phút mới xác nhận,P1,API,,NOT_EXPLICITLY_MAPPED,Từ chối (lock hết hạn); UI yêu cầu chọn lại; slot AVAILABLE,Giữ chỗ; chờ >600s; Xác nhận
+TC-UC02-010,UC02,PATIENT,Negative,Đặt lịch khi bác sĩ không có ca,P2,API,tests/api/test_patient_extended_cases.py,AUTOMATED_PASS,Không có slot hiển thị / API trả danh sách rỗng,Chọn ngày bác sĩ không trực
+TC-UC02-011,UC02,PATIENT,Negative,Đặt lịch ở ngày/giờ trong quá khứ,P1,API,tests/api/test_uc02_03_appointments.py,AUTOMATED_PASS,"400, bị từ chối","Gọi API với date hôm qua, hoặc slot giờ đã qua hôm nay"
+TC-UC02-012,UC02,PATIENT,Negative,Xác nhận không có lock,P1,API,tests/api/test_patient_extended_cases.py,AUTOMATED_PASS,Từ chối hoặc tự kiểm tra lock; không tạo lịch trùng,Gọi POST /appointments trực tiếp không qua slot-locks
+TC-UC02-013,UC02,PATIENT,Negative,Lock bởi patient khác rồi xác nhận,P1,API,,NOT_EXPLICITLY_MAPPED,B bị từ chối,A giữ slot; B gọi POST /appointments cùng slot
+TC-UC02-014,UC02,PATIENT,Validation,Lý do khám để trống,P1,UI+API,,NOT_EXPLICITLY_MAPPED,Báo lỗi Required,Submit khi chief reason rỗng
+TC-UC02-015,UC02,PATIENT,Validation,Lý do chứa ký tự quá dài,P3,UI+API,,NOT_EXPLICITLY_MAPPED,"Báo lỗi / cắt đúng quy định, không 500",Nhập vượt giới hạn độ dài
+TC-UC02-016,UC02,PATIENT,Validation,Chưa chọn chuyên khoa/bác sĩ/ngày,P2,UI+API,,NOT_EXPLICITLY_MAPPED,Nút bị khóa hoặc báo lỗi,Bấm tiếp tục khi thiếu lựa chọn
+TC-UC02-017,UC02,PATIENT,Boundary,Slot đầu ca và cuối ca,P2,API,,NOT_EXPLICITLY_MAPPED,"Hợp lệ; không có slot ngoài ca (11:30, 17:00)","Đặt 07:30/08:00 và slot cuối ca sáng, chiều"
+TC-UC02-018,UC02,PATIENT,Boundary,TTL tại 599s và 601s,P1,API,,NOT_EXPLICITLY_MAPPED,599s thành công; 601s thất bại,Xác nhận ở giây 599 và sau 601
+TC-UC02-019,UC02,PATIENT,Boundary,Đạt số bệnh nhân tối đa của ca,P1,API,,NOT_EXPLICITLY_MAPPED,"Lịch thứ 41 bị từ chối, báo ca đầy",Đặt đến maxPatients (vd 40) rồi đặt thêm 1
+TC-UC02-020,UC02,PATIENT,Boundary,Đặt lịch hôm nay sát giờ,P3,API,,NOT_EXPLICITLY_MAPPED,Theo quy định hệ thống (xác nhận ngưỡng tối thiểu),Đặt slot bắt đầu sau 10 phút
+TC-UC02-021,UC02,PATIENT,Security,Giả mạo patientId trong body,P1,API,,NOT_EXPLICITLY_MAPPED,Server dùng patientId từ token; từ chối hoặc ghi đúng A,Login A; POST slot-locks/appointments với patientId của B
+TC-UC02-022,UC02,PATIENT,Security,Giải phóng lock của người khác,P1,API,tests/api/test_uc02_03_appointments.py,AUTOMATED_PASS,Lock của A vẫn còn (chỉ owner mới release),A giữ lock; B gọi release cùng slot
+TC-UC02-023,UC02,PATIENT,Security,Injection vào tham số doctorId/date,P2,API,,NOT_EXPLICITLY_MAPPED,400; không lỗi 500,"doctorId = '{$ne:null}', date = '2026-13-45'"
+TC-UC02-024,UC02,PATIENT,Authorize,Doctor/Receptionist gọi API đặt lịch bệnh nhân,P2,API,,NOT_EXPLICITLY_MAPPED,403 (hoặc theo chính sách đã định),Token ROLE_DOCTOR gọi POST /appointments
+TC-UC02-025,UC02,PATIENT,Function,Race condition 2 người cùng click 1 slot,P1,API+DB,tests/api/test_concurrency.py,AUTOMATED_PASS,"Mỗi lần đúng 1 người 200, người kia 409; SET NX nguyên tử",2 session gửi slot-locks song song cùng slot (50 lần lặp)
+TC-UC02-026,UC02,PATIENT,Function,Lock tự giải phóng khi TTL hết,P1,API+DB,,NOT_EXPLICITLY_MAPPED,Slot trở lại AVAILABLE; key biến mất,Giữ chỗ; chờ 600s; GET slots
+TC-UC02-027,UC02,PATIENT,Function,Đổi slot trước khi xác nhận,P2,API+DB,,NOT_EXPLICITLY_MAPPED,Lock 08:30 được giải phóng; lock 09:00 tạo mới; chỉ 1 lock/bệnh nhân (theo quy tắc),Giữ 08:30; chọn 09:00
+TC-UC02-028,UC02,PATIENT,Function,Đồng bộ slot BOOKED sau khi đặt,P1,API+DB,,NOT_EXPLICITLY_MAPPED,Slot hiển thị BOOKED,Đặt thành công; BN khác GET slots
+TC-UC02-029,UC02,PATIENT,UI,Màu sắc và trạng thái slot,P2,UI,,NOT_EXPLICITLY_MAPPED,"Xanh=AVAILABLE, xám/đỏ=BOOKED, vàng=LOCKED; slot không hợp lệ không click được",Quan sát ma trận slot
+TC-UC02-030,UC02,PATIENT,UI,Hiển thị khi API lỗi/loading,P3,UI,,NOT_EXPLICITLY_MAPPED,Hiện spinner và thông báo lỗi thân thiện,Giả lập API chậm/500
+TC-UC02-031,UC02,PATIENT,Navigation,Rời trang khi đang giữ chỗ,P2,UI,,NOT_EXPLICITLY_MAPPED,Lock được giải phóng hoặc phục hồi countdown đúng (xác nhận hành vi),Giữ chỗ; chuyển sang trang khác rồi quay lại
+TC-UC02-032,UC02,PATIENT,Navigation,Bấm Back sau khi đặt thành công,P2,UI,,NOT_EXPLICITLY_MAPPED,Không tạo lịch trùng; không gửi lại form,Đặt xong; Back
+TC-UC02-033,UC02,PATIENT,E2E,Chọn slot -> Giữ chỗ -> Đặt -> Xem trong UC03 -> Bác sĩ nhận thông báo,P1,UI+API+DB,tests/e2e/specs/01_patient_auth_booking.spec.ts,AUTOMATED_PASS,Lịch xuất hiện đúng trạng thái; bác sĩ có thông báo,Đặt lịch; vào /patient/appointments; đăng nhập bác sĩ xem notification
+TC-UC03-001,UC03,PATIENT,Positive,Xem danh sách lịch hẹn,P1,API+UI,tests/api/test_uc02_03_appointments.py;tests/e2e/specs/01_patient_auth_booking.spec.ts,AUTOMATED_PASS,"Hiển thị đủ lịch của A, sắp xếp appointmentDate giảm dần, đúng badge trạng thái",Mở /patient/appointments
+TC-UC03-002,UC03,PATIENT,Positive,Lọc theo trạng thái,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Chỉ hiện đúng trạng thái đã lọc; số lượng đúng,"Lọc CONFIRMED, CANCELLED, COMPLETED"
+TC-UC03-003,UC03,PATIENT,Positive,Dời lịch thành công,P1,API+UI,tests/api/test_uc02_03_appointments.py,AUTOMATED_PASS,200; appointmentDate/timeSlot cập nhật; rescheduleHistory[] thêm 1 phần tử; slot cũ giải phóng; slot mới chốt,Lịch CONFIRMED cách giờ khám >2h; Dời lịch; chọn ngày và slot mới
+TC-UC03-004,UC03,PATIENT,Positive,Hủy lịch thành công,P1,API+UI,tests/api/test_uc02_03_appointments.py,AUTOMATED_PASS,"200; status=CANCELLED, cancelReason, cancelledAt; bác sĩ nhận thông báo; slot được trả",Bấm Hủy hẹn; nhập lý do
+TC-UC03-005,UC03,PATIENT,Positive,Lịch sử dời lịch ghi đầy đủ,P2,API+UI,,NOT_EXPLICITLY_MAPPED,"rescheduleHistory có 2 phần tử đúng thứ tự, thời gian, slot cũ/mới",Dời lịch 2 lần
+TC-UC03-006,UC03,PATIENT,Negative,Hủy lịch đã CHECKED_IN,P1,API,,NOT_EXPLICITLY_MAPPED,400 Bad Request; trạng thái không đổi,Gọi cancel với lịch CHECKED_IN
+TC-UC03-007,UC03,PATIENT,Negative,Hủy/dời lịch đã COMPLETED hoặc CANCELLED,P1,API,,NOT_EXPLICITLY_MAPPED,400; nút bị vô hiệu hóa ở UI,Gọi cancel/reschedule trên lịch đã COMPLETED/CANCELLED
+TC-UC03-008,UC03,PATIENT,Negative,Dời lịch sang slot đã bị giữ/đặt,P1,API,,NOT_EXPLICITLY_MAPPED,409/400; lịch cũ giữ nguyên,Chọn slot LOCKED_BY_OTHER hoặc BOOKED
+TC-UC03-009,UC03,PATIENT,Negative,Hủy mà không nhập lý do,P2,API,,NOT_EXPLICITLY_MAPPED,Báo lỗi Required (nếu lý do bắt buộc),Bấm Xác nhận hủy với lý do rỗng
+TC-UC03-010,UC03,PATIENT,Boundary,Dời lịch đúng mốc 2 giờ,P1,API,,NOT_EXPLICITLY_MAPPED,T-2h01 được; T-2h00 theo quy tắc ≥2h được; T-1h59 bị từ chối,"Dời lịch ở T-2h01, T-2h00, T-1h59"
+TC-UC03-011,UC03,PATIENT,Boundary,Dời/hủy khi còn dưới 30 phút,P1,API,,NOT_EXPLICITLY_MAPPED,Nút vô hiệu hoá hoặc API 400,Thực hiện ở T-29 phút
+TC-UC03-012,UC03,PATIENT,Boundary,Danh sách rỗng và danh sách lớn,P3,API,,NOT_EXPLICITLY_MAPPED,Rỗng: thông báo 'chưa có lịch'; lớn: phân trang/cuộn hiệu năng chấp nhận được,Tài khoản chưa có lịch; tài khoản có 500+ lịch
+TC-UC03-013,UC03,PATIENT,Validation,Ngày/slot mới không hợp lệ,P2,UI+API,,NOT_EXPLICITLY_MAPPED,Bị từ chối,"Dời về ngày quá khứ, hoặc cùng slot cũ"
+TC-UC03-014,UC03,PATIENT,Security,IDOR xem lịch bệnh nhân khác,P1,API,tests/api/test_uc02_03_appointments.py,AUTOMATED_PASS,403/404; không lộ dữ liệu,A gọi GET /api/appointments/patient/{patientId B}
+TC-UC03-015,UC03,PATIENT,Security,IDOR hủy/dời lịch của B,P1,API,tests/api/test_patient_extended_cases.py,AUTOMATED_PASS,403/404; lịch B không đổi,A gọi PUT /appointments/{id của B}/cancel và /reschedule
+TC-UC03-016,UC03,PATIENT,Authorize,Chưa đăng nhập,P1,API,,NOT_EXPLICITLY_MAPPED,401,Gọi các API không token
+TC-UC03-017,UC03,PATIENT,Function,Hủy rồi giải phóng slot cho người khác,P1,API+DB,,NOT_EXPLICITLY_MAPPED,Slot AVAILABLE; B đặt được,A hủy; B GET slots
+TC-UC03-018,UC03,PATIENT,Function,Hủy hai lần liên tiếp,P2,API+DB,,NOT_EXPLICITLY_MAPPED,"Lần 2 bị từ chối, không ghi đè cancelledAt",Bấm hủy 2 lần/gửi API 2 lần
+TC-UC03-019,UC03,PATIENT,Function,Dời lịch đồng thời,P2,API+DB,,NOT_EXPLICITLY_MAPPED,Chỉ 1 thành công; không mất slot,Hai request reschedule song song cùng lịch
+TC-UC03-020,UC03,PATIENT,UI,Nút theo trạng thái,P1,UI,,NOT_EXPLICITLY_MAPPED,Chỉ CONFIRMED thấy Dời/Hủy; trạng thái khác ẩn/disable,Quan sát nút ở mỗi trạng thái
+TC-UC03-021,UC03,PATIENT,UI,Hộp thoại xác nhận hủy,P2,UI,,NOT_EXPLICITLY_MAPPED,Hiện modal xác nhận; Hủy bỏ giữ nguyên lịch,Bấm Hủy hẹn
+TC-UC03-022,UC03,PATIENT,Bulk,Lọc/tìm kiếm số lượng lớn,P3,API,,NOT_EXPLICITLY_MAPPED,"Kết quả đúng, thời gian phản hồi chấp nhận",Dữ liệu 100+ lịch; lọc theo trạng thái và sắp xếp
+TC-UC03-023,UC03,PATIENT,Navigation,Từ thông báo đến chi tiết lịch hẹn,P3,UI,,NOT_EXPLICITLY_MAPPED,Điều hướng đúng lịch hẹn,Click thông báo nhắc lịch
+TC-UC03-024,UC03,PATIENT,E2E,Đặt -> Dời -> Hủy,P1,UI+API+DB,,NOT_EXPLICITLY_MAPPED,"Mọi trạng thái, lịch sử, thông báo đúng; slot cuối cùng AVAILABLE","Đặt lịch; dời lịch; hủy; kiểm tra Mongo, Redis, notifications"
+TC-UC04-001,UC04,PATIENT,Positive,Hiển thị thông tin vé,P1,API+UI,tests/api/test_uc04_08_patient_portal.py;tests/e2e/specs/01_patient_auth_booking.spec.ts,AUTOMATED_PASS,"Hiện số vé (vd A-015), buồng khám, số đang khám, số người chờ",Mở /patient/queue-tracker
+TC-UC04-002,UC04,PATIENT,Positive,Công thức số người chờ,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Người chờ phía trước = 2,"Vé A-015, đang khám A-012"
+TC-UC04-003,UC04,PATIENT,Positive,Cập nhật khi bác sĩ gọi số mới,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Số đang khám cập nhật không cần reload,Bác sĩ Gọi số tiếp theo; quan sát trong ≤5s
+TC-UC04-004,UC04,PATIENT,Positive,Trạng thái CALLING,P1,API+UI,,NOT_EXPLICITLY_MAPPED,"UI đổi xanh lá, rung/chuông cảnh báo",Vé của BN chuyển CALLING
+TC-UC04-005,UC04,PATIENT,Positive,Đủ các trạng thái,P2,API+UI,,NOT_EXPLICITLY_MAPPED,Nhãn trạng thái hiển thị đúng từng bước,"Chuyển lần lượt WAITING, CALLING, IN_CONSULTATION, WAITING_RESULTS"
+TC-UC04-006,UC04,PATIENT,Positive,Truy cập bằng QR,P2,API+UI,,NOT_EXPLICITLY_MAPPED,Mở đúng trang theo dõi vé,Quét QR trên phiếu K80
+TC-UC04-007,UC04,PATIENT,Negative,BN chưa có vé,P1,API,,NOT_EXPLICITLY_MAPPED,Thông báo 'chưa có lượt khám'; không lỗi JS,Mở trang khi chưa được cấp số
+TC-UC04-008,UC04,PATIENT,Negative,Ticket không tồn tại,P2,API,,NOT_EXPLICITLY_MAPPED,"404, thông báo thân thiện",GET /track với ticketNumber lạ
+TC-UC04-009,UC04,PATIENT,Negative,Vé đã COMPLETED/hủy,P2,API,,NOT_EXPLICITLY_MAPPED,"Hiển thị đã khám xong, không tiếp tục polling vô hạn",Xem vé đã hoàn tất
+TC-UC04-010,UC04,PATIENT,Boundary,Người đầu hàng đợi,P2,API,tests/api/test_patient_extended_cases.py,AUTOMATED_PASS,Số người chờ = 0; trạng thái sẵn sàng,BN là số kế tiếp
+TC-UC04-011,UC04,PATIENT,Boundary,Chu kỳ polling 3-5s,P3,API,,NOT_EXPLICITLY_MAPPED,Request đều 3-5 giây; không dồn request,Theo dõi network 60s
+TC-UC04-012,UC04,PATIENT,Boundary,Bỏ qua số/giảm số,P2,API,,NOT_EXPLICITLY_MAPPED,Số người chờ của BN tăng 1 đúng,Lễ tân đưa ca ưu tiên lên đầu
+TC-UC04-013,UC04,PATIENT,Security,IDOR xem vé người khác,P1,API,,NOT_EXPLICITLY_MAPPED,403/404,A gọi /patient/{patientId B}/active
+TC-UC04-014,UC04,PATIENT,Security,Xem vé khi hết phiên,P2,API,,NOT_EXPLICITLY_MAPPED,401,Logout rồi gọi API
+TC-UC04-015,UC04,PATIENT,Authorize,Truy cập khi chưa đăng nhập,P2,API,,NOT_EXPLICITLY_MAPPED,Redirect login,Mở /patient/queue-tracker không token
+TC-UC04-016,UC04,PATIENT,Function,Số liệu khớp DB,P1,API+DB,,NOT_EXPLICITLY_MAPPED,Khớp tuyệt đối,So UI với Mongo queue_tickets và Redis counter
+TC-UC04-017,UC04,PATIENT,Function,Mất mạng/khôi phục,P3,API+DB,,NOT_EXPLICITLY_MAPPED,UI hiển thị trạng thái mất kết nối rồi tự phục hồi,Ngắt mạng 20s rồi bật lại
+TC-UC04-018,UC04,PATIENT,UI,Responsive trên mobile,P3,UI,,NOT_EXPLICITLY_MAPPED,"Số vé, trạng thái hiển thị rõ, không vỡ layout",Mở viewport 375px
+TC-UC04-019,UC04,PATIENT,Navigation,Chuyển trang rồi quay lại,P3,UI,,NOT_EXPLICITLY_MAPPED,Polling dừng khi rời; tiếp tục khi quay lại; không rò rỉ interval,Rời trang; quay lại
+TC-UC04-020,UC04,PATIENT,E2E,Cấp số -> Gọi số -> Khám -> Xét nghiệm -> Hoàn tất,P1,UI+API+DB,,NOT_EXPLICITLY_MAPPED,Trạng thái BN hiển thị đúng ở mọi bước và thông báo QUEUE_UPDATE được gửi,"Thực hiện cùng UC09, UC14"
+TC-UC05-001,UC05,PATIENT,Positive,Xem danh sách bệnh án,P1,API+UI,tests/api/test_uc04_08_patient_portal.py,AUTOMATED_PASS,Chỉ liệt kê hồ sơ của A,Mở /patient/records
+TC-UC05-002,UC05,PATIENT,Positive,Xem chi tiết đầy đủ,P1,API+UI,,NOT_EXPLICITLY_MAPPED,"Hiển thị hành chính, bác sĩ, buồng, ngày, lý do, triệu chứng, sinh hiệu, diagnoses ICD-10, serviceOrders, prescriptions, followUpDays",Chọn 1 ca khám
+TC-UC05-003,UC05,PATIENT,Positive,Tra cứu theo visitCode,P2,API+UI,,NOT_EXPLICITLY_MAPPED,200; đúng hồ sơ,GET /records/code/{visitCode}
+TC-UC05-004,UC05,PATIENT,Positive,Badge ĐÃ KHÓA BẢO MẬT,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Hiện badge và ở chế độ chỉ đọc,Mở hồ sơ isLocked=true
+TC-UC05-005,UC05,PATIENT,Positive,Hiển thị kết quả cận lâm sàng và liều thuốc,P2,API+UI,,NOT_EXPLICITLY_MAPPED,"Kết quả, giá trị tham chiếu, liều sáng/trưa/chiều/tối đúng",Hồ sơ có CLS và thuốc
+TC-UC05-006,UC05,PATIENT,Negative,Hồ sơ không tồn tại,P2,API,,NOT_EXPLICITLY_MAPPED,404,GET /records/{id lạ}
+TC-UC05-007,UC05,PATIENT,Negative,Hồ sơ chưa khóa (đang khám),P2,API,,NOT_EXPLICITLY_MAPPED,Theo quy định: không hiển thị hoặc hiển thị chỉ đọc (xác nhận với BA),Mở hồ sơ isLocked=false của A
+TC-UC05-008,UC05,PATIENT,Negative,visitCode sai định dạng,P3,API,,NOT_EXPLICITLY_MAPPED,"404/400, không 500",GET /records/code/@@@
+TC-UC05-009,UC05,PATIENT,Boundary,Hồ sơ không có CLS/thuốc/chẩn đoán phụ,P2,API,,NOT_EXPLICITLY_MAPPED,Hiển thị 'không có'; không lỗi hiển thị,Mở hồ sơ rỗng từng mảng
+TC-UC05-010,UC05,PATIENT,Boundary,Hồ sơ rất lớn,P3,API,,NOT_EXPLICITLY_MAPPED,"Tải đủ, UI cuộn tốt, thời gian chấp nhận","Hồ sơ >50 thuốc, >30 CLS"
+TC-UC05-011,UC05,PATIENT,Security,IDOR đổi id trên URL,P1,API,tests/api/test_uc04_08_patient_portal.py,AUTOMATED_PASS,403/404; không lộ dữ liệu,A gọi /records/{id của B}
+TC-UC05-012,UC05,PATIENT,Security,IDOR theo visitCode,P1,API,,NOT_EXPLICITLY_MAPPED,403/404,A gọi /records/code/{visitCode của B}
+TC-UC05-013,UC05,PATIENT,Security,Chỉnh sửa hồ sơ qua API,P1,API,,NOT_EXPLICITLY_MAPPED,403/405; bệnh nhân chỉ đọc,A gửi PUT/PATCH vào /records/{id}
+TC-UC05-014,UC05,PATIENT,Authorize,Chưa đăng nhập,P1,API,,NOT_EXPLICITLY_MAPPED,401,Gọi API không token
+TC-UC05-015,UC05,PATIENT,Function,Dữ liệu khớp Mongo,P1,API+DB,,NOT_EXPLICITLY_MAPPED,Khớp từng trường,So UI với medical_records
+TC-UC05-016,UC05,PATIENT,UI,"In/hiển thị tiếng Việt, ngày giờ",P3,UI,,NOT_EXPLICITLY_MAPPED,"Đúng định dạng, không lỗi font",Kiểm tra định dạng dd/MM/yyyy và dấu tiếng Việt
+TC-UC05-017,UC05,PATIENT,Navigation,Từ danh sách vào chi tiết và quay lại,P3,UI,,NOT_EXPLICITLY_MAPPED,Giữ bộ lọc/vị trí cuộn,"Click, Back"
+TC-UC05-018,UC05,PATIENT,E2E,Bác sĩ khóa bệnh án -> BN xem,P1,UI+API+DB,,NOT_EXPLICITLY_MAPPED,"Hồ sơ xuất hiện với badge khóa, dữ liệu đầy đủ",Bác sĩ lock EMR; BN vào /patient/records
+TC-UC06-001,UC06,PATIENT,Positive,Dòng thời gian giảm dần,P1,API+UI,tests/api/test_uc04_08_patient_portal.py,AUTOMATED_PASS,Ca mới nhất ở trên cùng,Mở /patient/history
+TC-UC06-002,UC06,PATIENT,Positive,Biểu đồ sinh hiệu,P1,API+UI,tests/api/test_uc04_08_patient_portal.py,AUTOMATED_PASS,Line chart huyết áp tâm thu/tâm trương và mạch theo thời gian đúng,Mở tab biểu đồ
+TC-UC06-003,UC06,PATIENT,Positive,Tham số limit,P1,API+UI,,NOT_EXPLICITLY_MAPPED,"Trả đúng N bản ghi mới nhất, sắp xếp recorded_at DESC",vitals-history?limit=5 và limit=10
+TC-UC06-004,UC06,PATIENT,Positive,Đối chiếu số liệu Cassandra,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Khớp 100%,So điểm biểu đồ với bảng patient_vital_signs
+TC-UC06-005,UC06,PATIENT,Negative,Bệnh nhân chưa có lịch sử,P1,API,,NOT_EXPLICITLY_MAPPED,Hiển thị trạng thái rỗng; biểu đồ không lỗi,Tài khoản mới
+TC-UC06-006,UC06,PATIENT,Negative,limit không hợp lệ,P2,API,,NOT_EXPLICITLY_MAPPED,400 hoặc dùng mặc định; không 500,"limit=0, -1, abc"
+TC-UC06-007,UC06,PATIENT,Boundary,limit lớn,P2,API,,NOT_EXPLICITLY_MAPPED,Giới hạn trần (max) hoặc phản hồi hợp lý,limit=1000 và 100000
+TC-UC06-008,UC06,PATIENT,Boundary,Chỉ 1 điểm dữ liệu,P3,API,,NOT_EXPLICITLY_MAPPED,"Biểu đồ vẽ 1 điểm, không lỗi",BN có 1 lần đo
+TC-UC06-009,UC06,PATIENT,Boundary,Hai lần đo cùng thời điểm,P3,API,,NOT_EXPLICITLY_MAPPED,Không mất bản ghi; thứ tự ổn định,Chèn 2 bản ghi cùng recorded_at
+TC-UC06-010,UC06,PATIENT,Security,IDOR lịch sử người khác,P1,API,tests/api/test_patient_extended_cases.py,AUTOMATED_PASS,403/404,A gọi /patients/{id B}/history và vitals-history của B
+TC-UC06-011,UC06,PATIENT,Authorize,Chưa đăng nhập,P1,API,,NOT_EXPLICITLY_MAPPED,401,Gọi API không token
+TC-UC06-012,UC06,PATIENT,Function,Dual-write đồng bộ,P1,API+DB,,NOT_EXPLICITLY_MAPPED,Điểm mới xuất hiện trên biểu đồ,Bác sĩ nhập sinh hiệu (UC15); BN xem biểu đồ
+TC-UC06-013,UC06,PATIENT,Function,Cassandra lỗi/timeout,P2,API+DB,,NOT_EXPLICITLY_MAPPED,Timeline Mongo vẫn tải; biểu đồ báo lỗi mềm,Tắt Cassandra
+TC-UC06-014,UC06,PATIENT,UI,"Tooltip, trục, đơn vị",P3,UI,,NOT_EXPLICITLY_MAPPED,"Hiện giá trị, thời gian, đơn vị mmHg, lần/phút",Hover điểm biểu đồ
+TC-UC06-015,UC06,PATIENT,Navigation,Chuyển giữa các tab/ca,P3,UI,,NOT_EXPLICITLY_MAPPED,Điều hướng đến hồ sơ UC05,Click 1 ca trong timeline
+TC-UC06-016,UC06,PATIENT,E2E,Khám nhiều lần -> xem xu hướng,P1,UI+API+DB,,NOT_EXPLICITLY_MAPPED,Timeline 3 ca và biểu đồ 3 điểm đúng thứ tự,Tạo 3 lần khám có sinh hiệu khác nhau; xem /patient/history
+TC-UC07-001,UC07,PATIENT,Positive,Danh sách hóa đơn,P1,API+UI,tests/api/test_uc04_08_patient_portal.py,AUTOMATED_PASS,Chỉ hóa đơn của BN; hiển thị billCode HD-yyyyMMdd-xxxx và trạng thái,Mở /patient/billing
+TC-UC07-002,UC07,PATIENT,Positive,Chi tiết hóa đơn,P1,API+UI,,NOT_EXPLICITLY_MAPPED,"Hiển thị consultationFee, serviceFee, medicineFee, bảo hiểm chi trả, totalAmount",Xem chi tiết
+TC-UC07-003,UC07,PATIENT,Positive,Tạo VietQR cho hóa đơn UNPAID,P1,API+UI,tests/api/test_patient_extended_cases.py,AUTOMATED_PASS,"Payload NAPAS 247 chứa STK, ngân hàng, số tiền chính xác, nội dung chứa billCode",Bấm Thanh toán VietQR
+TC-UC07-004,UC07,PATIENT,Positive,Hóa đơn PAID,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Ẩn nút VietQR; hiện ngày giờ thanh toán,Mở hóa đơn PAID
+TC-UC07-005,UC07,PATIENT,Function,Tổng tiền chính xác,P1,API+DB,,NOT_EXPLICITLY_MAPPED,"Khớp tuyệt đối, không sai số floating-point (Decimal128)",Cộng các khoản - bảo hiểm so với totalAmount
+TC-UC07-006,UC07,PATIENT,Function,Làm tròn tiền VND,P2,API+DB,,NOT_EXPLICITLY_MAPPED,Quy tắc làm tròn thống nhất giữa UI và DB,Hóa đơn có số lẻ
+TC-UC07-007,UC07,PATIENT,Negative,VietQR cho hóa đơn PAID,P1,API,,NOT_EXPLICITLY_MAPPED,"400, không sinh QR",POST /billing/{id}/vietqr hóa đơn PAID
+TC-UC07-008,UC07,PATIENT,Negative,Hóa đơn không tồn tại,P2,API,,NOT_EXPLICITLY_MAPPED,404,GET /billing/{id lạ}
+TC-UC07-009,UC07,PATIENT,Boundary,Hóa đơn 0 đồng/hoàn toàn BHYT,P2,API,,NOT_EXPLICITLY_MAPPED,Hiển thị 0 đ; theo quy định không cần QR,totalAmount=0
+TC-UC07-010,UC07,PATIENT,Boundary,Số tiền rất lớn,P3,API,,NOT_EXPLICITLY_MAPPED,Hiển thị đúng định dạng 1.234.567 đ; QR đúng số tiền,totalAmount hàng tỉ
+TC-UC07-011,UC07,PATIENT,Security,IDOR hóa đơn,P1,API,tests/api/test_patient_extended_cases.py;tests/api/test_uc04_08_patient_portal.py,AUTOMATED_PASS,403/404,A gọi /billing/{id của B} và /billing/patient/{B}
+TC-UC07-012,UC07,PATIENT,Security,Không sửa được số tiền VietQR,P1,API,,NOT_EXPLICITLY_MAPPED,"Server bỏ qua, dùng số tiền DB",Gọi vietqr với amount tùy chỉnh trong body
+TC-UC07-013,UC07,PATIENT,Authorize,Chưa đăng nhập,P1,API,,NOT_EXPLICITLY_MAPPED,401,Gọi API không token
+TC-UC07-014,UC07,PATIENT,UI,Định dạng tiền tệ và trạng thái,P3,UI,,NOT_EXPLICITLY_MAPPED,Đúng định dạng VND và màu trạng thái,Quan sát badge UNPAID/PAID
+TC-UC07-015,UC07,PATIENT,Navigation,Từ thông báo BILL_CREATED đến hóa đơn,P3,UI,,NOT_EXPLICITLY_MAPPED,Mở đúng hóa đơn,Click thông báo
+TC-UC07-016,UC07,PATIENT,E2E,Khóa EMR -> Hóa đơn -> Thu ngân thanh toán -> BN thấy PAID,P1,UI+API+DB,tests/api/test_patient_extended_cases.py,AUTOMATED_PASS,Trạng thái chuyển UNPAID -> PAID; QR biến mất,Bác sĩ lock; thu ngân pay; BN xem
+TC-UC08-001,UC08,PATIENT,Positive,Badge số chưa đọc,P1,API+UI,tests/api/test_uc04_08_patient_portal.py,AUTOMATED_PASS,Badge = số isRead=false (vd 3),Đăng nhập
+TC-UC08-002,UC08,PATIENT,Positive,Danh sách thông báo theo loại,P1,API+UI,tests/api/test_uc04_08_patient_portal.py,AUTOMATED_PASS,"Hiển thị APPOINTMENT_REMINDER, QUEUE_UPDATE, LAB_RESULTS_READY, BILL_CREATED đúng nội dung",Click chuông
+TC-UC08-003,UC08,PATIENT,Positive,Đánh dấu một thông báo đã đọc,P1,API+UI,tests/api/test_patient_extended_cases.py,AUTOMATED_PASS,PATCH read 200; isRead=true; badge giảm 1 ngay,Click 1 thông báo
+TC-UC08-004,UC08,PATIENT,Positive,Đánh dấu tất cả đã đọc,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Badge về 0; tất cả isRead=true,Bấm mark-all-read
+TC-UC08-005,UC08,PATIENT,Positive,Thông báo sinh tự động theo sự kiện,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Mỗi sự kiện sinh đúng loại thông báo cho BN,"Đặt lịch, cấp số, có kết quả CLS, tạo hóa đơn"
+TC-UC08-006,UC08,PATIENT,Negative,Đọc thông báo đã đọc,P2,API,,NOT_EXPLICITLY_MAPPED,Idempotent; badge không âm,PATCH read lần 2
+TC-UC08-007,UC08,PATIENT,Negative,Đánh dấu id không tồn tại,P2,API,,NOT_EXPLICITLY_MAPPED,404,PATCH /notifications/{id lạ}/read
+TC-UC08-008,UC08,PATIENT,Negative,mark-all-read khi không có tin,P3,API,,NOT_EXPLICITLY_MAPPED,200; không lỗi,Gọi khi 0 tin
+TC-UC08-009,UC08,PATIENT,Boundary,Badge lớn,P3,API,,NOT_EXPLICITLY_MAPPED,Hiển thị 99+ (nếu thiết kế) hoặc đúng số,Có 100+ chưa đọc
+TC-UC08-010,UC08,PATIENT,Boundary,Danh sách dài/phân trang,P3,API,,NOT_EXPLICITLY_MAPPED,Phân trang/lazy load đúng thứ tự mới nhất,200 thông báo
+TC-UC08-011,UC08,PATIENT,Security,IDOR thông báo,P1,API,tests/api/test_patient_extended_cases.py,AUTOMATED_PASS,403/404; unread-count?userId=B bị chặn,A đọc thông báo của B bằng id/userId
+TC-UC08-012,UC08,PATIENT,Security,XSS trong nội dung thông báo,P2,API,,NOT_EXPLICITLY_MAPPED,Được escape,Thông báo chứa thẻ script
+TC-UC08-013,UC08,PATIENT,Authorize,Chưa đăng nhập,P1,API,,NOT_EXPLICITLY_MAPPED,401,Gọi API
+TC-UC08-014,UC08,PATIENT,Function,Thông báo thời gian thực,P2,API+DB,,NOT_EXPLICITLY_MAPPED,Badge cập nhật trong thời gian polling/SSE,Sự kiện phát sinh khi BN đang mở app
+TC-UC08-015,UC08,PATIENT,UI,Hiển thị thông báo chưa đọc,P3,UI,,NOT_EXPLICITLY_MAPPED,Chưa đọc nổi bật; đã đọc mờ,Quan sát in đậm/chấm đỏ
+TC-UC08-016,UC08,PATIENT,Navigation,Click thông báo điều hướng,P2,UI,,NOT_EXPLICITLY_MAPPED,"Chuyển đến lịch hẹn, hàng đợi, hồ sơ, hóa đơn tương ứng",Click từng loại
+TC-UC08-017,UC08,PATIENT,E2E,Sự kiện -> thông báo -> đọc,P1,UI+API+DB,,NOT_EXPLICITLY_MAPPED,Luồng đúng,Bác sĩ khóa EMR; BN nhận BILL_CREATED; đọc; badge giảm
+TC-UC09-001,UC09,RECEPTIONIST,Positive,Tìm bệnh nhân cũ theo CCCD,P1,API+UI,tests/api/test_uc09_12_reception.py,AUTOMATED_PASS,"Hiển thị hồ sơ, patientCode, dị ứng, lịch hẹn trong ngày",Nhập CCCD đã có
+TC-UC09-002,UC09,RECEPTIONIST,Positive,Tìm bệnh nhân cũ theo SĐT,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Trả đúng hồ sơ,Nhập SĐT
+TC-UC09-003,UC09,RECEPTIONIST,Positive,Tạo hồ sơ bệnh nhân mới,P1,API+UI,tests/api/test_uc09_12_reception.py,AUTOMATED_PASS,201; patientCode BN-yyyyMMdd-xxxx; document patients được tạo,"Tạo mới đầy đủ họ tên, ngày sinh, giới tính, CCCD, SĐT, địa chỉ, tiền sử"
+TC-UC09-004,UC09,RECEPTIONIST,Positive,Cấp số thông thường,P1,API+UI,tests/api/test_uc09_12_reception.py,AUTOMATED_PASS,"Redis INCR counter:ticket:A:{yyyyMMdd}; queue_tickets có ticketNumber A-015, status=WAITING, priority=NORMAL","Chọn khoa Nội, Phòng 101; Xác nhận tiếp nhận và cấp số"
+TC-UC09-005,UC09,RECEPTIONIST,Positive,In phiếu K80,P2,API+UI,,NOT_EXPLICITLY_MAPPED,"Có tên phòng khám, mã BN, họ tên, STT, buồng khám, số người đang đợi",GET /tickets/{id}/print
+TC-UC09-006,UC09,RECEPTIONIST,Positive,Cấp số ưu tiên EMERGENCY,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Tiền tố ưu tiên C-xxx; lên đầu hàng đợi,Chọn priority EMERGENCY
+TC-UC09-007,UC09,RECEPTIONIST,Negative,Tìm không thấy,P2,API,,NOT_EXPLICITLY_MAPPED,Thông báo không tìm thấy và gợi ý Tạo hồ sơ mới,Nhập CCCD không tồn tại
+TC-UC09-008,UC09,RECEPTIONIST,Negative,Tạo hồ sơ trùng CCCD/SĐT,P1,API,,NOT_EXPLICITLY_MAPPED,Báo trùng (unique index); không tạo,Tạo mới với CCCD/SĐT đã có
+TC-UC09-009,UC09,RECEPTIONIST,Negative,Cấp số khi chưa chọn buồng/khoa,P1,API,,NOT_EXPLICITLY_MAPPED,"Báo lỗi, không tạo vé",Bấm cấp số thiếu lựa chọn
+TC-UC09-010,UC09,RECEPTIONIST,Negative,Cấp số khi bác sĩ/buồng không có ca,P2,API,,NOT_EXPLICITLY_MAPPED,Từ chối hoặc cảnh báo,Chọn buồng không có lịch trực
+TC-UC09-011,UC09,RECEPTIONIST,Negative,Tiếp nhận BN đã có vé WAITING,P2,API,,NOT_EXPLICITLY_MAPPED,Cảnh báo trùng vé; không cấp trùng (theo quy tắc),Cấp số lần 2 cho cùng BN cùng khoa
+TC-UC09-012,UC09,RECEPTIONIST,Validation,CCCD/SĐT sai định dạng khi tạo mới,P1,UI+API,,NOT_EXPLICITLY_MAPPED,Báo lỗi định dạng,"CCCD 11 số, SĐT 9 số"
+TC-UC09-013,UC09,RECEPTIONIST,Validation,Trường bắt buộc,P1,UI+API,,NOT_EXPLICITLY_MAPPED,Báo lỗi Required,Bỏ trống họ tên/ngày sinh/giới tính
+TC-UC09-014,UC09,RECEPTIONIST,Boundary,Số thứ tự vượt 99 và 999,P2,API,,NOT_EXPLICITLY_MAPPED,"Định dạng STT tiếp tục đúng, không đảo thứ tự","Cấp tới A-099, A-100, A-999"
+TC-UC09-015,UC09,RECEPTIONIST,Boundary,Reset bộ đếm qua ngày,P1,API,,NOT_EXPLICITLY_MAPPED,"Key counter theo ngày mới, STT bắt đầu lại từ 001",Cấp số lúc 23:59 và 00:01
+TC-UC09-016,UC09,RECEPTIONIST,Boundary,Từ khóa tìm 1 ký tự/rất dài,P3,API,,NOT_EXPLICITLY_MAPPED,"Xử lý an toàn, không 500",Tìm 'a' và chuỗi 500 ký tự
+TC-UC09-017,UC09,RECEPTIONIST,Security,XSS/Injection trong ô tìm kiếm,P1,API,,NOT_EXPLICITLY_MAPPED,Escape/từ chối; không lộ toàn bộ bệnh nhân,"Nhập <script> và {""$ne"":null}"
+TC-UC09-018,UC09,RECEPTIONIST,Authorize,Patient/Doctor gọi API check-in,P1,API,,NOT_EXPLICITLY_MAPPED,403,Token ROLE_PATIENT và ROLE_DOCTOR gọi POST /reception/checkin
+TC-UC09-019,UC09,RECEPTIONIST,Authorize,Lễ tân truy cập trang admin,P1,API,tests/api/test_uc09_12_reception.py,AUTOMATED_PASS,FE RoleGuard chặn; API 403,Mở /admin/users
+TC-UC09-020,UC09,RECEPTIONIST,Function,Cấp số đồng thời 5 máy,P1,API+DB,tests/api/test_concurrency.py,AUTOMATED_PASS,Không bao giờ có 2 vé cùng ticketNumber; STT liên tục,"5 request check-in song song cùng khoa, 100 vòng"
+TC-UC09-021,UC09,RECEPTIONIST,Function,Redis và Mongo nhất quán,P2,API+DB,,NOT_EXPLICITLY_MAPPED,Khớp; nếu Mongo lỗi sau khi INCR có xử lý nhất quán,Sau cấp số so counter với vé lớn nhất
+TC-UC09-022,UC09,RECEPTIONIST,Function,Tạo thông báo QUEUE_UPDATE,P3,API+DB,,NOT_EXPLICITLY_MAPPED,BN nhận thông báo,Cấp số
+TC-UC09-023,UC09,RECEPTIONIST,UI,Gợi ý tìm kiếm và trạng thái nút,P3,UI,tests/e2e/specs/02_reception_queue_lcd.spec.ts,AUTOMATED_PASS,Không gửi request mỗi ký tự; nút disable khi gửi,"Quan sát debounce, loading"
+TC-UC09-024,UC09,RECEPTIONIST,UI,Nhấp đúp nút Cấp số,P1,UI,,NOT_EXPLICITLY_MAPPED,Chỉ 1 vé được tạo,Double click nhanh
+TC-UC09-025,UC09,RECEPTIONIST,Navigation,Từ kết quả tìm đến hồ sơ UC12,P3,UI,,NOT_EXPLICITLY_MAPPED,Mở đúng chi tiết,Click hồ sơ
+TC-UC09-026,UC09,RECEPTIONIST,E2E,BN mới -> Tạo hồ sơ -> Cấp số -> In phiếu -> BN theo dõi,P1,UI+API+DB,,NOT_EXPLICITLY_MAPPED,"Dữ liệu khớp ở Mongo, Redis, UI BN",Thực hiện UC09 và UC04
+TC-UC09-027,UC09,RECEPTIONIST,E2E,BN có lịch hẹn -> Check-in (UC10) -> Cấp số,P1,UI+API+DB,,NOT_EXPLICITLY_MAPPED,Vé vào đúng buồng bác sĩ đã hẹn,Xem UC10
+TC-UC10-001,UC10,RECEPTIONIST,Positive,Xem lịch hẹn theo ngày,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Đúng danh sách của phòng khám,Lọc ngày hôm nay
+TC-UC10-002,UC10,RECEPTIONIST,Positive,Lọc theo bác sĩ và trạng thái,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Kết quả đúng giao của các điều kiện,Kết hợp doctorId + status
+TC-UC10-003,UC10,RECEPTIONIST,Positive,Check-in theo appointmentCode,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Status=CHECKED_IN; tạo vé ưu tiên đúng buồng bác sĩ; thông báo,Nhập mã LH-...; Xác nhận Check-in
+TC-UC10-004,UC10,RECEPTIONIST,Positive,Dời lịch hộ qua điện thoại,P2,API+UI,,NOT_EXPLICITLY_MAPPED,Cập nhật + rescheduleHistory + audit ghi tên lễ tân,Lễ tân dời lịch
+TC-UC10-005,UC10,RECEPTIONIST,Positive,Hủy lịch hộ,P2,API+UI,,NOT_EXPLICITLY_MAPPED,CANCELLED + audit actor lễ tân,Lễ tân hủy
+TC-UC10-006,UC10,RECEPTIONIST,Negative,Check-in sai ngày hẹn,P1,API,,NOT_EXPLICITLY_MAPPED,Cảnh báo không thể check-in trước ngày hẹn,Check-in lịch ngày mai
+TC-UC10-007,UC10,RECEPTIONIST,Negative,Check-in lần thứ 2,P1,API,,NOT_EXPLICITLY_MAPPED,Từ chối; không cấp số mới,Check-in lịch đã CHECKED_IN
+TC-UC10-008,UC10,RECEPTIONIST,Negative,Check-in lịch đã CANCELLED,P1,API,,NOT_EXPLICITLY_MAPPED,400,Check-in lịch đã hủy
+TC-UC10-009,UC10,RECEPTIONIST,Negative,Mã hẹn không tồn tại,P2,API,,NOT_EXPLICITLY_MAPPED,Báo không tìm thấy,Nhập mã sai
+TC-UC10-010,UC10,RECEPTIONIST,Boundary,Check-in sớm/muộn so với giờ hẹn,P2,API,,NOT_EXPLICITLY_MAPPED,Theo quy tắc (xác nhận); ghi nhận đúng,"Check-in sớm 1h, trễ 1h"
+TC-UC10-011,UC10,RECEPTIONIST,Boundary,Lọc khoảng ngày lớn/không có dữ liệu,P3,API,,NOT_EXPLICITLY_MAPPED,Hiệu năng ổn; rỗng hiển thị đúng,Lọc 1 năm; ngày không có lịch
+TC-UC10-012,UC10,RECEPTIONIST,Security,Injection trong bộ lọc,P2,API,,NOT_EXPLICITLY_MAPPED,400; không lỗi,"status = {""$ne"":null}"
+TC-UC10-013,UC10,RECEPTIONIST,Authorize,Patient/Doctor gọi check-in,P1,API,,NOT_EXPLICITLY_MAPPED,403,Token khác ROLE_RECEPTIONIST
+TC-UC10-014,UC10,RECEPTIONIST,Function,Check-in đồng thời,P1,API+DB,,NOT_EXPLICITLY_MAPPED,Chỉ 1 thành công; chỉ 1 vé,2 lễ tân check-in cùng lịch song song
+TC-UC10-015,UC10,RECEPTIONIST,Function,Audit ghi đúng actor,P2,API+DB,,NOT_EXPLICITLY_MAPPED,"Có actor, thời gian, hành vi",Kiểm tra audit sau hủy/dời
+TC-UC10-016,UC10,RECEPTIONIST,UI,"Màu trạng thái, nút theo trạng thái",P2,UI,,NOT_EXPLICITLY_MAPPED,Check-in chỉ bật ở CONFIRMED/đúng ngày,Quan sát
+TC-UC10-017,UC10,RECEPTIONIST,Bulk,Lọc và phân trang số lượng lớn,P3,API,,NOT_EXPLICITLY_MAPPED,"Phân trang đúng, tổng số đúng",1000 lịch/ngày
+TC-UC10-018,UC10,RECEPTIONIST,Navigation,Từ lịch sang hàng đợi,P3,UI,,NOT_EXPLICITLY_MAPPED,Thấy vé mới,Sau check-in mở /reception/queue
+TC-UC10-019,UC10,RECEPTIONIST,E2E,Đặt online -> Check-in -> Khám,P1,UI+API+DB,,NOT_EXPLICITLY_MAPPED,"Vé đúng giờ hẹn, vào đúng buồng, lịch chuyển COMPLETED khi xong",UC02 -> UC10 -> UC14
+TC-UC11-001,UC11,RECEPTIONIST,Positive,Dashboard hàng đợi,P1,API+UI,tests/api/test_uc09_12_reception.py;tests/e2e/specs/02_reception_queue_lcd.spec.ts,AUTOMATED_PASS,Số chờ theo từng khoa và thời gian chờ trung bình đúng,Mở /reception/queue
+TC-UC11-002,UC11,RECEPTIONIST,Positive,Ưu tiên ca đặc biệt,P1,API+UI,tests/api/test_uc09_12_reception.py,AUTOMATED_PASS,priority=HIGH/EMERGENCY; vé nhảy lên vị trí gọi kế tiếp ở buồng bác sĩ,Chọn vé; Đưa lên đầu hàng
+TC-UC11-003,UC11,RECEPTIONIST,Positive,Màn hình LCD,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Cột trái buồng + số đang khám; cột phải 3 số tiếp theo; polling 3s,Mở /reception/queue-board
+TC-UC11-004,UC11,RECEPTIONIST,Positive,Âm thanh khi có số mới,P3,API+UI,,NOT_EXPLICITLY_MAPPED,Ding-dong và nhấp nháy,Bác sĩ gọi số
+TC-UC11-005,UC11,RECEPTIONIST,Negative,Promote vé đã COMPLETED/CALLING,P1,API,,NOT_EXPLICITLY_MAPPED,400,Gọi promote vé không ở WAITING
+TC-UC11-006,UC11,RECEPTIONIST,Negative,Promote id không tồn tại,P2,API,,NOT_EXPLICITLY_MAPPED,404,POST /queue/{id lạ}/promote
+TC-UC11-007,UC11,RECEPTIONIST,Negative,LCD khi không có BN,P1,API,,NOT_EXPLICITLY_MAPPED,"Màn hình chờ thân thiện, không lỗi console",Hàng đợi rỗng
+TC-UC11-008,UC11,RECEPTIONIST,Boundary,Hơn 3 số tiếp theo,P2,API,,NOT_EXPLICITLY_MAPPED,LCD chỉ hiển thị đúng 3,Có 10 vé WAITING
+TC-UC11-009,UC11,RECEPTIONIST,Boundary,Nhiều ca ưu tiên liên tiếp,P2,API,,NOT_EXPLICITLY_MAPPED,Thứ tự theo priority rồi thời gian; ổn định,Promote 3 vé
+TC-UC11-010,UC11,RECEPTIONIST,Boundary,Thời gian chờ trung bình khi 0 vé,P3,API,,NOT_EXPLICITLY_MAPPED,"Hiển thị 0/--, không NaN",Không có dữ liệu
+TC-UC11-011,UC11,RECEPTIONIST,Security,Truy cập LCD công cộng,P1,API,,NOT_EXPLICITLY_MAPPED,"Theo thiết kế; không lộ PII (họ tên, CCCD)",Gọi /queue/board không token
+TC-UC11-012,UC11,RECEPTIONIST,Authorize,Patient/Doctor promote vé,P1,API,,NOT_EXPLICITLY_MAPPED,403,Token khác lễ tân
+TC-UC11-013,UC11,RECEPTIONIST,Function,Promote đồng bộ với bác sĩ,P1,API+DB,,NOT_EXPLICITLY_MAPPED,Vé lên đầu ngay,Promote; kiểm tra UI bác sĩ
+TC-UC11-014,UC11,RECEPTIONIST,Function,Số liệu khớp Mongo,P1,API+DB,,NOT_EXPLICITLY_MAPPED,Khớp,So dashboard với queue_tickets
+TC-UC11-015,UC11,RECEPTIONIST,UI,Full screen không vỡ layout,P3,UI,,NOT_EXPLICITLY_MAPPED,"Hiển thị rõ, không cuộn",Độ phân giải 1920x1080 và 4K
+TC-UC11-016,UC11,RECEPTIONIST,Bulk,Số lượng vé lớn,P3,API,,NOT_EXPLICITLY_MAPPED,Dashboard và LCD vẫn phản hồi <1s,1000 vé trong ngày
+TC-UC11-017,UC11,RECEPTIONIST,Navigation,Điều hướng giữa queue và queue-board,P3,UI,,NOT_EXPLICITLY_MAPPED,Polling dừng/chạy đúng,Chuyển trang
+TC-UC11-018,UC11,RECEPTIONIST,E2E,Promote -> Bác sĩ gọi -> LCD -> BN theo dõi,P1,UI+API+DB,,NOT_EXPLICITLY_MAPPED,Thống nhất ở mọi màn hình,"UC11, UC14, UC04"
+TC-UC12-001,UC12,RECEPTIONIST,Positive,Tìm theo họ tên (text index),P1,API+UI,tests/api/test_uc09_12_reception.py,AUTOMATED_PASS,Trả hồ sơ phù hợp,Nhập 'Nguyen Van A'
+TC-UC12-002,UC12,RECEPTIONIST,Positive,"Tìm theo SĐT, CCCD, mã BN",P1,API+UI,tests/api/test_uc09_12_reception.py,AUTOMATED_PASS,Đúng hồ sơ,Tìm lần lượt
+TC-UC12-003,UC12,RECEPTIONIST,Positive,"Cập nhật BHYT, địa chỉ, người bảo hộ, nhóm máu",P1,API+UI,,NOT_EXPLICITLY_MAPPED,200; Mongo cập nhật; hiển thị lại đúng,Sửa và Lưu
+TC-UC12-004,UC12,RECEPTIONIST,Positive,Cập nhật dị ứng thuốc,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Lưu; bác sĩ kê thuốc chứa Penicillin nhận cảnh báo đỏ (UC18),Thêm Penicillin
+TC-UC12-005,UC12,RECEPTIONIST,Negative,Đổi CCCD trùng người khác,P1,API,,NOT_EXPLICITLY_MAPPED,Lỗi unique index; không đổi,Sửa CCCD thành của BN khác
+TC-UC12-006,UC12,RECEPTIONIST,Negative,Cập nhật hồ sơ không tồn tại,P2,API,,NOT_EXPLICITLY_MAPPED,404,PUT /patients/{id lạ}
+TC-UC12-007,UC12,RECEPTIONIST,Negative,Tìm với từ khóa không có kết quả,P3,API,,NOT_EXPLICITLY_MAPPED,Hiển thị rỗng,Nhập chuỗi lạ
+TC-UC12-008,UC12,RECEPTIONIST,Validation,BHYT sai định dạng,P2,UI+API,,NOT_EXPLICITLY_MAPPED,Báo lỗi định dạng,Nhập thẻ BHYT sai
+TC-UC12-009,UC12,RECEPTIONIST,Validation,Nhóm máu ngoài danh sách,P3,UI+API,,NOT_EXPLICITLY_MAPPED,Từ chối,Nhập 'Z'
+TC-UC12-010,UC12,RECEPTIONIST,Validation,Bỏ trống trường bắt buộc,P1,UI+API,,NOT_EXPLICITLY_MAPPED,Báo lỗi,Xóa họ tên
+TC-UC12-011,UC12,RECEPTIONIST,Boundary,Họ tên có dấu/ký tự đặc biệt/độ dài,P2,API,,NOT_EXPLICITLY_MAPPED,Lưu và tìm kiếm đúng,"Tên có dấu, dấu nháy ('), độ dài tối đa"
+TC-UC12-012,UC12,RECEPTIONIST,Boundary,Tìm kiếm không dấu,P3,API,,NOT_EXPLICITLY_MAPPED,Theo thiết kế (xác nhận),Tìm 'Nguyen' cho 'Nguyễn'
+TC-UC12-013,UC12,RECEPTIONIST,Security,XSS/Injection,P1,API,,NOT_EXPLICITLY_MAPPED,Escape; không lỗi,Nhập script vào địa chỉ; Injection vào query
+TC-UC12-014,UC12,RECEPTIONIST,Security,Mass assignment,P2,API,,NOT_EXPLICITLY_MAPPED,Bị bỏ qua,PUT thêm trường patientCode/role
+TC-UC12-015,UC12,RECEPTIONIST,Authorize,Patient/Doctor gọi PUT /patients,P1,API,,NOT_EXPLICITLY_MAPPED,403 (Doctor chỉ đọc nếu theo thiết kế),403
+TC-UC12-016,UC12,RECEPTIONIST,Function,Ghi đè đồng thời,P2,API+DB,,NOT_EXPLICITLY_MAPPED,Có kiểm soát (version/last-write) và không mất dị ứng,2 lễ tân sửa cùng hồ sơ
+TC-UC12-017,UC12,RECEPTIONIST,Function,Ghi audit khi sửa dữ liệu nhạy cảm,P2,API+DB,,NOT_EXPLICITLY_MAPPED,Có audit log,Sửa dị ứng
+TC-UC12-018,UC12,RECEPTIONIST,UI,Form chi tiết,P3,UI,,NOT_EXPLICITLY_MAPPED,Đúng,"Quan sát validation inline, nút Lưu disable khi không thay đổi"
+TC-UC12-019,UC12,RECEPTIONIST,Bulk,Phân trang/sắp xếp 10.000 bệnh nhân,P3,API,,NOT_EXPLICITLY_MAPPED,"Phản hồi nhanh, đúng số lượng",Tìm và sắp xếp
+TC-UC12-020,UC12,RECEPTIONIST,Navigation,Từ danh sách tới chi tiết và quay lại,P3,UI,,NOT_EXPLICITLY_MAPPED,Giữ trạng thái tìm kiếm,Giữ từ khóa tìm
+TC-UC12-021,UC12,RECEPTIONIST,E2E,Cập nhật dị ứng -> Bác sĩ kê thuốc -> cảnh báo,P1,UI+API+DB,,NOT_EXPLICITLY_MAPPED,Cảnh báo ALLERGY_WARNING xuất hiện,UC12 -> UC18
+TC-UC13-001,UC13,RECEPTIONIST,Positive,Hóa đơn tự sinh khi khóa EMR,P1,API+UI,tests/api/test_uc13_billing_reports.py,AUTOMATED_PASS,"Mongo bills mới UNPAID, HD-yyyyMMdd-xxxx, đầu danh sách thu ngân",Bác sĩ khóa EMR
+TC-UC13-002,UC13,RECEPTIONIST,Positive,Thu tiền mặt - tính tiền thừa,P1,API+UI,,NOT_EXPLICITLY_MAPPED,"Tiền thối đúng; status=PAID; paidAt, hình thức CASH",Nhập số tiền nhận ≥ tổng; Xác nhận
+TC-UC13-003,UC13,RECEPTIONIST,Positive,Tạo VietQR động,P1,API+UI,tests/api/test_uc13_billing_reports.py,AUTOMATED_PASS,QR NAPAS 247 đúng số tiền và nội dung billCode,POST /vietqr
+TC-UC13-004,UC13,RECEPTIONIST,Positive,Xác nhận VietQR,P1,API+UI,tests/api/test_uc13_billing_reports.py,AUTOMATED_PASS,status=PAID; hình thức QR,POST /confirm-vietqr
+TC-UC13-005,UC13,RECEPTIONIST,Positive,Trừ kho nguyên tử,P1,API+UI,tests/api/test_uc13_billing_reports.py,AUTOMATED_PASS,pharmacy_drugs.stockQuantity giảm đúng 20 ($inc),Thanh toán đơn 20 viên Paracetamol
+TC-UC13-006,UC13,RECEPTIONIST,Positive,Ghi audit Cassandra,P1,API+UI,tests/api/test_uc13_billing_reports.py,AUTOMATED_PASS,LOGGED BATCH ghi vào 3 bảng audit_logs_by_*,Sau thanh toán
+TC-UC13-007,UC13,RECEPTIONIST,Positive,Xuất sổ thu ngân Excel,P1,API+UI,,NOT_EXPLICITLY_MAPPED,"File .xlsx có danh sách, phân loại tiền mặt/QR, tổng doanh thu đúng",GET export-excel
+TC-UC13-008,UC13,RECEPTIONIST,Positive,In phiếu thu,P3,API+UI,tests/api/test_uc13_billing_reports.py,AUTOMATED_PASS,In đúng thông tin,Sau PAID
+TC-UC13-009,UC13,RECEPTIONIST,Negative,Thanh toán lại hóa đơn PAID,P1,API,tests/api/test_uc13_billing_reports.py,AUTOMATED_PASS,400; không trừ kho lần 2,pay-cash lần 2
+TC-UC13-010,UC13,RECEPTIONIST,Negative,Tiền khách đưa thiếu,P1,API,,NOT_EXPLICITLY_MAPPED,Từ chối; không PAID,Nhập số tiền < tổng
+TC-UC13-011,UC13,RECEPTIONIST,Negative,Tồn kho không đủ khi thanh toán,P1,API,,NOT_EXPLICITLY_MAPPED,"Từ chối, kho không âm, hóa đơn vẫn UNPAID (hoặc theo quy tắc)","Đơn 20 viên, tồn 15"
+TC-UC13-012,UC13,RECEPTIONIST,Negative,Xác nhận VietQR cho hóa đơn chưa tạo QR/đã PAID,P2,API,,NOT_EXPLICITLY_MAPPED,400,confirm-vietqr
+TC-UC13-013,UC13,RECEPTIONIST,Negative,Hóa đơn không tồn tại,P2,API,,NOT_EXPLICITLY_MAPPED,404,pay-cash id lạ
+TC-UC13-014,UC13,RECEPTIONIST,Validation,"Số tiền nhận âm, 0, chữ, nhiều số thập phân",P1,UI+API,,NOT_EXPLICITLY_MAPPED,Bị từ chối,Nhập các giá trị
+TC-UC13-015,UC13,RECEPTIONIST,Boundary,Số tiền bằng đúng tổng và hơn 1 đồng,P1,API,,NOT_EXPLICITLY_MAPPED,Thối 0 và 1 đồng,"Nhập = tổng, tổng+1"
+TC-UC13-016,UC13,RECEPTIONIST,Boundary,Tồn kho bằng đúng số lượng cần,P1,API,,NOT_EXPLICITLY_MAPPED,"Thành công, tồn về 0","Tồn = 20, cần 20"
+TC-UC13-017,UC13,RECEPTIONIST,Boundary,Hóa đơn 0 đồng,P3,API,,NOT_EXPLICITLY_MAPPED,Xử lý thu 0 đ theo quy tắc,Tổng = 0
+TC-UC13-018,UC13,RECEPTIONIST,Security,Sửa totalAmount qua body,P1,API,tests/api/test_uc13_billing_reports.py,AUTOMATED_PASS,Server dùng số tiền DB,pay-cash kèm amount khác
+TC-UC13-019,UC13,RECEPTIONIST,Security,Gọi API không quyền,P1,API,,NOT_EXPLICITLY_MAPPED,403,Token PATIENT/DOCTOR gọi pay-cash
+TC-UC13-020,UC13,RECEPTIONIST,Function,Race condition trừ kho,P1,API+DB,,NOT_EXPLICITLY_MAPPED,"Tồn không âm, tổng giảm đúng",10 giao dịch song song cùng thuốc
+TC-UC13-021,UC13,RECEPTIONIST,Function,Thanh toán đồng thời cùng hóa đơn,P1,API+DB,,NOT_EXPLICITLY_MAPPED,Chỉ 1 thành công; kho trừ 1 lần,2 thu ngân bấm cùng lúc
+TC-UC13-022,UC13,RECEPTIONIST,Function,Decimal128 chính xác,P1,API+DB,,NOT_EXPLICITLY_MAPPED,Tổng đúng tuyệt đối,Hóa đơn có số lẻ 0.1+0.2
+TC-UC13-023,UC13,RECEPTIONIST,Function,Giá lịch sử giữ nguyên,P1,API+DB,,NOT_EXPLICITLY_MAPPED,Hóa đơn cũ không đổi,Admin đổi giá dịch vụ (UC22)
+TC-UC13-024,UC13,RECEPTIONIST,UI,Màn hình phụ hiển thị QR,P3,UI,,NOT_EXPLICITLY_MAPPED,"QR rõ, số tiền, tên",Hiển thị QR hướng BN
+TC-UC13-025,UC13,RECEPTIONIST,Bulk,Xuất Excel dữ liệu lớn,P2,API,,NOT_EXPLICITLY_MAPPED,"File tạo thành công, không timeout",5000 hóa đơn
+TC-UC13-026,UC13,RECEPTIONIST,Bulk,Tải file Excel,P2,API,,NOT_EXPLICITLY_MAPPED,"Tiêu đề cột, định dạng số tiền, tổng đúng",Mở file
+TC-UC13-027,UC13,RECEPTIONIST,Navigation,Từ hóa đơn sang bệnh án,P3,UI,,NOT_EXPLICITLY_MAPPED,Mở đúng,Click
+TC-UC13-028,UC13,RECEPTIONIST,E2E,Khóa EMR -> Thu tiền -> Kho giảm -> Audit -> BN thấy PAID,P1,UI+API+DB,tests/e2e/specs/04_billing_vietqr_excel.spec.ts,AUTOMATED_PASS,Mọi thành phần nhất quán,"UC15, UC13, UC21, UC07"
+TC-UC14-001,UC14,DOCTOR,Positive,Hiển thị hàng đợi buồng,P1,API+UI,tests/api/test_uc14_18_doctor_emr.py,AUTOMATED_PASS,"Chỉ vé buồng của bác sĩ, sắp theo priority rồi thời gian cấp số",Mở /doctor/consultation
+TC-UC14-002,UC14,DOCTOR,Positive,Gọi số tiếp theo,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Vé WAITING đầu tiên -> CALLING; LCD cập nhật; BN nhận thông báo,Bấm Gọi số tiếp theo
+TC-UC14-003,UC14,DOCTOR,Positive,Bắt đầu khám,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Trạng thái đúng,Chuyển CALLING -> IN_CONSULTATION
+TC-UC14-004,UC14,DOCTOR,Positive,Chuyển WAITING_RESULTS,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Vé WAITING_RESULTS,Chỉ định CLS
+TC-UC14-005,UC14,DOCTOR,Positive,RESULTS_READY ưu tiên,P1,API+UI,,NOT_EXPLICITLY_MAPPED,"Vé -> RESULTS_READY, nổi bật, được gọi lại ngay sau ca hiện tại",Phòng XN trả kết quả
+TC-UC14-006,UC14,DOCTOR,Positive,Hoàn tất ca,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Vé COMPLETED,Khóa EMR
+TC-UC14-007,UC14,DOCTOR,Negative,Gọi số khi hàng đợi rỗng,P1,API,,NOT_EXPLICITLY_MAPPED,Thông báo phù hợp; không crash,Bấm Gọi số
+TC-UC14-008,UC14,DOCTOR,Negative,Gọi số khi đang có ca IN_CONSULTATION,P2,API,,NOT_EXPLICITLY_MAPPED,Cảnh báo/xử lý theo quy tắc,Bấm Gọi tiếp
+TC-UC14-009,UC14,DOCTOR,Negative,Chuyển trạng thái sai thứ tự,P1,API,,NOT_EXPLICITLY_MAPPED,400,Từ WAITING sang COMPLETED
+TC-UC14-010,UC14,DOCTOR,Boundary,Chỉ còn 1 vé,P2,API,,NOT_EXPLICITLY_MAPPED,Vé cuối được gọi; lần sau báo rỗng,Gọi số
+TC-UC14-011,UC14,DOCTOR,Boundary,Nhiều RESULTS_READY và EMERGENCY,P2,API,,NOT_EXPLICITLY_MAPPED,Thứ tự ưu tiên đúng quy tắc,Cùng tồn tại
+TC-UC14-012,UC14,DOCTOR,Security,Gọi số cho buồng khác,P1,API,,NOT_EXPLICITLY_MAPPED,403,doctorId/roomName của bác sĩ khác
+TC-UC14-013,UC14,DOCTOR,Authorize,Receptionist/Patient gọi call-next,P1,API,,NOT_EXPLICITLY_MAPPED,403,Token khác DOCTOR
+TC-UC14-014,UC14,DOCTOR,Function,2 bác sĩ cùng buồng gọi cùng lúc,P1,API+DB,,NOT_EXPLICITLY_MAPPED,Mỗi vé chỉ gọi 1 lần,Gọi song song
+TC-UC14-015,UC14,DOCTOR,Function,Gọi số tạo đồng bộ ở 3 nơi,P1,API+DB,,NOT_EXPLICITLY_MAPPED,"Màn hình BN, LCD, lễ tân cập nhật",Gọi số
+TC-UC14-016,UC14,DOCTOR,UI,Nổi bật RESULTS_READY và màu trạng thái,P3,UI,,NOT_EXPLICITLY_MAPPED,Đúng,Quan sát
+TC-UC14-017,UC14,DOCTOR,Navigation,Từ vé sang bệnh án UC15,P2,UI,,NOT_EXPLICITLY_MAPPED,Mở EMR đúng BN,Click BN
+TC-UC14-018,UC14,DOCTOR,E2E,Gọi số -> Khám -> CLS -> Gọi lại -> Hoàn tất,P1,UI+API+DB,tests/e2e/specs/03_doctor_emr_ddi.spec.ts,AUTOMATED_PASS,Trạng thái vé đúng mọi bước,"UC14, UC16, UC17, UC15"
+TC-UC15-001,UC15,DOCTOR,Positive,Khởi tạo EMR,P1,API+UI,tests/api/test_uc14_18_doctor_emr.py,AUTOMATED_PASS,medical_records isLocked=false,Bắt đầu khám
+TC-UC15-002,UC15,DOCTOR,Positive,Nhập lý do khám và triệu chứng,P1,API+UI,,NOT_EXPLICITLY_MAPPED,"chiefComplaint, clinicalSymptoms lưu đúng",Lưu
+TC-UC15-003,UC15,DOCTOR,Positive,Lưu sinh hiệu dual-write,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Mongo snapshot + Cassandra patient_vital_signs có bản ghi cùng giá trị,POST vital-signs đủ chỉ số
+TC-UC15-004,UC15,DOCTOR,Positive,Tự tính BMI,P1,API+UI,tests/api/test_uc14_18_doctor_emr.py,AUTOMATED_PASS,BMI = 22.5,"Nhập cao 170cm, nặng 65kg"
+TC-UC15-005,UC15,DOCTOR,Positive,Chẩn đoán ICD-10,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Gợi ý I10; gắn chẩn đoán chính/phụ,Gõ 'tăng huyết áp'
+TC-UC15-006,UC15,DOCTOR,Positive,Khóa bệnh án,P1,API+UI,tests/api/test_uc14_18_doctor_emr.py,AUTOMATED_PASS,"isLocked=true, lockedAt; sinh hóa đơn UNPAID; audit LOCK_EMR; UI chỉ đọc; vé COMPLETED",Bấm Hoàn tất và Khóa -> xác nhận
+TC-UC15-007,UC15,DOCTOR,Negative,Sửa EMR đã khóa qua API,P1,API,,NOT_EXPLICITLY_MAPPED,"400, không thay đổi",Postman sửa chẩn đoán/đơn thuốc/sinh hiệu
+TC-UC15-008,UC15,DOCTOR,Negative,Khóa lần 2,P1,API,,NOT_EXPLICITLY_MAPPED,"400/idempotent, không sinh hóa đơn trùng",PATCH lock lại
+TC-UC15-009,UC15,DOCTOR,Negative,Hủy hộp thoại xác nhận,P2,API,,NOT_EXPLICITLY_MAPPED,Không khóa,Bấm Hủy
+TC-UC15-010,UC15,DOCTOR,Negative,Khóa khi thiếu chẩn đoán,P2,API,,NOT_EXPLICITLY_MAPPED,Cảnh báo/từ chối theo quy tắc,Khóa không có chẩn đoán
+TC-UC15-011,UC15,DOCTOR,Validation,Sinh hiệu ngoài miền hợp lệ,P1,UI+API,,NOT_EXPLICITLY_MAPPED,Bị từ chối,"Mạch -5, SpO2 150, nhiệt độ 60, HA tâm thu < tâm trương"
+TC-UC15-012,UC15,DOCTOR,Validation,Kiểu dữ liệu sai,P1,UI+API,,NOT_EXPLICITLY_MAPPED,Báo lỗi,Chữ trong ô số
+TC-UC15-013,UC15,DOCTOR,Boundary,Biên SpO2 và nhiệt độ,P1,API,,NOT_EXPLICITLY_MAPPED,"Biên hợp lệ chấp nhận, ngoài biên bị từ chối (xác nhận ngưỡng)","SpO2 0/100/101, nhiệt độ 34/42/43"
+TC-UC15-014,UC15,DOCTOR,Boundary,Chiều cao/cân nặng = 0,P1,API,,NOT_EXPLICITLY_MAPPED,"Báo lỗi, không Infinity/NaN",BMI chia 0
+TC-UC15-015,UC15,DOCTOR,Boundary,Nhiều lần đo trong 1 ca,P2,API,,NOT_EXPLICITLY_MAPPED,Snapshot lấy theo quy tắc; Cassandra có 3 bản ghi append-only,Ghi 3 lần
+TC-UC15-016,UC15,DOCTOR,Security,IDOR EMR bác sĩ khác,P1,API,,NOT_EXPLICITLY_MAPPED,403 theo quy tắc,Bác sĩ B sửa EMR của ca bác sĩ A
+TC-UC15-017,UC15,DOCTOR,Security,XSS trong ghi chú,P1,API,,NOT_EXPLICITLY_MAPPED,Escape,Nhập script
+TC-UC15-018,UC15,DOCTOR,Authorize,Patient/Receptionist sửa EMR,P1,API,,NOT_EXPLICITLY_MAPPED,403,Gọi API
+TC-UC15-019,UC15,DOCTOR,Function,Dual-write lỗi một nửa,P1,API+DB,,NOT_EXPLICITLY_MAPPED,Có xử lý nhất quán/thông báo; không mất snapshot,Tắt Cassandra khi ghi
+TC-UC15-020,UC15,DOCTOR,Function,Khóa nguyên tử,P1,API+DB,,NOT_EXPLICITLY_MAPPED,Không có trạng thái nửa vời (khóa mà không có hóa đơn),Lỗi giữa chừng
+TC-UC15-021,UC15,DOCTOR,Function,Tìm ICD-10 không dấu và mã,P2,API+DB,,NOT_EXPLICITLY_MAPPED,Trả đúng,Gõ 'K29'
+TC-UC15-022,UC15,DOCTOR,UI,Chuyển read-only sau khóa,P2,UI,,NOT_EXPLICITLY_MAPPED,"Tất cả trường read-only, icon ổ khóa",Quan sát
+TC-UC15-023,UC15,DOCTOR,UI,Cảnh báo rời trang khi chưa lưu,P3,UI,,NOT_EXPLICITLY_MAPPED,Có cảnh báo,Đóng tab
+TC-UC15-024,UC15,DOCTOR,Navigation,Giữa các tab EMR,P3,UI,,NOT_EXPLICITLY_MAPPED,Dữ liệu không mất,Chuyển tab
+TC-UC15-025,UC15,DOCTOR,E2E,Khám đầy đủ đến khóa,P1,UI+API+DB,tests/e2e/specs/03_doctor_emr_ddi.spec.ts,AUTOMATED_PASS,"Một luồng thống nhất, BN xem được hồ sơ ở UC05",UC14 -> UC15 -> UC16 -> UC17 -> UC18 -> khóa -> UC13
+TC-UC16-001,UC16,DOCTOR,Positive,Chỉ định nhiều dịch vụ,P1,API+UI,,NOT_EXPLICITLY_MAPPED,"serviceOrders[] có serviceCode, serviceName, price, department, status=PENDING, notes","Chọn công thức máu, X-quang, siêu âm; Lưu chỉ định"
+TC-UC16-002,UC16,DOCTOR,Positive,Ghi chú cho kỹ thuật viên,P2,API+UI,,NOT_EXPLICITLY_MAPPED,Lưu đúng,Nhập ghi chú
+TC-UC16-003,UC16,DOCTOR,Positive,Vé chuyển WAITING_RESULTS,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Vé đổi trạng thái,Sau lưu
+TC-UC16-004,UC16,DOCTOR,Positive,Giá lấy từ danh mục tại thời điểm chỉ định,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Bằng giá hiện hành,So price
+TC-UC16-005,UC16,DOCTOR,Negative,Chỉ định khi EMR đã khóa,P1,API,,NOT_EXPLICITLY_MAPPED,400,Gọi API
+TC-UC16-006,UC16,DOCTOR,Negative,Chọn trùng dịch vụ,P1,API,,NOT_EXPLICITLY_MAPPED,Cảnh báo xác nhận,Chọn 2 lần cùng dịch vụ
+TC-UC16-007,UC16,DOCTOR,Negative,Dịch vụ INACTIVE,P1,API,,NOT_EXPLICITLY_MAPPED,Không tìm thấy/không chọn được,Chọn dịch vụ đã tắt
+TC-UC16-008,UC16,DOCTOR,Negative,Lưu chỉ định rỗng,P2,API,,NOT_EXPLICITLY_MAPPED,Báo lỗi,Bấm Lưu không chọn
+TC-UC16-009,UC16,DOCTOR,Boundary,Số lượng dịch vụ lớn,P3,API,,NOT_EXPLICITLY_MAPPED,Lưu đủ,Chọn 30 dịch vụ
+TC-UC16-010,UC16,DOCTOR,Boundary,Ghi chú dài tối đa,P3,API,,NOT_EXPLICITLY_MAPPED,Từ chối/cắt đúng quy tắc,Nhập vượt giới hạn
+TC-UC16-011,UC16,DOCTOR,Security,Sửa giá qua body,P1,API,,NOT_EXPLICITLY_MAPPED,"Bị bỏ qua, dùng giá DB",Gửi price khác
+TC-UC16-012,UC16,DOCTOR,Authorize,Receptionist/Patient chỉ định,P1,API,,NOT_EXPLICITLY_MAPPED,403,Token khác
+TC-UC16-013,UC16,DOCTOR,Function,Đổi giá sau chỉ định không ảnh hưởng,P1,API+DB,,NOT_EXPLICITLY_MAPPED,Phiếu cũ giữ giá cũ,Admin đổi giá
+TC-UC16-014,UC16,DOCTOR,UI,Tìm kiếm và nhóm dịch vụ,P3,UI,,NOT_EXPLICITLY_MAPPED,Lọc đúng,Gõ từ khóa
+TC-UC16-015,UC16,DOCTOR,Navigation,Từ EMR tới tab CLS,P3,UI,,NOT_EXPLICITLY_MAPPED,Giữ dữ liệu,Chuyển tab
+TC-UC16-016,UC16,DOCTOR,E2E,Chỉ định -> Kỹ thuật viên trả -> UC17,P1,UI+API+DB,,NOT_EXPLICITLY_MAPPED,Kết quả về EMR và vé RESULTS_READY,Thực hiện
+TC-UC17-001,UC17,DOCTOR,Positive,Thông báo RESULTS_READY,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Bác sĩ nhận thông báo và vé nổi bật,Kết quả hoàn tất
+TC-UC17-002,UC17,DOCTOR,Positive,Xem chi tiết kết quả,P1,API+UI,,NOT_EXPLICITLY_MAPPED,"Hiển thị resultValue, normalRange, evaluation, ảnh đính kèm",Mở kết quả
+TC-UC17-003,UC17,DOCTOR,Positive,Cảnh báo chỉ số bất thường,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Đánh dấu đỏ,Glucose >7.0 mmol/L
+TC-UC17-004,UC17,DOCTOR,Positive,Kết quả nhúng EMR,P1,API+UI,,NOT_EXPLICITLY_MAPPED,serviceOrders[].status=COMPLETED có kết quả,Kiểm tra medical_records
+TC-UC17-005,UC17,DOCTOR,Positive,Hoàn thiện chẩn đoán sau kết quả,P2,API+UI,,NOT_EXPLICITLY_MAPPED,Lưu đúng,Cập nhật ICD-10
+TC-UC17-006,UC17,DOCTOR,Negative,Kết quả chưa có,P2,API,,NOT_EXPLICITLY_MAPPED,Hiển thị 'chờ kết quả',Mở dịch vụ PENDING
+TC-UC17-007,UC17,DOCTOR,Negative,BN không thuộc bác sĩ,P1,API,,NOT_EXPLICITLY_MAPPED,403,Mở kết quả BN khác
+TC-UC17-008,UC17,DOCTOR,Boundary,Giá trị đúng bằng ngưỡng,P1,API,,NOT_EXPLICITLY_MAPPED,Quy tắc đánh dấu nhất quán,Glucose = 7.0 và 7.01
+TC-UC17-009,UC17,DOCTOR,Boundary,Không có normalRange,P2,API,,NOT_EXPLICITLY_MAPPED,Không lỗi/NaN,Dịch vụ không có dải tham chiếu
+TC-UC17-010,UC17,DOCTOR,Boundary,Giá trị âm/rỗng/dạng chữ,P2,API,,NOT_EXPLICITLY_MAPPED,Bị từ chối,Nhập kết quả không hợp lệ ở phía kỹ thuật viên
+TC-UC17-011,UC17,DOCTOR,Security,Tệp ảnh độc hại,P1,API,,NOT_EXPLICITLY_MAPPED,"Từ chối, kiểm tra MIME/kích thước",Đính kèm file không phải ảnh
+TC-UC17-012,UC17,DOCTOR,Security,IDOR ảnh/URL kết quả,P1,API,,NOT_EXPLICITLY_MAPPED,403/404,Truy cập URL ảnh của BN khác
+TC-UC17-013,UC17,DOCTOR,Authorize,Patient/Receptionist,P1,API,,NOT_EXPLICITLY_MAPPED,403,Gọi API đánh giá
+TC-UC17-014,UC17,DOCTOR,Function,Kết quả sửa sau khi EMR khóa,P1,API+DB,,NOT_EXPLICITLY_MAPPED,400,Gọi API sửa
+TC-UC17-015,UC17,DOCTOR,UI,Hiển thị ảnh X-quang,P3,UI,,NOT_EXPLICITLY_MAPPED,Phóng to/thu nhỏ được,Mở ảnh
+TC-UC17-016,UC17,DOCTOR,Navigation,Từ thông báo tới kết quả,P3,UI,,NOT_EXPLICITLY_MAPPED,Đúng BN,Click thông báo
+TC-UC17-017,UC17,DOCTOR,E2E,Chỉ định -> Kết quả -> Chẩn đoán -> Kê đơn,P1,UI+API+DB,,NOT_EXPLICITLY_MAPPED,Nhất quán,UC16 -> UC17 -> UC18
+TC-UC18-001,UC18,DOCTOR,Positive,Đơn an toàn,P1,API+UI,,NOT_EXPLICITLY_MAPPED,"Không cảnh báo, màu xanh, cho Hoàn tất",Thêm Paracetamol + Amoxicillin (BN không dị ứng)
+TC-UC18-002,UC18,DOCTOR,Positive,Tìm thuốc từ kho,P1,API+UI,tests/api/test_uc14_18_doctor_emr.py,AUTOMATED_PASS,Chỉ thuốc ACTIVE trong pharmacy_drugs,Gõ tên biệt dược
+TC-UC18-003,UC18,DOCTOR,Positive,Kê đủ liều,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Lưu prescriptions[] đúng,"Nhập số lượng, đơn vị, liều"
+TC-UC18-004,UC18,DOCTOR,Positive,Cảnh báo DDI Aspirin + Warfarin,P1,API+UI,tests/api/test_uc14_18_doctor_emr.py,AUTOMATED_PASS,Modal đỏ CRITICAL/MAJOR có cơ chế và khuyến cáo,Thêm 2 thuốc
+TC-UC18-005,UC18,DOCTOR,Positive,DDI Aspirin + Clopidogrel,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Modal cảnh báo đỏ,Thêm 2 thuốc
+TC-UC18-006,UC18,DOCTOR,Positive,Chống chỉ định ICD-10,P1,API+UI,tests/api/test_uc14_18_doctor_emr.py,AUTOMATED_PASS,Cảnh báo chống chỉ định,"Chẩn đoán K25, kê Ibuprofen"
+TC-UC18-007,UC18,DOCTOR,Positive,Chống chỉ định theo mã con,P2,API+UI,tests/api/test_uc14_18_doctor_emr.py,AUTOMATED_PASS,Khớp bằng STARTS WITH,ICD K25.1 với CONTRAINDICATED_IN K25
+TC-UC18-008,UC18,DOCTOR,Positive,Cảnh báo dị ứng,P1,API+UI,,NOT_EXPLICITLY_MAPPED,ALLERGY_WARNING,BN dị ứng Amoxicillin; kê Amoxicillin
+TC-UC18-009,UC18,DOCTOR,Positive,Gợi ý thuốc thay thế,P1,API+UI,,NOT_EXPLICITLY_MAPPED,"Danh sách cùng nhóm TREATS, loại hoạt chất gây tương tác; chọn 1 click thay thế",Bấm Gợi ý thuốc an toàn
+TC-UC18-010,UC18,DOCTOR,Negative,Không cảnh báo khi chỉ 1 thuốc,P2,API,,NOT_EXPLICITLY_MAPPED,Không có DDI,Thêm 1 thuốc không dị ứng
+TC-UC18-011,UC18,DOCTOR,Negative,Kê khi EMR đã khóa,P1,API,,NOT_EXPLICITLY_MAPPED,400,Gọi API
+TC-UC18-012,UC18,DOCTOR,Negative,Thuốc INACTIVE/hết tồn,P1,API,,NOT_EXPLICITLY_MAPPED,Không chọn được,Chọn thuốc đã tắt
+TC-UC18-013,UC18,DOCTOR,Negative,Hoàn tất đơn có cảnh báo CRITICAL không xử lý,P1,API,,NOT_EXPLICITLY_MAPPED,Bắt buộc xác nhận/lý do (theo quy tắc),Bấm Hoàn tất
+TC-UC18-014,UC18,DOCTOR,Negative,Neo4j không khả dụng,P1,API,,NOT_EXPLICITLY_MAPPED,"Có thông báo; hành vi fail-safe rõ ràng, không cho qua im lặng",Tắt Neo4j
+TC-UC18-015,UC18,DOCTOR,Negative,Không có thuốc thay thế,P2,API,,NOT_EXPLICITLY_MAPPED,Hiển thị 'không có gợi ý',Hoạt chất không có lựa chọn
+TC-UC18-016,UC18,DOCTOR,Validation,"Số lượng 0, âm, thập phân, chữ",P1,UI+API,,NOT_EXPLICITLY_MAPPED,Bị từ chối,Nhập sai
+TC-UC18-017,UC18,DOCTOR,Validation,Liều/đơn vị trống,P1,UI+API,,NOT_EXPLICITLY_MAPPED,Báo lỗi,Bỏ trống
+TC-UC18-018,UC18,DOCTOR,Boundary,Đơn nhiều thuốc,P2,API,,NOT_EXPLICITLY_MAPPED,Quét đủ mọi cặp; hiệu năng chấp nhận,Kê 20 thuốc
+TC-UC18-019,UC18,DOCTOR,Boundary,Số lượng vượt tồn kho,P2,API,tests/api/test_uc14_18_doctor_emr.py,AUTOMATED_PASS,Cảnh báo tồn,Kê nhiều hơn tồn
+TC-UC18-020,UC18,DOCTOR,Boundary,Thêm thuốc trùng hoạt chất,P2,API,,NOT_EXPLICITLY_MAPPED,Cảnh báo trùng hoạt chất,Hai biệt dược cùng hoạt chất
+TC-UC18-021,UC18,DOCTOR,Security,Cypher injection,P1,API,,NOT_EXPLICITLY_MAPPED,"Dùng tham số hóa, không bị inject",Gửi ingredient chứa chuỗi Cypher
+TC-UC18-022,UC18,DOCTOR,Security,Bỏ qua safety-check,P1,API,,NOT_EXPLICITLY_MAPPED,BE vẫn kiểm tra khi lưu,Lưu đơn trực tiếp qua API mà không check
+TC-UC18-023,UC18,DOCTOR,Authorize,Patient/Receptionist kê đơn,P1,API,,NOT_EXPLICITLY_MAPPED,403,Gọi API
+TC-UC18-024,UC18,DOCTOR,Function,Đối chiếu dị ứng không phân biệt hoa thường,P2,API+DB,,NOT_EXPLICITLY_MAPPED,Phát hiện,Penicillin vs penicillin
+TC-UC18-025,UC18,DOCTOR,Function,Tự động quét khi thêm/xóa thuốc,P1,API+DB,,NOT_EXPLICITLY_MAPPED,Cảnh báo biến mất,Xóa thuốc gây DDI
+TC-UC18-026,UC18,DOCTOR,UI,Modal cảnh báo,P3,UI,,NOT_EXPLICITLY_MAPPED,Đúng màu và nội dung,"Đóng/mở, màu theo mức độ"
+TC-UC18-027,UC18,DOCTOR,Navigation,Từ chẩn đoán sang kê đơn,P3,UI,,NOT_EXPLICITLY_MAPPED,Giữ danh sách thuốc tạm,Chuyển tab
+TC-UC18-028,UC18,DOCTOR,E2E,Chẩn đoán -> Kê đơn -> Safety check -> Thay thế -> Khóa -> Thanh toán -> Trừ kho,P1,UI+API+DB,,NOT_EXPLICITLY_MAPPED,Kho trừ đúng thuốc thay thế,"UC15, UC18, UC13"
+TC-UC19-001,UC19,ADMIN,Positive,Xem danh sách và lọc,P1,API+UI,tests/api/test_uc19_24_admin.py,AUTOMATED_PASS,Kết quả đúng,Lọc role và status
+TC-UC19-002,UC19,ADMIN,Positive,Tạo nhân viên mới,P1,API+UI,,NOT_EXPLICITLY_MAPPED,201; staff_accounts; mật khẩu BCrypt,Điền đầy đủ; chọn role
+TC-UC19-003,UC19,ADMIN,Positive,Đổi quyền,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Quyền mới có hiệu lực,PUT permissions
+TC-UC19-004,UC19,ADMIN,Positive,Khóa tài khoản,P1,API+UI,,NOT_EXPLICITLY_MAPPED,status=LOCKED; token đang lưu hành bị blacklist; request kế tiếp 401,toggle-status
+TC-UC19-005,UC19,ADMIN,Positive,Mở khóa,P1,API+UI,,NOT_EXPLICITLY_MAPPED,"ACTIVE, đăng nhập lại được",toggle-status lần 2
+TC-UC19-006,UC19,ADMIN,Positive,Audit theo thực thể,P1,API+UI,tests/api/test_uc19_24_admin.py,AUTOMATED_PASS,Trả log đúng từ audit_logs_by_entity,GET entity?type=EMR&id=
+TC-UC19-007,UC19,ADMIN,Positive,Audit theo nhân sự và ngày,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Đúng bảng audit_logs_by_actor,GET actor?actorId&date
+TC-UC19-008,UC19,ADMIN,Positive,Audit theo hành vi,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Đúng bảng audit_logs_by_action,GET action?action=LOCK_EMR&date
+TC-UC19-009,UC19,ADMIN,Negative,Tạo trùng username/email,P1,API,,NOT_EXPLICITLY_MAPPED,Báo trùng,Tạo lần 2
+TC-UC19-010,UC19,ADMIN,Negative,Tự khóa tài khoản admin cuối,P1,API,,NOT_EXPLICITLY_MAPPED,Từ chối,Khóa admin duy nhất
+TC-UC19-011,UC19,ADMIN,Negative,Role không hợp lệ,P2,API,,NOT_EXPLICITLY_MAPPED,400,role=ROLE_X
+TC-UC19-012,UC19,ADMIN,Negative,Audit với tham số thiếu/sai ngày,P2,API,,NOT_EXPLICITLY_MAPPED,400,date=2026-13-40
+TC-UC19-013,UC19,ADMIN,Validation,"Email, tên đăng nhập, mật khẩu mặc định",P1,UI+API,,NOT_EXPLICITLY_MAPPED,Báo lỗi,Nhập sai định dạng
+TC-UC19-014,UC19,ADMIN,Boundary,Truy vấn audit ngày không có dữ liệu / khoảng lớn,P2,API,,NOT_EXPLICITLY_MAPPED,"Rỗng/phân trang hợp lý, không timeout",Gọi
+TC-UC19-015,UC19,ADMIN,Security,Bác sĩ/Lễ tân vào /admin/users,P1,API,,NOT_EXPLICITLY_MAPPED,RoleGuard FE chặn; BE 403,Truy cập
+TC-UC19-016,UC19,ADMIN,Security,Leo thang đặc quyền,P1,API,,NOT_EXPLICITLY_MAPPED,403,Doctor gọi PUT permissions chính mình
+TC-UC19-017,UC19,ADMIN,Security,Mật khẩu không lộ,P1,API,tests/api/test_uc19_24_admin.py,AUTOMATED_PASS,Không trả passwordHash,Kiểm tra response
+TC-UC19-018,UC19,ADMIN,Security,Injection vào tham số audit,P2,API,,NOT_EXPLICITLY_MAPPED,400,"type={""$ne"":null}"
+TC-UC19-019,UC19,ADMIN,Authorize,"Admin gọi đúng quyền, token role khác",P1,API,,NOT_EXPLICITLY_MAPPED,Chỉ ADMIN 200,Thử từng endpoint /api/admin/*
+TC-UC19-020,UC19,ADMIN,Function,Khóa -> user đang online bị đá ra,P1,API+DB,,NOT_EXPLICITLY_MAPPED,401 -> redirect login,Khóa; user gọi request
+TC-UC19-021,UC19,ADMIN,Function,Audit bất biến,P1,API+DB,,NOT_EXPLICITLY_MAPPED,Không có endpoint; từ chối,Cố sửa/xóa audit qua API
+TC-UC19-022,UC19,ADMIN,UI,"Trạng thái ACTIVE/LOCKED, modal xác nhận",P3,UI,,NOT_EXPLICITLY_MAPPED,Đúng,Quan sát
+TC-UC19-023,UC19,ADMIN,Bulk,"Khóa/lọc nhiều tài khoản, danh sách lớn",P3,API,,NOT_EXPLICITLY_MAPPED,Phân trang đúng,1000 nhân sự
+TC-UC19-024,UC19,ADMIN,Navigation,Từ user tới audit actor,P3,UI,,NOT_EXPLICITLY_MAPPED,Lọc audit đúng,Click
+TC-UC19-025,UC19,ADMIN,E2E,Tạo user -> đăng nhập -> đổi quyền -> khóa -> audit,P1,UI+API+DB,tests/e2e/specs/05_admin_operations.spec.ts,AUTOMATED_PASS,"Chuỗi nhất quán, audit ghi đủ",Thực hiện
+TC-UC20-001,UC20,ADMIN,Positive,Xem danh mục,P1,API+UI,tests/api/test_uc19_24_admin.py,AUTOMATED_PASS,Danh sách đúng,Mở trang
+TC-UC20-002,UC20,ADMIN,Positive,Thêm thuốc mới,P1,API+UI,tests/api/test_uc19_24_admin.py,AUTOMATED_PASS,201; Mongo pharmacy_drugs; Neo4j có node :Drug liên kết :ActiveIngredient,Nhập đầy đủ
+TC-UC20-003,UC20,ADMIN,Positive,Cập nhật giá bán,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Cập nhật đúng,PATCH price
+TC-UC20-004,UC20,ADMIN,Positive,Ngừng kinh doanh,P1,API+UI,,NOT_EXPLICITLY_MAPPED,INACTIVE; bác sĩ không tìm thấy ở UC18,toggle-status
+TC-UC20-005,UC20,ADMIN,Negative,Trùng mã thuốc,P1,API,,NOT_EXPLICITLY_MAPPED,Lỗi unique,Thêm mã đã có
+TC-UC20-006,UC20,ADMIN,Negative,Giá bán < giá nhập,P1,API,,NOT_EXPLICITLY_MAPPED,Bị từ chối,Nhập
+TC-UC20-007,UC20,ADMIN,Negative,Hoạt chất không tồn tại trong Neo4j,P2,API,,NOT_EXPLICITLY_MAPPED,Tự tạo hoặc báo lỗi theo quy tắc,Nhập hoạt chất lạ
+TC-UC20-008,UC20,ADMIN,Validation,"Trường bắt buộc, giá âm/0/chữ, hạn dùng quá khứ",P1,UI+API,,NOT_EXPLICITLY_MAPPED,Báo lỗi,Nhập sai
+TC-UC20-009,UC20,ADMIN,Boundary,Giá bán = giá nhập,P1,API,,NOT_EXPLICITLY_MAPPED,Chấp nhận (không nhỏ hơn),Nhập
+TC-UC20-010,UC20,ADMIN,Boundary,"Giá rất lớn, nhiều số thập phân",P2,API,,NOT_EXPLICITLY_MAPPED,Decimal chính xác,Nhập
+TC-UC20-011,UC20,ADMIN,Security,XSS/Injection tên thuốc,P1,API,,NOT_EXPLICITLY_MAPPED,Escape,Nhập script
+TC-UC20-012,UC20,ADMIN,Authorize,Doctor/Receptionist gọi API,P1,API,,NOT_EXPLICITLY_MAPPED,403,Token khác
+TC-UC20-013,UC20,ADMIN,Function,Đồng bộ Mongo-Neo4j,P1,API+DB,,NOT_EXPLICITLY_MAPPED,Cả 2 DB nhất quán,Thêm rồi kiểm tra
+TC-UC20-014,UC20,ADMIN,Function,Đổi giá không ảnh hưởng hóa đơn cũ,P1,API+DB,,NOT_EXPLICITLY_MAPPED,Hóa đơn cũ giữ giá cũ,Đổi giá
+TC-UC20-015,UC20,ADMIN,UI,Tìm kiếm/lọc/badge trạng thái,P3,UI,,NOT_EXPLICITLY_MAPPED,Đúng,Quan sát
+TC-UC20-016,UC20,ADMIN,Bulk,Import/lọc danh mục lớn,P3,API,,NOT_EXPLICITLY_MAPPED,Phản hồi tốt,5000 thuốc
+TC-UC20-017,UC20,ADMIN,Navigation,Từ danh mục sang tồn kho,P3,UI,,NOT_EXPLICITLY_MAPPED,Mở UC21 đúng thuốc,Click
+TC-UC20-018,UC20,ADMIN,E2E,Thêm thuốc -> Nhập kho -> Bác sĩ kê -> Thanh toán,P1,UI+API+DB,,NOT_EXPLICITLY_MAPPED,Thuốc xuất hiện và trừ kho,"UC20, UC21, UC18, UC13"
+TC-UC21-001,UC21,ADMIN,Positive,Tổng quan tồn kho,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Tồn và tổng giá trị đúng,Mở trang
+TC-UC21-002,UC21,ADMIN,Positive,Cảnh báo tồn thấp,P1,API+UI,tests/api/test_uc19_24_admin.py,AUTOMATED_PASS,Thuốc tồn ≤10 có badge đỏ,low-stock?threshold=10
+TC-UC21-003,UC21,ADMIN,Positive,Cảnh báo sắp hết hạn,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Badge vàng,Lô <90 ngày
+TC-UC21-004,UC21,ADMIN,Positive,Nhập kho theo lô,P1,API+UI,,NOT_EXPLICITLY_MAPPED,"Tồn tăng; stock_transactions ghi người, thời gian, số lượng, tồn sau","POST stock đủ batchNumber, hạn, số lượng, lý do"
+TC-UC21-005,UC21,ADMIN,Positive,Trừ kho sau thanh toán,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Tồn giảm đúng và có log,UC13
+TC-UC21-006,UC21,ADMIN,Negative,Nhập số lượng 0/âm,P1,API,,NOT_EXPLICITLY_MAPPED,400,POST
+TC-UC21-007,UC21,ADMIN,Negative,Hạn sử dụng quá khứ,P1,API,,NOT_EXPLICITLY_MAPPED,Từ chối/cảnh báo,Nhập
+TC-UC21-008,UC21,ADMIN,Negative,Thuốc không tồn tại,P2,API,,NOT_EXPLICITLY_MAPPED,404,POST id lạ
+TC-UC21-009,UC21,ADMIN,Boundary,Tồn đúng 10 và 11,P1,API,,NOT_EXPLICITLY_MAPPED,"10 cảnh báo, 11 không",Kiểm tra
+TC-UC21-010,UC21,ADMIN,Boundary,Hạn đúng 90 và 91 ngày,P1,API,,NOT_EXPLICITLY_MAPPED,"90: ranh giới theo quy tắc '<90' không cảnh báo, 89 có",Kiểm tra
+TC-UC21-011,UC21,ADMIN,Boundary,Điều chỉnh kiểm kê về 0,P1,API,,NOT_EXPLICITLY_MAPPED,Tồn 0; không âm,Điều chỉnh
+TC-UC21-012,UC21,ADMIN,Boundary,threshold biến thiên,P3,API,,NOT_EXPLICITLY_MAPPED,Xử lý hợp lệ,"0, -1, rất lớn"
+TC-UC21-013,UC21,ADMIN,Security,"Injection/XSS ở lý do, số lô",P2,API,,NOT_EXPLICITLY_MAPPED,Escape,Nhập
+TC-UC21-014,UC21,ADMIN,Authorize,Doctor/Receptionist nhập kho,P1,API,,NOT_EXPLICITLY_MAPPED,403,Gọi API
+TC-UC21-015,UC21,ADMIN,Function,Nhập kho đồng thời,P1,API+DB,,NOT_EXPLICITLY_MAPPED,Tồn cộng đúng,Song song
+TC-UC21-016,UC21,ADMIN,Function,Tồn không bao giờ âm,P1,API+DB,,NOT_EXPLICITLY_MAPPED,Không âm,Trừ đồng thời
+TC-UC21-017,UC21,ADMIN,UI,Màu badge và sắp xếp,P3,UI,,NOT_EXPLICITLY_MAPPED,Đúng,Quan sát
+TC-UC21-018,UC21,ADMIN,Bulk,Điều chỉnh nhiều thuốc,P3,API,,NOT_EXPLICITLY_MAPPED,Tất cả được ghi log,Nhập 100 phiếu
+TC-UC21-019,UC21,ADMIN,Navigation,Từ cảnh báo tới phiếu nhập,P3,UI,,NOT_EXPLICITLY_MAPPED,Đúng thuốc,Click
+TC-UC21-020,UC21,ADMIN,E2E,Hết thuốc -> Cảnh báo -> Nhập kho -> Hết cảnh báo,P1,UI+API+DB,,NOT_EXPLICITLY_MAPPED,Cảnh báo biến mất,Thực hiện
+TC-UC22-001,UC22,ADMIN,Positive,Xem danh mục,P1,API+UI,tests/api/test_uc19_24_admin.py,AUTOMATED_PASS,Đúng,Mở trang
+TC-UC22-002,UC22,ADMIN,Positive,Thêm dịch vụ,P1,API+UI,tests/api/test_uc19_24_admin.py,AUTOMATED_PASS,201; medical_services,"Nhập serviceCode, tên, khoa, phòng, giá, thời gian trả"
+TC-UC22-003,UC22,ADMIN,Positive,Cập nhật dịch vụ,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Cập nhật,PUT
+TC-UC22-004,UC22,ADMIN,Positive,Tắt dịch vụ,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Bác sĩ không chọn được ở UC16,Toggle
+TC-UC22-005,UC22,ADMIN,Positive,Đổi giá 100.000 -> 120.000,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Ca mới giá 120.000; hóa đơn cũ giữ 100.000,PUT
+TC-UC22-006,UC22,ADMIN,Negative,Trùng serviceCode,P1,API,,NOT_EXPLICITLY_MAPPED,Lỗi unique,Thêm lần 2
+TC-UC22-007,UC22,ADMIN,Negative,Giá âm/0/chữ,P1,API,,NOT_EXPLICITLY_MAPPED,Bị từ chối,Nhập
+TC-UC22-008,UC22,ADMIN,Validation,Trường bắt buộc,P1,UI+API,,NOT_EXPLICITLY_MAPPED,Báo lỗi,Bỏ trống
+TC-UC22-009,UC22,ADMIN,Boundary,Giá = 0 và giá rất lớn,P2,API,,NOT_EXPLICITLY_MAPPED,0 theo quy tắc; lớn lưu Decimal đúng,Nhập
+TC-UC22-010,UC22,ADMIN,Boundary,Thời gian trả kết quả 0 và rất lớn,P3,API,,NOT_EXPLICITLY_MAPPED,Theo quy tắc,Nhập
+TC-UC22-011,UC22,ADMIN,Security,XSS tên dịch vụ,P1,API,,NOT_EXPLICITLY_MAPPED,Escape,Nhập
+TC-UC22-012,UC22,ADMIN,Authorize,Doctor/Receptionist,P1,API,,NOT_EXPLICITLY_MAPPED,403,Gọi POST/PUT
+TC-UC22-013,UC22,ADMIN,Function,Phiếu đang chờ khi tắt dịch vụ,P2,API+DB,,NOT_EXPLICITLY_MAPPED,Order cũ không bị ảnh hưởng,Tắt khi có order PENDING
+TC-UC22-014,UC22,ADMIN,UI,Bật tắt và form,P3,UI,,NOT_EXPLICITLY_MAPPED,Đúng,Quan sát
+TC-UC22-015,UC22,ADMIN,Bulk,Lọc/tìm danh mục lớn,P3,API,,NOT_EXPLICITLY_MAPPED,Nhanh,Tìm
+TC-UC22-016,UC22,ADMIN,Navigation,Quay lại danh sách sau lưu,P3,UI,,NOT_EXPLICITLY_MAPPED,Giữ bộ lọc,Lưu
+TC-UC22-017,UC22,ADMIN,E2E,Thêm dịch vụ -> Bác sĩ chỉ định -> Hóa đơn,P1,UI+API+DB,,NOT_EXPLICITLY_MAPPED,Giá đúng,"UC22, UC16, UC13"
+TC-UC23-001,UC23,ADMIN,Positive,Xem lịch tuần/tháng,P1,API+UI,tests/api/test_uc19_24_admin.py,AUTOMATED_PASS,Đúng,Mở trang
+TC-UC23-002,UC23,ADMIN,Positive,Tạo ca sáng 07:30-11:30,P1,API+UI,tests/api/test_uc19_24_admin.py,AUTOMATED_PASS,201; doctor_schedules,"Chọn bác sĩ, ngày, ca, buồng, max=40"
+TC-UC23-003,UC23,ADMIN,Positive,Tạo ca chiều 13:00-17:00,P1,API+UI,,NOT_EXPLICITLY_MAPPED,201,Tạo
+TC-UC23-004,UC23,ADMIN,Positive,Khóa ca đột xuất,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Hủy slot trống Redis; thông báo BN đã đặt dời lịch,Bấm Khóa ca trực
+TC-UC23-005,UC23,ADMIN,Negative,Hai bác sĩ cùng buồng cùng ca,P1,API,,NOT_EXPLICITLY_MAPPED,Lỗi xung đột buồng,Tạo
+TC-UC23-006,UC23,ADMIN,Negative,Bác sĩ trực 2 buồng cùng ca,P1,API,,NOT_EXPLICITLY_MAPPED,Lỗi xung đột bác sĩ,Tạo
+TC-UC23-007,UC23,ADMIN,Negative,Ngày quá khứ,P2,API,,NOT_EXPLICITLY_MAPPED,Bị từ chối,Tạo
+TC-UC23-008,UC23,ADMIN,Validation,maxPatients 0/âm/chữ,P1,UI+API,,NOT_EXPLICITLY_MAPPED,Báo lỗi,Nhập
+TC-UC23-009,UC23,ADMIN,Boundary,Ca sát nhau (11:30 và 11:30),P2,API,,NOT_EXPLICITLY_MAPPED,Hợp lệ không chồng,Tạo ca chiều bắt đầu đúng giờ kết thúc ca sáng
+TC-UC23-010,UC23,ADMIN,Boundary,maxPatients = 1 và rất lớn,P2,API,,NOT_EXPLICITLY_MAPPED,Kiểm tra giới hạn UC02,Đặt lịch tới giới hạn
+TC-UC23-011,UC23,ADMIN,Security,Doctor/Receptionist tạo ca,P1,API,,NOT_EXPLICITLY_MAPPED,403,Gọi API
+TC-UC23-012,UC23,ADMIN,Function,Khóa ca khi đã có BN CHECKED_IN,P2,API+DB,,NOT_EXPLICITLY_MAPPED,Chặn hoặc xử lý theo quy tắc,Khóa
+TC-UC23-013,UC23,ADMIN,Function,Sửa ca đã có lịch hẹn,P2,API+DB,,NOT_EXPLICITLY_MAPPED,Cảnh báo ảnh hưởng,Sửa giờ
+TC-UC23-014,UC23,ADMIN,UI,Lịch trực trực quan,P3,UI,,NOT_EXPLICITLY_MAPPED,"Hiển thị ca, buồng đúng",Quan sát
+TC-UC23-015,UC23,ADMIN,Bulk,Tạo lịch nhiều ngày/ca hàng loạt,P2,API,,NOT_EXPLICITLY_MAPPED,Mỗi ca đúng; trùng bị báo,Tạo cả tuần
+TC-UC23-016,UC23,ADMIN,Navigation,Chuyển tuần/tháng,P3,UI,,NOT_EXPLICITLY_MAPPED,Đúng dữ liệu,Điều hướng
+TC-UC23-017,UC23,ADMIN,E2E,Tạo ca -> BN đặt lịch -> Khóa ca -> BN nhận thông báo,P1,UI+API+DB,,NOT_EXPLICITLY_MAPPED,Slot đóng và thông báo,"UC23, UC02"
+TC-UC24-001,UC24,ADMIN,Positive,Doanh thu tháng,P1,API+UI,tests/api/test_uc19_24_admin.py,AUTOMATED_PASS,Bằng tổng PAID trong Mongo (aggregation),Mở dashboard
+TC-UC24-002,UC24,ADMIN,Positive,Phân tách doanh thu,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Tổng đúng,So consultation/medicine/service
+TC-UC24-003,UC24,ADMIN,Positive,Lưu lượng theo khoa,P1,API+UI,,NOT_EXPLICITLY_MAPPED,Đúng,So queue_tickets
+TC-UC24-004,UC24,ADMIN,Positive,Top 5 bác sĩ,P1,API+UI,tests/api/test_uc19_24_admin.py,AUTOMATED_PASS,5 bác sĩ đúng thứ tự điểm,ZREVRANGE leaderboard
+TC-UC24-005,UC24,ADMIN,Positive,Điểm tăng ngay sau ca khám,P1,API+UI,,NOT_EXPLICITLY_MAPPED,ZSet tăng,Hoàn tất ca
+TC-UC24-006,UC24,ADMIN,Positive,Xuất Excel tháng,P1,API+UI,tests/api/test_uc13_billing_reports.py;tests/api/test_uc19_24_admin.py,AUTOMATED_PASS,"Sheet Tổng hợp, Chi tiết khoa, Thuốc tiêu thụ nhiều nhất",GET export
+TC-UC24-007,UC24,ADMIN,Negative,Tháng không dữ liệu,P1,API,,NOT_EXPLICITLY_MAPPED,"0, không NaN/lỗi",Chọn
+TC-UC24-008,UC24,ADMIN,Negative,Hóa đơn UNPAID,P1,API,,NOT_EXPLICITLY_MAPPED,Không tính vào doanh thu,Kiểm tra
+TC-UC24-009,UC24,ADMIN,Boundary,Giao thời tháng,P1,API,,NOT_EXPLICITLY_MAPPED,Tính vào đúng tháng/múi giờ,Hóa đơn 00:00 ngày 1 và 23:59 cuối tháng
+TC-UC24-010,UC24,ADMIN,Boundary,Leaderboard <5 bác sĩ / điểm bằng nhau,P2,API,,NOT_EXPLICITLY_MAPPED,"Hiển thị đúng, thứ tự ổn định",Kiểm tra
+TC-UC24-011,UC24,ADMIN,Boundary,Dữ liệu rất lớn,P2,API,,NOT_EXPLICITLY_MAPPED,Dashboard <3s; export không timeout,100k hóa đơn
+TC-UC24-012,UC24,ADMIN,Security,Doctor/Receptionist truy cập,P1,API,,NOT_EXPLICITLY_MAPPED,403,Gọi API
+TC-UC24-013,UC24,ADMIN,Security,Export không lộ PII thừa,P2,API,,NOT_EXPLICITLY_MAPPED,Chỉ trường cần thiết,Kiểm tra file
+TC-UC24-014,UC24,ADMIN,Function,Số tiền Decimal128,P1,API+DB,,NOT_EXPLICITLY_MAPPED,Chính xác tuyệt đối,Tổng lớn
+TC-UC24-015,UC24,ADMIN,Function,Redis mất dữ liệu,P2,API+DB,,NOT_EXPLICITLY_MAPPED,Có cơ chế rebuild/hiển thị rỗng,Xóa leaderboard
+TC-UC24-016,UC24,ADMIN,UI,Biểu đồ và định dạng tiền,P3,UI,,NOT_EXPLICITLY_MAPPED,"Đúng, có tooltip",Quan sát
+TC-UC24-017,UC24,ADMIN,Bulk,Xuất báo cáo nhiều tháng,P3,API,,NOT_EXPLICITLY_MAPPED,Đủ dữ liệu,Xuất
+TC-UC24-018,UC24,ADMIN,Navigation,Giữa dashboard và reports,P3,UI,,NOT_EXPLICITLY_MAPPED,Giữ bộ lọc kỳ,Chuyển
+TC-UC24-019,UC24,ADMIN,E2E,Khám -> Thanh toán -> Dashboard -> Excel,P1,UI+API+DB,tests/e2e/specs/05_admin_operations.spec.ts,AUTOMATED_PASS,Số liệu khớp 100% trên mọi nguồn,"UC15, UC13, UC24"
