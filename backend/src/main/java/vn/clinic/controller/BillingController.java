@@ -28,6 +28,9 @@ public class BillingController {
     public ResponseEntity<ApiResponse<List<BillDto>>> getAllBills(
             @RequestParam(required = false) String search,
             @RequestParam(required = false) PaymentStatus status) {
+        if (vn.clinic.security.AccessChecks.isPatientCaller()) {
+            throw new org.springframework.security.access.AccessDeniedException("Bệnh nhân chỉ được xem hóa đơn của mình.");
+        }
         List<BillDto> list = billingService.getAllBills(search, status);
         return ResponseEntity.ok(ApiResponse.success(list, "Lấy danh sách hóa đơn viện phí thành công"));
     }
@@ -35,12 +38,14 @@ public class BillingController {
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<BillDto>> getBillById(@PathVariable String id) {
         BillDto bill = billingService.getBillById(id);
+        vn.clinic.security.AccessChecks.requirePatientSelfOrStaff(bill.getPatientId());
         return ResponseEntity.ok(ApiResponse.success(bill, "Lấy thông tin chi tiết hóa đơn thành công"));
     }
 
     @GetMapping("/code/{billCode}")
     public ResponseEntity<ApiResponse<BillDto>> getBillByCode(@PathVariable String billCode) {
         BillDto bill = billingService.getBillByCode(billCode);
+        vn.clinic.security.AccessChecks.requirePatientSelfOrStaff(bill.getPatientId());
         return ResponseEntity.ok(ApiResponse.success(bill, "Tra cứu hóa đơn theo mã thành công"));
     }
 
@@ -55,6 +60,7 @@ public class BillingController {
     public ResponseEntity<ApiResponse<BillDto>> processCashPayment(
             @PathVariable String id,
             @Valid @RequestBody ProcessPaymentRequest request) {
+        requirePatientOwnsBill(id);
         BillDto paidBill = billingService.processCashPayment(id, request);
         return ResponseEntity.ok(ApiResponse.success(paidBill,
                 "Thu tiền mặt thành công. Tự động kích hoạt trừ tồn kho thuốc"));
@@ -64,18 +70,21 @@ public class BillingController {
     public ResponseEntity<ApiResponse<VnPayUrlResponseDto>> createVnPayUrl(
             @PathVariable String id,
             jakarta.servlet.http.HttpServletRequest httpRequest) {
+        requirePatientOwnsBill(id);
         VnPayUrlResponseDto res = billingService.createVnPayPaymentUrl(id, httpRequest.getRemoteAddr());
         return ResponseEntity.ok(ApiResponse.success(res, "Tạo liên kết thanh toán VNPay thành công"));
     }
 
     @PostMapping("/{id}/vietqr")
     public ResponseEntity<ApiResponse<VietQrResponseDto>> createVietQr(@PathVariable String id) {
+        requirePatientOwnsBill(id);
         return ResponseEntity.ok(ApiResponse.success(billingService.createVietQr(id), "Tạo QR chuyển khoản Vietcombank thành công"));
     }
 
     @PostMapping("/{id}/vietqr/confirm")
     public ResponseEntity<ApiResponse<BillDto>> confirmVietQrPayment(
             @PathVariable String id, @RequestBody ConfirmVietQrRequest request) {
+        requirePatientOwnsBill(id);
         return ResponseEntity.ok(ApiResponse.success(billingService.confirmVietQrPayment(id, request), "Đã xác nhận thanh toán VietQR"));
     }
 
@@ -105,6 +114,7 @@ public class BillingController {
     public ResponseEntity<ApiResponse<BillDto>> cancelBill(
             @PathVariable String id,
             @RequestParam(required = false) String reason) {
+        requirePatientOwnsBill(id);
         BillDto cancelled = billingService.cancelBill(id, reason);
         return ResponseEntity.ok(ApiResponse.success(cancelled, "Hủy hóa đơn viện phí thành công"));
     }
@@ -118,5 +128,12 @@ public class BillingController {
         vn.clinic.security.AccessChecks.requirePatientSelfOrStaff(patientId);
         List<BillDto> patientBills = billingService.getBillsByPatientId(patientId);
         return ResponseEntity.ok(ApiResponse.success(patientBills, "Lấy danh sách hóa đơn của bệnh nhân thành công"));
+    }
+
+    private void requirePatientOwnsBill(String id) {
+        if (vn.clinic.security.AccessChecks.isPatientCaller()) {
+            BillDto bill = billingService.getBillById(id);
+            vn.clinic.security.AccessChecks.requirePatientSelfOrStaff(bill.getPatientId());
+        }
     }
 }

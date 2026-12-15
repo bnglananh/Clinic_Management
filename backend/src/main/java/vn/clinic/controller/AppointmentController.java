@@ -31,6 +31,11 @@ public class AppointmentController {
             @RequestParam(required = false) AppointmentStatus status,
             @RequestParam(required = false) String patientId,
             @RequestParam(required = false) String q) {
+        if (vn.clinic.security.AccessChecks.isPatientCaller()) {
+            String ownerId = vn.clinic.security.AccessChecks.currentUserId();
+            vn.clinic.security.AccessChecks.requirePatientSelfOrStaff(patientId == null ? ownerId : patientId);
+            patientId = ownerId;
+        }
         List<AppointmentDto> list = appointmentService.getAppointments(date, doctorId, status, patientId, q);
         return ResponseEntity.ok(ApiResponse.success(list, "Lấy danh sách lịch hẹn thành công"));
     }
@@ -38,12 +43,14 @@ public class AppointmentController {
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<AppointmentDto>> getAppointmentById(@PathVariable String id) {
         AppointmentDto appointment = appointmentService.getAppointmentById(id);
+        vn.clinic.security.AccessChecks.requirePatientSelfOrStaff(appointment.getPatientId());
         return ResponseEntity.ok(ApiResponse.success(appointment, "Lấy chi tiết lịch hẹn thành công"));
     }
 
     @GetMapping("/code/{code}")
     public ResponseEntity<ApiResponse<AppointmentDto>> getAppointmentByCode(@PathVariable String code) {
         AppointmentDto appointment = appointmentService.getAppointmentByCode(code);
+        vn.clinic.security.AccessChecks.requirePatientSelfOrStaff(appointment.getPatientId());
         return ResponseEntity.ok(ApiResponse.success(appointment, "Tra cứu lịch hẹn theo mã thành công"));
     }
 
@@ -65,6 +72,9 @@ public class AppointmentController {
     @PostMapping
     public ResponseEntity<ApiResponse<AppointmentDto>> createAppointment(
             @Valid @RequestBody CreateAppointmentRequest request) {
+        if (vn.clinic.security.AccessChecks.isPatientCaller()) {
+            vn.clinic.security.AccessChecks.requirePatientSelfOrStaff(request.getPatientId());
+        }
         AppointmentDto created = appointmentService.createAppointment(request);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success(created, "Đặt lịch hẹn khám thành công"));
@@ -119,12 +129,18 @@ public class AppointmentController {
     // =========================================================================
     @PostMapping("/slot-locks")
     public ResponseEntity<ApiResponse<SlotLockDto>> lockSlot(@Valid @RequestBody SlotLockRequest request) {
+        if (vn.clinic.security.AccessChecks.isPatientCaller()) {
+            request.setOwnerId(vn.clinic.security.AccessChecks.currentUserId());
+        }
         SlotLockDto lock = appointmentService.lockSlot(request);
         return ResponseEntity.ok(ApiResponse.success(lock, "Đã giữ chỗ khung giờ trong 10 phút"));
     }
 
     @PostMapping("/slot-locks/release")
     public ResponseEntity<ApiResponse<Void>> releaseSlot(@Valid @RequestBody SlotLockRequest request) {
+        if (vn.clinic.security.AccessChecks.isPatientCaller()) {
+            request.setOwnerId(vn.clinic.security.AccessChecks.currentUserId());
+        }
         appointmentService.releaseSlot(request);
         return ResponseEntity.ok(ApiResponse.success(null, "Đã nhả khung giờ"));
     }

@@ -166,7 +166,7 @@ def test_demo_dashboard_matches_queue_today(admin_client, receptionist_client):
 # Giá trị biên khi đăng ký tài khoản bệnh nhân
 # --------------------------------------------------------------------------------------------
 @pytest.mark.p1
-@pytest.mark.parametrize("password,expected", [("12345", 400), ("123456", 201)])
+@pytest.mark.parametrize("password,expected", [("12345", 400), ("123456", 400), ("Abc@1234", 201)])
 def test_demo_register_password_min_length_boundary(anon_client, password, expected):
     _, resp = _register(anon_client, password=password)
     assert resp.status_code == expected
@@ -231,6 +231,11 @@ def test_demo_br29_cancel_within_two_hours_rejected(patient_a, receptionist_clie
         pytest.skip("Gần nửa đêm, không tạo được lịch trong ngày")
     end = start + dt.timedelta(minutes=30)
     uid = patient_a["user"]["id"]
+    slot = f"{start:%H:%M} - {end:%H:%M}"
+    lock = patient_a["client"].post("/api/appointments/slot-locks", json={
+        "doctorId": "usr-doc-02", "appointmentDate": now.date().isoformat(), "timeSlot": slot, "ownerId": uid,
+    })
+    assert lock.status_code == 200, lock.text
     res = patient_a["client"].post("/api/appointments", json={
         "patientId": uid,
         "patientName": patient_a["user"]["fullName"],
@@ -239,7 +244,7 @@ def test_demo_br29_cancel_within_two_hours_rejected(patient_a, receptionist_clie
         "doctorId": "usr-doc-02",
         "doctorName": "ThS.BS Nguyễn Thị Mai Lan",
         "appointmentDate": now.date().isoformat(),
-        "timeSlot": f"{start:%H:%M} - {end:%H:%M}",
+        "timeSlot": slot,
         "reasonForVisit": f"Ho khan kéo dài {unique_suffix()}",
     })
     assert res.status_code in (200, 201), res.text
@@ -278,10 +283,16 @@ def test_demo_reschedule_to_past_date_rejected(patient_a):
     import random
     uid = patient_a["user"]["id"]
     h, m = random.randint(7, 16), random.randint(0, 59)
+    appt_date = future_date_str(random.randint(20, 300))
+    slot = f"{h:02d}:{m:02d} - {h + 1:02d}:{m:02d}"
+    lock = patient_a["client"].post("/api/appointments/slot-locks", json={
+        "doctorId": "usr-doc-03", "appointmentDate": appt_date, "timeSlot": slot, "ownerId": uid,
+    })
+    assert lock.status_code == 200, lock.text
     r = patient_a["client"].post("/api/appointments", json={
         "patientId": uid, "patientName": patient_a["user"]["fullName"], "phone": patient_a["payload"]["phone"],
         "department": "Khoa Tiêu Hóa", "doctorId": "usr-doc-03", "doctorName": "BS.CKI Lê Quốc Hưng",
-        "appointmentDate": future_date_str(random.randint(20, 300)), "timeSlot": f"{h:02d}:{m:02d} - {h + 1:02d}:{m:02d}",
+        "appointmentDate": appt_date, "timeSlot": slot,
         "reasonForVisit": "Đau thượng vị"})
     assert r.status_code in (200, 201), r.text
     appt_id = ApiClient.unwrap(r)["id"]

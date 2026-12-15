@@ -244,7 +244,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
               </button>
             </div>
             @if (passwordForm.get('newPassword')?.touched && passwordForm.get('newPassword')?.hasError('minlength')) {
-              <span class="error-msg">Mật khẩu phải có tối thiểu 6 ký tự.</span>
+              <span class="error-msg">Mật khẩu cần tối thiểu 8 ký tự, gồm chữ hoa, chữ thường, chữ số và ký tự đặc biệt.</span>
             }
           </div>
 
@@ -277,12 +277,12 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
           <!-- Password Requirement Indicators -->
           <div class="pw-criteria-box">
-            <div class="criteria-item" [class.valid]="(passwordForm.get('newPassword')?.value || '').length >= 6">
+            <div class="criteria-item" [class.valid]="(passwordForm.get('newPassword')?.value || '').length >= 8">
               <app-clinic-icon
-                [name]="(passwordForm.get('newPassword')?.value || '').length >= 6 ? 'check' : 'circle'"
+                [name]="(passwordForm.get('newPassword')?.value || '').length >= 8 ? 'check' : 'circle'"
                 [size]="12"
               ></app-clinic-icon>
-              <span>Độ dài từ 6 ký tự trở lên</span>
+              <span>Ít nhất 8 ký tự, có chữ hoa, chữ thường, chữ số và ký tự đặc biệt</span>
             </div>
             <div
               class="criteria-item"
@@ -952,7 +952,7 @@ export class ForgotPasswordComponent implements OnDestroy {
   });
 
   public passwordForm = this.fb.group({
-    newPassword: ['', [Validators.required, Validators.minLength(6)]],
+    newPassword: ['', [Validators.required, Validators.minLength(8), Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/)]],
     confirmPassword: ['', [Validators.required]],
   });
 

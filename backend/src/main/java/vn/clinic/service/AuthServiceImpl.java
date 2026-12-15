@@ -29,7 +29,7 @@ import java.util.Optional;
 public class AuthServiceImpl implements AuthService {
 
     private static final long OTP_EXPIRY_SECONDS = 300; // 5 phút
-    private static final int MAX_FAILED_ATTEMPTS = 5;
+    private static final int MAX_FAILED_ATTEMPTS = 3;
 
     private final PatientProfileRepository patientProfileRepository;
     private final StaffAccountRepository staffAccountRepository;
@@ -92,13 +92,20 @@ public class AuthServiceImpl implements AuthService {
                 targetEmail = staff.getEmail();
                 fullName = staff.getFullName();
             } else {
-                log.warn("Không tìm thấy tài khoản với thông tin: {}", identifier);
-                throw new ResourceNotFoundException("Không tìm thấy tài khoản tương ứng với thông tin '" + identifier + "'. Vui lòng kiểm tra lại email hoặc số điện thoại.");
+                log.info("Yêu cầu khôi phục mật khẩu không khớp tài khoản nào");
+                return OtpResponse.builder()
+                        .expiresInSeconds(OTP_EXPIRY_SECONDS)
+                        .message("Nếu tài khoản tồn tại, hướng dẫn khôi phục đã được gửi đến email đã đăng ký.")
+                        .build();
             }
         }
 
         if (targetEmail == null || targetEmail.isBlank()) {
-            throw new BusinessRuleException("Tài khoản chưa cập nhật địa chỉ email. Vui lòng liên hệ ban quản trị phòng khám để được hỗ trợ.");
+            return OtpResponse.builder()
+                    .email(identifier)
+                    .expiresInSeconds(OTP_EXPIRY_SECONDS)
+                    .message("Nếu tài khoản tồn tại, hướng dẫn khôi phục đã được gửi đến email đã đăng ký.")
+                    .build();
         }
 
         // Sinh mã OTP ngẫu nhiên 6 chữ số
@@ -111,19 +118,19 @@ public class AuthServiceImpl implements AuthService {
         // Gửi email
         emailService.sendOtpEmail(targetEmail, fullName, otpCode, OTP_EXPIRY_SECONDS / 60);
 
-        log.info("Yêu cầu OTP quên mật khẩu thành công cho email: {}", targetEmail);
+        log.info("Yêu cầu OTP quên mật khẩu đã được tiếp nhận");
 
         return OtpResponse.builder()
-                .email(targetEmail)
+                .email(identifier)
                 .expiresInSeconds(OTP_EXPIRY_SECONDS)
-                .message("Mã xác thực OTP đã được gửi đến hộp thư " + maskEmail(targetEmail) + ". Vui lòng kiểm tra email để tiếp tục.")
+                .message("Nếu tài khoản tồn tại, hướng dẫn khôi phục đã được gửi đến email đã đăng ký.")
                 .devOtp(exposeDevOtp ? otpCode : null)
                 .build();
     }
 
     @Override
     public boolean verifyOtp(VerifyOtpRequest request) {
-        String emailKey = request.getEmail().trim().toLowerCase();
+        String emailKey = resolveCanonicalEmail(request.getEmail());
         // Key Redis tự hết hạn sau 5 phút, nên "không tìm thấy" bao gồm cả trường hợp đã quá hạn
         OtpStore.OtpRecord entry = otpStore.find(emailKey)
                 .orElseThrow(() -> new BusinessRuleException(
@@ -133,7 +140,7 @@ public class AuthServiceImpl implements AuthService {
             int failed = otpStore.incrementFailedAttempts(emailKey);
             if (failed >= MAX_FAILED_ATTEMPTS) {
                 otpStore.delete(emailKey);
-                throw new BusinessRuleException("Bạn đã nhập sai mã OTP quá " + MAX_FAILED_ATTEMPTS + " lần. Yêu cầu đã bị hủy để đảm bảo an toàn.");
+                throw new BusinessRuleException("Bạn đã nhập sai mã OTP 3 lần. Mã xác thực đã bị hủy.");
             }
             throw new BusinessRuleException("Mã OTP không chính xác. Bạn còn " + (MAX_FAILED_ATTEMPTS - failed) + " lần thử.");
         }
@@ -152,11 +159,12 @@ public class AuthServiceImpl implements AuthService {
             throw new BusinessRuleException("Mật khẩu mới và xác nhận mật khẩu không trùng khớp.");
         }
 
-        if (request.getNewPassword().length() < 6) {
-            throw new BusinessRuleException("Mật khẩu mới phải có tối thiểu 6 ký tự để bảo đảm an toàn.");
+        if (request.getNewPassword().length() < 8
+                || !request.getNewPassword().matches("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).+$")) {
+            throw new BusinessRuleException("Mật khẩu mới cần có ít nhất 8 ký tự gồm chữ hoa, chữ thường, chữ số và ký tự đặc biệt.");
         }
 
-        String targetEmail = request.getEmail().trim().toLowerCase();
+        String targetEmail = resolveCanonicalEmail(request.getEmail());
         boolean updated = false;
 
         // Cập nhật cho Bệnh nhân nếu có
@@ -202,5 +210,22 @@ public class AuthServiceImpl implements AuthService {
             return name.charAt(0) + "***" + domain;
         }
         return name.substring(0, 2) + "***" + name.charAt(name.length() - 1) + domain;
+    }
+
+    private String resolveCanonicalEmail(String identifier) {
+        String key = identifier == null ? "" : identifier.trim();
+        Optional<PatientProfile> patient = patientProfileRepository.findByEmail(key)
+                .or(() -> patientProfileRepository.findByUsername(key))
+                .or(() -> patientProfileRepository.findByPhone(key));
+        if (patient.isPresent() && patient.get().getEmail() != null && !patient.get().getEmail().isBlank()) {
+            return patient.get().getEmail().trim().toLowerCase();
+        }
+        Optional<StaffAccount> staff = staffAccountRepository.findByEmail(key)
+                .or(() -> staffAccountRepository.findByUsername(key))
+                .or(() -> staffAccountRepository.findByPhone(key));
+        if (staff.isPresent() && staff.get().getEmail() != null && !staff.get().getEmail().isBlank()) {
+            return staff.get().getEmail().trim().toLowerCase();
+        }
+        return key.toLowerCase();
     }
 }

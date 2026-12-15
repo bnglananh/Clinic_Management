@@ -224,7 +224,7 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
               </button>
             </div>
             @if (registerForm.get('password')?.touched && registerForm.get('password')?.invalid) {
-              <span class="error-msg">Mật khẩu cần tối thiểu 6 ký tự.</span>
+              <span class="error-msg">Mật khẩu cần tối thiểu 8 ký tự, gồm chữ hoa, chữ thường, chữ số và ký tự đặc biệt.</span>
             }
           </div>
 
@@ -769,7 +769,7 @@ export class RegisterComponent {
       email: ['', [Validators.required, Validators.email]],
       dateOfBirth: ['1995-05-15', [birthDateValidator]],
       gender: ['Nam'],
-      password: ['', [Validators.required, Validators.minLength(6)]],
+      password: ['', [Validators.required, Validators.minLength(8), Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/)]],
       confirmPassword: ['', [Validators.required]],
       agreeTerms: [true, [Validators.requiredTrue]],
     },

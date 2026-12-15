@@ -9,8 +9,7 @@ test.describe('E2E UC19-UC24: Phân hệ Quản trị viên (Tài khoản, Thu�
       '/admin/dashboard',
       '/admin/users',
       '/admin/patients',
-      '/admin/pharmacy/drugs',
-      '/admin/pharmacy/inventory',
+      '/admin/pharmacy',
       '/admin/services',
       '/admin/schedules',
       '/admin/audit-logs',
@@ -19,6 +18,17 @@ test.describe('E2E UC19-UC24: Phân hệ Quản trị viên (Tài khoản, Thu�
     for (const route of adminRoutes) {
       await page.goto(route);
       await page.waitForLoadState('networkidle');
+      await expect(page.locator('body')).not.toContainText('500 Internal Server Error');
+    }
+  });
+
+  test('Admin có thể mở mọi màn hình quản trị chính', async ({ page }) => {
+    await loginViaUi(page, 'admin');
+    for (const path of ['/admin/dashboard', '/admin/users', '/admin/patients', '/admin/pharmacy',
+      '/admin/services', '/admin/schedules', '/admin/audit-logs']) {
+      await page.goto(path);
+      await page.waitForLoadState('networkidle');
+      await expect(page).toHaveURL(new RegExp(path.replaceAll('/', '\\/')));
       await expect(page.locator('body')).not.toContainText('500 Internal Server Error');
     }
   });

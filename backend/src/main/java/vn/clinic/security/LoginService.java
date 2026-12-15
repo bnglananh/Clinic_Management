@@ -79,7 +79,8 @@ public class LoginService {
 
         Optional<PatientProfile> patient = patientRepository.findByUsername(identifier)
                 .or(() -> patientRepository.findByEmail(identifier))
-                .or(() -> patientRepository.findByPhone(identifier));
+                .or(() -> patientRepository.findByPhone(identifier))
+                .or(() -> patientRepository.findByIdentityCardNumber(identifier));
         if (patient.isPresent() && patient.get().getPassword() != null) {
             PatientProfile p = patient.get();
             checkPasswordWithLockout(p.getId(), request.getPassword(), p.getPassword());

@@ -21,19 +21,21 @@ def test_tc_uc02_025_concurrent_slot_lock_race_condition(anon_client):
     results = []
     lock = threading.Lock()
 
-    # Tạo token bệnh nhân dùng chung để bắn request song song
-    payload = build_register_payload()
-    reg = anon_client.post("/api/auth/register", json=payload)
-    assert reg.status_code == 201
-    token = ApiClient.unwrap(reg)["accessToken"]
+    # Mỗi lượt phải có chủ sở hữu hợp lệ riêng; API không tin ownerId giả do client gửi.
+    patients = []
+    for _ in range(n_threads):
+        reg = anon_client.post("/api/auth/register", json=build_register_payload())
+        assert reg.status_code == 201
+        data = ApiClient.unwrap(reg)
+        patients.append((data["user"]["id"], anon_client.with_token(data["accessToken"])))
 
     def attempt(idx: int):
-        client = anon_client.with_token(token)
+        patient_id, client = patients[idx]
         req = {
             "doctorId": doctor_id,
             "appointmentDate": appt_date,
             "timeSlot": slot,
-            "ownerId": f"owner-{idx}-{unique_suffix()}",
+            "ownerId": patient_id,
         }
         barrier.wait()
         r = client.post("/api/appointments/slot-locks", json=req)

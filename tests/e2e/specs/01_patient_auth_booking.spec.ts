@@ -30,8 +30,8 @@ test.describe('E2E UC01, UC02, UC03: Cổng Bệnh nhân (Đăng ký, Đăng nh�
     await page.waitForURL(/\/patient/, { timeout: 15000 });
 
     await page.waitForLoadState('networkidle');
-    // Kiểm tra đã đăng nhập thành công (có token trong localStorage)
-    const hasToken = await page.evaluate(() => Object.keys(localStorage).some((k) => k.toLowerCase().includes('token')));
+    // AuthService chủ động lưu phiên trong sessionStorage và xóa token cũ trong localStorage.
+    const hasToken = await page.evaluate(() => Object.keys(sessionStorage).some((k) => k.toLowerCase().includes('token')));
     expect(hasToken).toBeTruthy();
 
     // Điều hướng sang trang đặt lịch
@@ -56,5 +56,26 @@ test.describe('E2E UC01, UC02, UC03: Cổng Bệnh nhân (Đăng ký, Đăng nh�
     await page.waitForLoadState('networkidle');
     await expect(page).toHaveURL(/\/patient\/queue/);
     await expect(page.locator('body')).not.toContainText('500 Internal Server Error');
+  });
+
+  test('TC-UC04-001, UC05-001, UC07-001: Bệnh nhân mở các trang hàng đợi, hồ sơ và hóa đơn', async ({ page }) => {
+    await loginViaUi(page, 'benhnhan');
+
+    for (const [path, heading] of [
+      ['/patient/queue', 'Theo Dõi Lượt Khám & Số Thứ Tự'],
+      ['/patient/records', 'Hồ Sơ Bệnh Án & Toa Thuốc'],
+      ['/patient/billing', 'Hóa Đơn & Thanh Toán Trực Tuyến'],
+    ]) {
+      await page.goto(path);
+      await page.waitForLoadState('networkidle');
+      await expect(page.getByRole('heading', { name: heading })).toBeVisible();
+      await expect(page.locator('body')).not.toContainText('500 Internal Server Error');
+    }
+
+    await page.goto('/patient/profile');
+    await page.waitForLoadState('networkidle');
+    await expect(page.getByRole('heading', { name: 'Thông tin hành chính & Liên hệ' })).toBeVisible();
+    await page.locator('#tab-btn-medical').click();
+    await expect(page.getByRole('heading', { name: 'Hồ sơ sức khỏe & Tiền sử dị ứng' })).toBeVisible();
   });
 });

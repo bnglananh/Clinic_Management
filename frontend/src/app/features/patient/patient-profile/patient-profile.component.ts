@@ -505,7 +505,7 @@ type ProfileTab = 'general' | 'medical' | 'security' | 'ecard';
                 <ul class="rules-list">
                   <li>
                     <app-clinic-icon name="check" [size]="13" color="#5E8B7E"></app-clinic-icon>
-                    Mật khẩu mới tối thiểu 6 ký tự để đảm bảo an toàn truy cập dữ liệu bệnh án.
+                    Mật khẩu mới tối thiểu 8 ký tự, gồm chữ hoa, chữ thường, chữ số và ký tự đặc biệt.
                   </li>
                   <li>
                     <app-clinic-icon name="check" [size]="13" color="#5E8B7E"></app-clinic-icon>
@@ -547,7 +547,7 @@ type ProfileTab = 'general' | 'medical' | 'security' | 'ecard';
                 <!-- Mật khẩu mới -->
                 <div class="form-group">
                   <label class="form-label" for="newPassword">
-                    Mật khẩu mới (Tối thiểu 6 ký tự) <span class="req">*</span>
+                    Mật khẩu mới (Tối thiểu 8 ký tự, gồm các nhóm ký tự) <span class="req">*</span>
                   </label>
                   <div class="input-password-wrap">
                     <input
@@ -568,7 +568,7 @@ type ProfileTab = 'general' | 'medical' | 'security' | 'ecard';
                     </button>
                   </div>
                   @if (passwordForm.get('newPassword')?.touched && passwordForm.get('newPassword')?.invalid) {
-                    <span class="field-error">Mật khẩu mới phải có tối thiểu 6 ký tự</span>
+                    <span class="field-error">Mật khẩu cần tối thiểu 8 ký tự, gồm chữ hoa, chữ thường, chữ số và ký tự đặc biệt.</span>
                   }
                 </div>
 
@@ -1734,7 +1734,7 @@ export class PatientProfileComponent implements OnInit {
 
     this.passwordForm = this.fb.group({
       currentPassword: ['', [Validators.required]],
-      newPassword: ['', [Validators.required, Validators.minLength(6)]],
+      newPassword: ['', [Validators.required, Validators.minLength(8), Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/)]],
       confirmPassword: ['', [Validators.required]],
     });
   }
