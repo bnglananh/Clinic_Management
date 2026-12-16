@@ -998,6 +998,57 @@ showResult('11.24 Lịch hẹn còn hiệu lực có thể làm kín slot bác s
     .sort({ timeSlot: 1 })
 );
 
+// 11.25 Toàn bộ danh mục dịch vụ y tế (GET /api/admin/services) gồm cả dịch vụ đang mở và tạm ngưng, phân nhóm theo category.
+showResult('11.25 Toàn bộ danh mục dịch vụ y tế & phòng thực hiện',
+  db.medical_services.find({}, { serviceCode: 1, serviceName: 1, category: 1, roomName: 1, price: 1, unit: 1, active: 1 })
+    .sort({ category: 1, serviceCode: 1 })
+);
+
+// 11.26 Toàn bộ danh mục ICD-10 & kiểm tra danh mục thuốc kèm hạn sử dụng (hết hạn / sắp hết hạn trong 30 ngày).
+const in30Days = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+showResult('11.26 Toàn bộ danh mục ICD-10 & thuốc có HSD hết hạn hoặc sắp hết hạn (<= 30 ngày)',
+  {
+    icd10All: db.icd10_codes.find({}, { code: 1, nameVi: 1, nameEn: 1, group: 1 }).sort({ code: 1 }).toArray(),
+    drugsAllCount: db.pharmacy_drugs.countDocuments(),
+    expiringOrExpiredDrugs: db.pharmacy_drugs.find(
+      { expiryDate: { $lte: in30Days } },
+      { code: 1, name: 1, batchNumber: 1, expiryDate: 1, stockQuantity: 1, status: 1 }
+    ).sort({ expiryDate: 1 }).toArray(),
+  }
+);
+
+// 11.27 Toàn bộ tài khoản nhân viên, tài khoản bệnh nhân (ẩn password) & tổng quan toàn bộ lịch hẹn theo trạng thái.
+showResult('11.27 Danh sách toàn bộ tài khoản & tổng quan lịch hẹn toàn hệ thống',
+  {
+    staffAccounts: db.staff_accounts.find({}, { password: 0 }).sort({ role: 1, fullName: 1 }).toArray(),
+    patientAccounts: db.patients.find({}, { password: 0 }).sort({ patientCode: 1 }).toArray(),
+    appointmentsByStatus: db.appointments.aggregate([
+      { $group: { _id: '$status', count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+    ]).toArray(),
+  }
+);
+
+// 11.28 Lịch trực ca tối (EVENING: 17:30 - 20:30) của bác sĩ & các lịch hẹn khung giờ tối.
+showResult('11.28 Danh sách ca trực tối (EVENING) và lịch hẹn từ 17:30 - 20:30',
+  {
+    eveningSchedules: db.doctor_schedules.find(
+      { shift: 'EVENING' },
+      { doctorId: 1, doctorName: 1, specialty: 1, roomName: 1, date: 1, shift: 1, status: 1 }
+    ).sort({ date: 1, doctorName: 1 }).toArray(),
+    eveningAppointments: db.appointments.find(
+      { timeSlot: { $gte: '17:30' } },
+      { appointmentCode: 1, patientName: 1, doctorName: 1, appointmentDate: 1, timeSlot: 1, status: 1 }
+    ).sort({ appointmentDate: -1, timeSlot: 1 }).toArray(),
+  }
+);
+
+// 11.29 Lịch sử giao dịch nhập/xuất/điều chỉnh kho thuốc gần nhất (GET /api/admin/pharmacy/drugs/{id}/transactions).
+showResult('11.29 20 giao dịch kho thuốc gần nhất',
+  db.stock_transactions.find({}, { drugId: 1, drugCode: 1, drugName: 1, type: 1, quantity: 1, reason: 1, performedBy: 1, timestamp: 1 })
+    .sort({ timestamp: -1 }).limit(20)
+);
+
 // ==============================================================================================
 // PHÂN HỆ 12: DASHBOARD VẬN HÀNH GIỐNG /api/reports/dashboard, /departments, /export
 // ==============================================================================================
