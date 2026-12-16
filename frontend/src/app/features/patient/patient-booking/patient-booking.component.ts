@@ -25,8 +25,6 @@ interface DoctorOption {
   departmentId: string;
   departmentName: string;
   roomName: string;
-  experienceYears: number;
-  rating: number;
 }
 
 type TimeSlotOption = TimeSlotAvailability;
@@ -172,12 +170,7 @@ const AVAILABLE_DAYS = buildAvailableDays();
                   <h3 class="doc-name">{{ doc.name }}</h3>
                   <span class="doc-dept">{{ doc.departmentName }}</span>
                   <div class="doc-stats">
-                    <span class="stat-exp">
-                      <app-clinic-icon name="sparkle" [size]="14" color="#B8955A"></app-clinic-icon>
-                      {{ doc.rating }} (Đánh giá xuất sắc)
-                    </span>
-                    <span class="stat-sep">•</span>
-                    <span>{{ doc.experienceYears }} năm kinh nghiệm</span>
+                    <span>{{ doc.roomName }}</span>
                   </div>
                 </div>
                 <div class="radio-indicator">
@@ -1318,8 +1311,6 @@ export class PatientBookingComponent implements OnInit {
         departmentId: this.deptKeyOf(d.department),
         departmentName: d.department || 'Khoa Nội Tổng Quát',
         roomName: d.roomName || 'Phòng Khám Nội 101',
-        experienceYears: 12,
-        rating: 4.9,
       }));
       this.doctors.set(mappedDocs);
 

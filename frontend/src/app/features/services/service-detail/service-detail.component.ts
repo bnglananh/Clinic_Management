@@ -218,12 +218,6 @@ import { ServiceDetail } from '../../../core/models/service-detail.model';
                     </div>
                     <span class="price-sub-note">Đã bao gồm vật tư & hồ sơ điện tử</span>
                   </div>
-
-                  <!-- Floating Quality Badge -->
-                  <div class="floating-trust-pill">
-                    <app-clinic-icon name="sparkle" [size]="14" color="#ECC880"></app-clinic-icon>
-                    <span>Đánh giá 4.98/5.0 từ hơn 1,400+ bệnh nhân</span>
-                  </div>
                 </div>
 
                 <div class="card-bottom-info">

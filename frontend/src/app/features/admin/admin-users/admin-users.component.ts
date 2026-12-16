@@ -240,14 +240,28 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
 
               <div class="form-group">
                 <label>Khoa / Phòng ban <span class="required">*</span></label>
-                <input
-                  type="text"
+                <select
                   [(ngModel)]="newDepartment"
                   name="department"
-                  placeholder="vd: Khoa Tim Mạch"
                   required
-                  class="clinic-input"
-                />
+                  class="clinic-select"
+                >
+                  @for (dept of departmentOptions(); track dept) {
+                    <option [value]="dept">{{ dept }}</option>
+                  }
+                  <option value="__CUSTOM__">+ Nhập khoa / phòng ban khác...</option>
+                </select>
+                @if (newDepartment === '__CUSTOM__') {
+                  <input
+                    type="text"
+                    [(ngModel)]="customDepartment"
+                    name="customDepartment"
+                    placeholder="Nhập tên khoa / phòng ban mới..."
+                    required
+                    class="clinic-input"
+                    style="margin-top: 8px;"
+                  />
+                }
               </div>
 
               <div class="form-group">
@@ -740,6 +754,23 @@ export class AdminUsersComponent {
     return list;
   });
 
+  departmentOptions = computed(() => {
+    const defaults = [
+      'Khoa Tim Mạch',
+      'Khoa Nội Tổng Quát',
+      'Khoa Tiêu Hóa',
+      'Khoa Tai Mũi Họng',
+      'Khoa Cận Lâm Sàng',
+      'Phòng Tiếp Đón - Thu Ngân',
+      'Khoa Dược & Vật Tư Y Tế',
+      'Ban Giám Đốc & CNTT',
+    ];
+    const fromDb = this.allAccounts()
+      .map((a) => (a.department || '').trim())
+      .filter((d) => d.length > 0);
+    return Array.from(new Set([...defaults, ...fromDb]));
+  });
+
   // Modal State
   isModalOpen = signal<boolean>(false);
   formError = signal<string>('');
@@ -749,7 +780,8 @@ export class AdminUsersComponent {
   newRole: UserRole = 'DOCTOR';
   newPhone = '';
   newEmail = '';
-  newDepartment = '';
+  newDepartment = 'Khoa Tim Mạch';
+  customDepartment = '';
   newTitle = '';
 
   openCreateModal(): void {
@@ -759,7 +791,8 @@ export class AdminUsersComponent {
     this.newRole = 'DOCTOR';
     this.newPhone = '';
     this.newEmail = '';
-    this.newDepartment = '';
+    this.newDepartment = this.departmentOptions()[0] || 'Khoa Tim Mạch';
+    this.customDepartment = '';
     this.newTitle = '';
     this.isModalOpen.set(true);
   }
@@ -773,7 +806,16 @@ export class AdminUsersComponent {
   }
 
   submitCreateStaff(): void {
-    if (!this.newFullName.trim() || !this.newUsername.trim() || !this.newPhone.trim() || !this.newEmail.trim()) {
+    const resolvedDepartment =
+      this.newDepartment === '__CUSTOM__' ? this.customDepartment.trim() : this.newDepartment.trim();
+
+    if (
+      !this.newFullName.trim() ||
+      !this.newUsername.trim() ||
+      !this.newPhone.trim() ||
+      !this.newEmail.trim() ||
+      !resolvedDepartment
+    ) {
       this.formError.set('Vui lòng điền đầy đủ các thông tin bắt buộc (*).');
       return;
     }
@@ -784,7 +826,7 @@ export class AdminUsersComponent {
       email: this.newEmail.trim(),
       phone: this.newPhone.trim(),
       role: this.newRole,
-      department: this.newDepartment.trim() || 'Khoa Khám Bệnh',
+      department: resolvedDepartment,
       title: this.newTitle.trim() || 'Bác sĩ chuyên khoa',
       status: 'ACTIVE',
     });
