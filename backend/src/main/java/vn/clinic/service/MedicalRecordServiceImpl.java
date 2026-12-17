@@ -142,6 +142,7 @@ public class MedicalRecordServiceImpl implements MedicalRecordService {
     @Audited(entity = "EMR", action = "CREATE", summary = "Tạo bệnh án điện tử")
     @Override
     public MedicalRecordDto createRecord(CreateMedicalRecordRequest request) {
+        validateNoDuplicatePrescriptions(request.getPrescriptions());
         String patientCode = "BN-2026-0001";
         String patientName = "Bệnh nhân";
         String patientGender = "NAM";
@@ -505,6 +506,29 @@ public class MedicalRecordServiceImpl implements MedicalRecordService {
     }
 
     /** Tìm thuốc trong kho theo ID, rồi mã thuốc, rồi đúng tên. */
+    private void validateNoDuplicatePrescriptions(List<PrescriptionItem> prescriptions) {
+        if (prescriptions == null || prescriptions.size() < 2) return;
+        java.util.Set<String> seenIds = new java.util.HashSet<>();
+        java.util.Set<String> seenCodes = new java.util.HashSet<>();
+        java.util.Set<String> seenNames = new java.util.HashSet<>();
+        for (PrescriptionItem rx : prescriptions) {
+            if (rx == null) continue;
+            String label = rx.getName() != null && !rx.getName().isBlank() ? rx.getName() : rx.getCode();
+            if (rx.getDrugId() != null && !rx.getDrugId().isBlank()
+                    && !seenIds.add(rx.getDrugId().trim().toLowerCase())) {
+                throw new BusinessRuleException("Không được kê trùng thuốc trong cùng một đơn thuốc: " + label);
+            }
+            if (rx.getCode() != null && !rx.getCode().isBlank()
+                    && !seenCodes.add(rx.getCode().trim().toLowerCase())) {
+                throw new BusinessRuleException("Không được kê trùng thuốc trong cùng một đơn thuốc: " + label);
+            }
+            if (rx.getName() != null && !rx.getName().isBlank()
+                    && !seenNames.add(rx.getName().trim().toLowerCase())) {
+                throw new BusinessRuleException("Không được kê trùng thuốc trong cùng một đơn thuốc: " + label);
+            }
+        }
+    }
+
     private Optional<PharmacyDrug> resolveDrug(PrescriptionItem rx) {
         if (rx.getDrugId() != null && !rx.getDrugId().isBlank()) {
             Optional<PharmacyDrug> byId = pharmacyDrugRepository.findById(rx.getDrugId());
