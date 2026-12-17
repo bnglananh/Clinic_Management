@@ -100,6 +100,13 @@ function buildStation(info: RoomInfo, board: LobbyBoardRoom | undefined): Clinic
   };
 }
 
+/** "Thứ Năm, 17/12/2026" theo giờ máy. */
+function formatLobbyDate(d: Date): string {
+  const weekdays = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${weekdays[d.getDay()]}, ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+}
+
 @Component({
   selector: 'app-lobby-display',
   standalone: true,
@@ -139,7 +146,7 @@ function buildStation(info: RoomInfo, board: LobbyBoardRoom | undefined): Clinic
           <!-- Digital Clock -->
           <div class="digital-clock">
             <span class="clock-time font-bold">{{ currentTime() }}</span>
-            <span class="clock-date">Thứ Ba, 06/10/2026</span>
+            <span class="clock-date">{{ currentDate() }}</span>
           </div>
 
           <a routerLink="/" class="btn-return-home" title="Trở về trang chủ">
@@ -1469,6 +1476,7 @@ function buildStation(info: RoomInfo, board: LobbyBoardRoom | undefined): Clinic
 })
 export class LobbyDisplayComponent implements OnInit, OnDestroy {
   currentTime = signal<string>(new Date().toLocaleTimeString('vi-VN'));
+  currentDate = signal<string>(formatLobbyDate(new Date()));
   selectedRoomId = signal<string>('room-101');
   selectedCategory = signal<'ALL' | 'KHAM_BENH' | 'CAN_LAM_SANG'>('ALL');
   autoRotate = signal<boolean>(true);
@@ -1562,7 +1570,9 @@ export class LobbyDisplayComponent implements OnInit, OnDestroy {
 
       // Clock timer
       this.timerInterval = setInterval(() => {
-        this.currentTime.set(new Date().toLocaleTimeString('vi-VN'));
+        const now = new Date();
+        this.currentTime.set(now.toLocaleTimeString('vi-VN'));
+        this.currentDate.set(formatLobbyDate(now));
       }, 1000);
 
       // Auto rotate rooms
