@@ -2878,13 +2878,21 @@ export class DoctorWorkspaceComponent implements OnInit {
       this.message.warning('Số lượng thuốc phải lớn hơn 0.');
       return;
     }
-    const alreadyPrescribed = this.medicalService
+    const isDuplicate = this.medicalService
       .activeRecord()
-      .prescriptions.filter((p) => p.medicineId === med.id)
-      .reduce((sum, p) => sum + p.totalQuantity, 0);
-    if (med.stockQuantity !== undefined && qty + alreadyPrescribed > med.stockQuantity) {
+      .prescriptions.some(
+        (p) => p.medicineId === med.id || (med.code && p.medicineCode === med.code)
+      );
+    if (isDuplicate) {
+      this.message.warning(
+        `Thuốc ${med.name} đã có trong đơn thuốc. Không được chọn trùng trên 1 lần cho cùng đơn thuốc.`
+      );
+      return;
+    }
+
+    if (med.stockQuantity !== undefined && qty > med.stockQuantity) {
       this.message.error(
-        `Kho chỉ còn ${med.stockQuantity} ${this.unitLabel(med.unit)} ${med.name}, không đủ để kê ${qty + alreadyPrescribed}.`
+        `Kho chỉ còn ${med.stockQuantity} ${this.unitLabel(med.unit)} ${med.name}, không đủ để kê ${qty}.`
       );
       return;
     }

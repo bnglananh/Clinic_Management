@@ -14,6 +14,8 @@ import vn.clinic.model.AppointmentStatus;
 import vn.clinic.model.DoctorSchedule;
 import vn.clinic.model.MedicalService;
 import vn.clinic.model.NotificationType;
+import vn.clinic.model.QueueStatus;
+import vn.clinic.model.QueueTicket;
 import vn.clinic.model.StaffAccount;
 import vn.clinic.model.UserRole;
 import vn.clinic.model.WorkShift;
@@ -21,6 +23,7 @@ import vn.clinic.repository.AppointmentRepository;
 import vn.clinic.repository.DoctorScheduleRepository;
 import vn.clinic.repository.MedicalServiceRepository;
 import vn.clinic.repository.PatientProfileRepository;
+import vn.clinic.repository.QueueTicketRepository;
 import vn.clinic.repository.StaffAccountRepository;
 import vn.clinic.store.Leaderboard;
 import vn.clinic.store.SlotLockStore;
@@ -51,6 +54,9 @@ public class AppointmentServiceImpl implements AppointmentService {
     private final StaffAccountRepository staffAccountRepository;
     private final DoctorScheduleRepository doctorScheduleRepository;
     private final MedicalServiceRepository medicalServiceRepository;
+
+    @Autowired(required = false)
+    private QueueTicketRepository queueTicketRepository;
 
     static final Duration SLOT_HOLD_TTL = Duration.ofMinutes(10);
     private static final int SLOT_MINUTES = 15;
@@ -160,6 +166,9 @@ public class AppointmentServiceImpl implements AppointmentService {
             if (patientCode == null) patientCode = profile.get().getPatientCode();
         }
 
+        // Chặn bệnh nhân đang có lượt khám diễn ra trong ngày hoặc đặt 2 bác sĩ chồng lấn giờ khám
+        validatePatientEligibility(patientId, request.getPhone(), request.getAppointmentDate(), request.getTimeSlot(), null);
+
         long nextIndex = appointmentRepository.count() + 1;
         String appointmentCode = String.format("LH-2026-%04d", nextIndex);
         String nowIso = LocalDateTime.now().format(DateTimeFormatter.ISO_DATE_TIME);
@@ -233,6 +242,7 @@ public class AppointmentServiceImpl implements AppointmentService {
                             request.getNewTimeSlot(), request.getNewAppointmentDate())
             );
         }
+        validatePatientEligibility(apt.getPatientId(), apt.getPhone(), request.getNewAppointmentDate(), request.getNewTimeSlot(), apt.getId());
 
         String oldDate = apt.getAppointmentDate();
         String oldSlot = apt.getTimeSlot();
@@ -522,6 +532,36 @@ public class AppointmentServiceImpl implements AppointmentService {
             return LocalTime.parse(timeSlot.split("-")[0].trim(), DateTimeFormatter.ofPattern("HH:mm"));
         } catch (Exception e) {
             return null;
+        }
+    }
+
+    /** Chặn bệnh nhân đang có lượt khám diễn ra trong ngày hoặc đã có lịch hẹn chồng lấn khung giờ với bác sĩ khác. */
+    private void validatePatientEligibility(String patientId, String phone, String date, String timeSlot, String excludeAppointmentId) {
+        String normalizedPhone = phone != null ? phone.trim() : null;
+        if (queueTicketRepository != null && patientId != null && date != null && date.equals(LocalDate.now().toString())) {
+            for (QueueTicket ticket : queueTicketRepository.findByPatientId(patientId)) {
+                if (ticket.getCheckinTime() == null || !ticket.getCheckinTime().startsWith(date)) continue;
+                QueueStatus st = ticket.getStatus();
+                if (st == QueueStatus.WAITING || st == QueueStatus.IN_PROGRESS
+                        || st == QueueStatus.WAITING_RESULTS || st == QueueStatus.RESULTS_READY) {
+                    throw new BusinessRuleException(String.format(
+                            "Bạn đang có lượt khám đang diễn ra hôm nay (số %s tại %s). Vui lòng hoàn tất lượt khám hiện tại trước khi đặt lịch mới.",
+                            ticket.getTicketNumber(), ticket.getRoomName()));
+                }
+            }
+        }
+
+        List<Appointment> dayApts = appointmentRepository.search(date, null, null, null, null);
+        for (Appointment existing : dayApts) {
+            if (existing.getStatus() == AppointmentStatus.CANCELLED) continue;
+            if (excludeAppointmentId != null && excludeAppointmentId.equals(existing.getId())) continue;
+            boolean samePatient = (patientId != null && patientId.equals(existing.getPatientId()))
+                    || (normalizedPhone != null && !normalizedPhone.isBlank() && normalizedPhone.equals(existing.getPhone()));
+            if (samePatient && slotsOverlap(existing.getTimeSlot(), timeSlot)) {
+                throw new BusinessRuleException(String.format(
+                        "Bạn đã có lịch hẹn trong khung giờ %s ngày %s (%s - %s). Không thể đặt trùng 2 bác sĩ cùng một thời điểm.",
+                        existing.getTimeSlot(), date, existing.getDepartment(), existing.getDoctorName()));
+            }
         }
     }
 
