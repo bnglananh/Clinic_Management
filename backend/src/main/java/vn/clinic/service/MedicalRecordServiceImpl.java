@@ -427,7 +427,7 @@ public class MedicalRecordServiceImpl implements MedicalRecordService {
         }
 
         List<CreateBillRequest.CreateBillItemRequest> items = new ArrayList<>();
-        MedicalService consultation = findConsultationService(record.getRoomName());
+        MedicalService consultation = findConsultationService(record.getRoomName(), record.getDepartment());
         items.add(CreateBillRequest.CreateBillItemRequest.builder()
                 .type(BillItemType.CONSULTATION)
                 .name(consultation != null ? consultation.getServiceName() : "Phí khám bệnh")
@@ -491,18 +491,40 @@ public class MedicalRecordServiceImpl implements MedicalRecordService {
         log.info("Lập hóa đơn {} cho bệnh án {} (tổng {} đ)", bill.getBillCode(), record.getVisitCode(), bill.getTotalAmount());
     }
 
-    /** Phí khám theo phòng khám của bệnh án; không khớp phòng thì lấy dịch vụ khám rẻ nhất đang hoạt động. */
-    private MedicalService findConsultationService(String roomName) {
+    /**
+     * Phí khám theo phòng khám của bệnh án; phòng chưa có dịch vụ khám riêng (vd phòng mới mở thêm ca chiều/tối)
+     * thì lấy dịch vụ khám của chuyên khoa (cùng giá niêm yết lúc đặt lịch); cuối cùng mới lấy dịch vụ khám rẻ nhất.
+     */
+    private MedicalService findConsultationService(String roomName, String department) {
         List<MedicalService> consultations = medicalServiceRepository.findAll().stream()
                 .filter(s -> s.isActive() && CONSULTATION_CATEGORY.equalsIgnoreCase(s.getCategory()))
                 .collect(Collectors.toList());
-        return consultations.stream()
+        Optional<MedicalService> byRoom = consultations.stream()
                 .filter(s -> roomName != null && roomName.equalsIgnoreCase(s.getRoomName()))
-                .findFirst()
-                .orElseGet(() -> consultations.stream()
-                        .filter(s -> s.getPrice() != null)
-                        .min(Comparator.comparing(MedicalService::getPrice))
-                        .orElse(null));
+                .findFirst();
+        if (byRoom.isPresent()) return byRoom.get();
+        String key = departmentKey(department);
+        if (key != null) {
+            Optional<MedicalService> byDept = consultations.stream()
+                    .filter(s -> s.getServiceName() != null && s.getServiceName().toLowerCase().contains(key))
+                    .max(Comparator.comparing(MedicalService::getPrice, Comparator.nullsFirst(Comparator.naturalOrder())));
+            if (byDept.isPresent()) return byDept.get();
+        }
+        return consultations.stream()
+                .filter(s -> s.getPrice() != null)
+                .min(Comparator.comparing(MedicalService::getPrice))
+                .orElse(null);
+    }
+
+    /** Từ khóa nhận diện chuyên khoa trong tên dịch vụ khám (khớp cách tính giá ở màn hình đặt lịch). */
+    private static String departmentKey(String department) {
+        if (department == null || department.isBlank()) return null;
+        String d = department.toLowerCase();
+        if (d.contains("tim")) return "tim";
+        if (d.contains("tiêu")) return "tiêu";
+        if (d.contains("tai")) return "tai";
+        if (d.contains("nội")) return "nội tổng quát"; // tránh khớp nhầm "Tai Mũi Họng kèm nội soi"
+        return null;
     }
 
     /** Tìm thuốc trong kho theo ID, rồi mã thuốc, rồi đúng tên. */

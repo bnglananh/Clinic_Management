@@ -1,4 +1,4 @@
-﻿-- =========================================================================
+-- =========================================================================
 -- SMART CLINIC EMR – Dữ liệu mẫu Cassandra (khớp dữ liệu MongoDB, ngày tham chiếu 05/12/2026)
 -- Chạy sau init-schema.cql:  cqlsh -f scripts/cassandra/seed-data.cql
 -- INSERT là upsert theo khóa chính; event_id là timeuuid cố định nên chạy lại không bị nhân đôi.

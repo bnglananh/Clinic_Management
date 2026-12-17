@@ -6,6 +6,7 @@ import uuid
 import pytest
 
 from utils.api_client import ApiClient
+from utils.slots import free_slot
 from utils.data_factory import build_register_payload, future_date_str, unique_suffix
 
 
@@ -200,9 +201,7 @@ def test_tc_uc02_012_confirm_booking_without_slot_lock_rejected(patient_a):
     """Không thể xác nhận lịch nếu bệnh nhân chưa giữ slot."""
     uid = patient_a["user"]["id"]
     date = future_date_str(random.randint(90, 365))
-    hour = random.randint(8, 16)
-    minute = random.choice((0, 15, 30, 45))
-    slot = f"{hour:02d}:{minute:02d}"
+    slot = free_slot(None, "usr-doc-01", date)  # khung hợp lệ: chỉ thiếu bước giữ chỗ
     response = patient_a["client"].post("/api/appointments", json={
         "patientId": uid, "patientName": patient_a["user"]["fullName"],
         "phone": patient_a["payload"]["phone"], "department": "Khoa Tim Mạch",
@@ -214,6 +213,7 @@ def test_tc_uc02_012_confirm_booking_without_slot_lock_rejected(patient_a):
     if created_id:
         patient_a["client"].put(f"/api/appointments/{created_id}/cancel", json={"reason": "Test cleanup"})
     assert response.status_code in (400, 409), f"Đặt lịch không lock vẫn được chấp nhận: {response.status_code} {response.text}"
+    assert "giữ chỗ" in response.text, response.text
 
 
 @pytest.mark.p1
@@ -223,7 +223,7 @@ def test_tc_uc03_015_appointment_list_and_detail_idor(patient_a, patient_b):
     """Không được đọc danh sách/lịch hẹn của bệnh nhân khác bằng patientId hoặc appointmentId."""
     uid_b = patient_b["user"]["id"]
     date = future_date_str(random.randint(40, 250))
-    slot = f"{random.randint(8, 16):02d}:{random.choice((0, 15, 30, 45)):02d}"
+    slot = free_slot(None, "usr-doc-01", date)
     lock = {"doctorId": "usr-doc-01", "appointmentDate": date, "timeSlot": slot, "ownerId": uid_b}
     locked = patient_b["client"].post("/api/appointments/slot-locks", json=lock)
     assert locked.status_code == 200, locked.text

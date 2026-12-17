@@ -132,6 +132,7 @@ public class AppointmentServiceImpl implements AppointmentService {
             throw new BusinessRuleException("Định dạng ngày khám không hợp lệ (YYYY-MM-DD).");
         }
         AppointmentRules.requireNotStarted(request.getAppointmentDate(), request.getTimeSlot(), java.time.LocalDateTime.now());
+        requireBookableSlot(request.getDoctorId(), request.getAppointmentDate(), request.getTimeSlot());
 
         // Kiểm tra xung đột lịch làm việc và chống đặt trùng / chồng lấn khung giờ (1 bệnh nhân / 1 bác sĩ / 1 phòng)
         if (isSlotOccupied(request.getDoctorId(), request.getAppointmentDate(), request.getTimeSlot(), null)) {
@@ -234,6 +235,7 @@ public class AppointmentServiceImpl implements AppointmentService {
         }
 
         AppointmentRules.requireNotStarted(request.getNewAppointmentDate(), request.getNewTimeSlot(), java.time.LocalDateTime.now());
+        requireBookableSlot(apt.getDoctorId(), request.getNewAppointmentDate(), request.getNewTimeSlot());
 
         // Kiểm tra xung đột khung giờ mới (chống trùng & chồng lấn)
         if (isSlotOccupied(apt.getDoctorId(), request.getNewAppointmentDate(), request.getNewTimeSlot(), apt.getId())) {
@@ -322,6 +324,7 @@ public class AppointmentServiceImpl implements AppointmentService {
 
     @Override
     public SlotLockDto lockSlot(SlotLockRequest request) {
+        requireBookableSlot(request.getDoctorId(), request.getAppointmentDate(), request.getTimeSlot());
         if (isSlotOccupied(request.getDoctorId(), request.getAppointmentDate(), request.getTimeSlot(), null)) {
             throw new BusinessRuleException("Khung giờ này đã có lịch hẹn. Vui lòng chọn khung giờ khác.");
         }
@@ -524,6 +527,29 @@ public class AppointmentServiceImpl implements AppointmentService {
             }
         }
         return best;
+    }
+
+    /**
+     * Khung giờ phải là 1 ô 15 phút chuẩn (vd "14:00 - 14:15") thuộc ca trực CONFIRMED của bác sĩ trong ngày.
+     * Trước đây chỉ giao diện ràng buộc điều này; gọi API trực tiếp có thể đặt "03:00" hoặc ngoài ca trực.
+     */
+    private void requireBookableSlot(String doctorId, String date, String timeSlot) {
+        if (doctorId == null || date == null || timeSlot == null || timeSlot.isBlank()) {
+            throw new BusinessRuleException("Thiếu bác sĩ, ngày khám hoặc khung giờ khám.");
+        }
+        String normalized = timeSlot.trim();
+        boolean standard = buildStandard15MinSlots().stream().anyMatch(sl -> sl[0].equals(normalized));
+        if (!standard) {
+            throw new BusinessRuleException(String.format(
+                    "Khung giờ \"%s\" không hợp lệ. Mỗi lượt khám là 1 khung 15 phút chuẩn, ví dụ \"08:00 - 08:15\".", normalized));
+        }
+        if (doctorScheduleRepository == null) return;
+        boolean inShift = getAvailableSlots(doctorId, date.trim(), null).stream()
+                .anyMatch(sl -> normalized.equals(sl.getTime()));
+        if (!inShift) {
+            throw new BusinessRuleException(String.format(
+                    "Bác sĩ không có ca trực khung giờ %s ngày %s. Vui lòng chọn khung giờ trong ca trực của bác sĩ.", normalized, date));
+        }
     }
 
     private static LocalTime parseSlotStart(String timeSlot) {

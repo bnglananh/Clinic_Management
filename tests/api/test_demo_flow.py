@@ -8,24 +8,12 @@ import datetime as dt
 
 import pytest
 from utils.api_client import ApiClient
+from utils.slots import cardio_slot_today, free_slot
 from utils.data_factory import build_register_payload, unique_suffix
 
 ROOM = "Phòng Khám Nội 101"
 DOCTOR_ID = "usr-doc-01"
 DOCTOR_NAME = "TS.BS Trần Minh Hoàng"
-
-
-def _free_slots_today(now):
-    """Các khung 'HH:mm - HH:mm' bắt đầu sau hiện tại >= 2 giờ (ngoài cửa sổ BR-29), xáo trộn để tránh trùng giữa các lần chạy."""
-    import random
-    first = now + dt.timedelta(hours=2, minutes=5)
-    slots = []
-    t = first
-    while t.date() == now.date() and (t + dt.timedelta(minutes=10)).date() == now.date():
-        slots.append(f"{t:%H:%M} - {t + dt.timedelta(minutes=10):%H:%M}")
-        t += dt.timedelta(minutes=1)
-    random.shuffle(slots)
-    return slots[:40]
 
 
 def _drug(admin_client, code):
@@ -36,8 +24,6 @@ def _drug(admin_client, code):
 @pytest.mark.p1
 def test_demo_full_business_flow(anon_client, receptionist_client, doctor_client, admin_client):
     now = dt.datetime.now()
-    if (now + dt.timedelta(hours=2, minutes=40)).date() != now.date():
-        pytest.skip("Quá muộn trong ngày để đặt lịch hẹn hôm nay")
 
     # 1. Bệnh nhân tự đăng ký tài khoản -> nhận JWT
     payload = build_register_payload(full_name=f"Ngô Văn Demo {unique_suffix()}")
@@ -58,15 +44,15 @@ def test_demo_full_business_flow(anon_client, receptionist_client, doctor_client
     })
     assert upd.status_code == 200, upd.text
 
-    # 3. Đặt lịch hôm nay với bác sĩ Tim mạch (giữ chỗ Redis rồi xác nhận)
+    # 3. Đặt lịch hôm nay với bác sĩ Tim mạch đang có ca trực (giữ chỗ Redis rồi xác nhận)
     today = now.date().isoformat()
-    lock = None
-    for slot in _free_slots_today(now):
-        lock = pc.post("/api/appointments/slot-locks",
-                       json={"doctorId": DOCTOR_ID, "appointmentDate": today, "timeSlot": slot, "ownerId": uid})
-        if lock.status_code == 200:
-            break
-    assert lock is not None and lock.status_code == 200, lock.text if lock else "Không còn khung giờ trống"
+    picked = cardio_slot_today(pc, now + dt.timedelta(minutes=5))
+    if picked is None:
+        pytest.skip("Hôm nay các ca trực Tim mạch đã hết khung giờ trống")
+    DOCTOR_ID, DOCTOR_NAME, ROOM, slot = picked
+    lock = pc.post("/api/appointments/slot-locks",
+                   json={"doctorId": DOCTOR_ID, "appointmentDate": today, "timeSlot": slot, "ownerId": uid})
+    assert lock.status_code == 200, lock.text
     apt = pc.post("/api/appointments", json={
         "patientId": uid, "patientName": auth["user"]["fullName"], "phone": payload["phone"],
         "department": "Khoa Tim Mạch", "doctorId": DOCTOR_ID, "doctorName": DOCTOR_NAME,
@@ -180,9 +166,8 @@ def test_demo_checkin_rejects_cancelled_and_other_day_appointments(patient_a, re
     uid = patient_a["user"]["id"]
     import random
     future = (dt.date.today() + dt.timedelta(days=random.randint(20, 300))).isoformat()
-    h, m = random.randint(7, 16), random.randint(0, 59)
     date = future
-    slot = f"{h:02d}:{m:02d} - {h + 1:02d}:{m:02d}"
+    slot = free_slot(None, "usr-doc-04", date)
     lock = patient_a["client"].post("/api/appointments/slot-locks", json={
         "doctorId": "usr-doc-04", "appointmentDate": date, "timeSlot": slot, "ownerId": uid,
     })
@@ -202,7 +187,7 @@ def test_demo_checkin_rejects_cancelled_and_other_day_appointments(patient_a, re
 
 
 @pytest.mark.p2
-@pytest.mark.parametrize("slot", ["15:70 - 15:59", "24:00", "9:00 - 9:30", "sáng mai"])
+@pytest.mark.parametrize("slot", ["15:70 - 15:59", "24:00", "9:00 - 9:30", "sáng mai", "09:07 - 09:22", "03:00 - 03:15"])
 def test_demo_invalid_time_slot_rejected(patient_a, slot):
     uid = patient_a["user"]["id"]
     r = patient_a["client"].post("/api/appointments", json={

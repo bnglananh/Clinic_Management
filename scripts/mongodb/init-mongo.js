@@ -1,4 +1,4 @@
-﻿/**
+/**
  * SMART CLINIC EMR – MongoDB Initialization Script
  * Tạo database `clinic_db`, 12 collection (kèm JSON Schema validator) và index.
  *

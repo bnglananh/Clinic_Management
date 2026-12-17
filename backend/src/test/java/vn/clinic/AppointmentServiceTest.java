@@ -54,7 +54,7 @@ class AppointmentServiceTest {
                 .doctorId("usr-doc-01")
                 .doctorName("TS.BS Trần Minh Hoàng")
                 .appointmentDate(date)
-                .timeSlot("14:00 - 14:30")
+                .timeSlot("14:00 - 14:15")
                 .reasonForVisit("Khám sàng lọc tim mạch")
                 .build();
 
@@ -69,6 +69,18 @@ class AppointmentServiceTest {
     }
 
     @Test
+    @DisplayName("UC02: Từ chối khung giờ không thuộc lưới 15 phút chuẩn (gọi API trực tiếp)")
+    void testCreateAppointment_NonStandardSlot_Rejected() {
+        String date = LocalDate.now().plusDays(7).toString();
+        for (String bad : new String[]{"03:00 - 03:15", "09:07 - 09:22", "10:37", "12:00 - 12:15"}) {
+            assertThrows(BusinessRuleException.class, () -> appointmentService.createAppointment(CreateAppointmentRequest.builder()
+                    .patientName("Hoàng Minh Tuấn").phone("0912345678").department("Khoa Tim Mạch")
+                    .doctorId("usr-doc-01").doctorName("TS.BS Trần Minh Hoàng")
+                    .appointmentDate(date).timeSlot(bad).reasonForVisit("Khám").build()), bad);
+        }
+    }
+
+    @Test
     @DisplayName("UC02 (BR-05): Từ chối đặt trùng khung giờ bác sĩ đã có lịch hẹn")
     void testCreateAppointment_DuplicateSlot_ThrowsBusinessRuleException() {
         String date = LocalDate.now().plusDays(7).toString();
@@ -79,7 +91,7 @@ class AppointmentServiceTest {
                 .doctorId("usr-doc-01")
                 .doctorName("TS.BS Trần Minh Hoàng")
                 .appointmentDate(date)
-                .timeSlot("09:00 - 09:30")
+                .timeSlot("09:00 - 09:15")
                 .reasonForVisit("Tái khám")
                 .build());
 
@@ -90,7 +102,7 @@ class AppointmentServiceTest {
                 .doctorId("usr-doc-01")
                 .doctorName("TS.BS Trần Minh Hoàng")
                 .appointmentDate(date)
-                .timeSlot("09:00 - 09:30") // Trùng với lịch vừa đặt ở trên
+                .timeSlot("09:00 - 09:15") // Trùng với lịch vừa đặt ở trên
                 .reasonForVisit("Đau ngực")
                 .build();
 
@@ -106,14 +118,14 @@ class AppointmentServiceTest {
         String newDate = java.time.LocalDate.now().plusDays(7).toString();
         RescheduleAppointmentRequest request = RescheduleAppointmentRequest.builder()
                 .newAppointmentDate(newDate)
-                .newTimeSlot("15:00 - 15:30")
+                .newTimeSlot("15:00 - 15:15")
                 .reason("Bận công tác đột xuất")
                 .build();
 
         AppointmentDto updated = appointmentService.rescheduleAppointment("apt-03", request);
 
         assertEquals(newDate, updated.getAppointmentDate());
-        assertEquals("15:00 - 15:30", updated.getTimeSlot());
+        assertEquals("15:00 - 15:15", updated.getTimeSlot());
         assertTrue(updated.getNotes().contains("Dời lịch: Bận công tác đột xuất"));
     }
 
@@ -122,7 +134,7 @@ class AppointmentServiceTest {
     void testRescheduleAppointment_PastDate_ThrowsException() {
         RescheduleAppointmentRequest request = RescheduleAppointmentRequest.builder()
                 .newAppointmentDate(java.time.LocalDate.now().minusDays(1).toString())
-                .newTimeSlot("15:00 - 15:30")
+                .newTimeSlot("15:00 - 15:15")
                 .build();
         assertThrows(BusinessRuleException.class, () -> appointmentService.rescheduleAppointment("apt-03", request));
     }
@@ -132,7 +144,7 @@ class AppointmentServiceTest {
     void testRescheduleAppointment_CheckedIn_ThrowsException() {
         RescheduleAppointmentRequest request = RescheduleAppointmentRequest.builder()
                 .newAppointmentDate("2026-10-12")
-                .newTimeSlot("15:00 - 15:30")
+                .newTimeSlot("15:00 - 15:15")
                 .build();
 
         // apt-01 đã ở trạng thái CHECKED_IN

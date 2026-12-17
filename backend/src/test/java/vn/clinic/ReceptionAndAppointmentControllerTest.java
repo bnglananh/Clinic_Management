@@ -63,7 +63,7 @@ class ReceptionAndAppointmentControllerTest {
                 .department("Khoa Tim Mạch")
                 .doctorId("usr-doc-01")
                 .appointmentDate(java.time.LocalDate.now().plusDays(7).toString())
-                .timeSlot("10:00 - 10:30")
+                .timeSlot("10:00 - 10:15")
                 .reasonForVisit("Khám tim")
                 .build();
 

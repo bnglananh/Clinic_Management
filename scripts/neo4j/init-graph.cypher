@@ -1,4 +1,4 @@
-﻿// =========================================================================
+// =========================================================================
 // SMART CLINIC EMR – Neo4j: đồ thị tri thức dược lý & cảnh báo an toàn kê đơn
 // Chạy:  cypher-shell -u neo4j -p clinic12345 -f scripts/neo4j/init-graph.cypher
 //        (Docker tự chạy qua container neo4j-init)

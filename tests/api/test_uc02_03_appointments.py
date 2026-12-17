@@ -1,5 +1,6 @@
 import pytest
 from utils.api_client import ApiClient
+from utils.slots import free_slot
 from utils.data_factory import future_date_str, past_date_str, unique_suffix
 
 
@@ -10,8 +11,8 @@ pytestmark = [pytest.mark.api, pytest.mark.uc02, pytest.mark.uc03]
 def test_tc_uc02_003_006_slot_lock_and_release(patient_a, db_verifier):
     """TC-UC02-003 & TC-UC02-006: Giữ chỗ slot Redis TTL 600s và chủ động giải phóng lock."""
     appt_date = future_date_str(5)
-    slot = "08:30"
     doctor_id = "usr-doc-01"
+    slot = free_slot(None, doctor_id, appt_date)
     owner_id = patient_a["user"]["id"]
 
     lock_req = {
@@ -28,7 +29,7 @@ def test_tc_uc02_003_006_slot_lock_and_release(patient_a, db_verifier):
     # Kiểm tra Redis trực tiếp nếu có
     r = db_verifier.get_redis()
     if r is not None:
-        key = f"slot:lock:{doctor_id}:{appt_date}:{slot}"
+        key = f"slot:lock:{doctor_id}:{appt_date}:{slot.replace(' ', '')}"
         ttl = r.ttl(key)
         assert 590 <= ttl <= 600
 
@@ -36,15 +37,15 @@ def test_tc_uc02_003_006_slot_lock_and_release(patient_a, db_verifier):
     rel = patient_a["client"].post("/api/appointments/slot-locks/release", json=lock_req)
     assert rel.status_code in (200, 204)
     if r is not None:
-        assert r.exists(f"slot:lock:{doctor_id}:{appt_date}:{slot}") == 0
+        assert r.exists(f"slot:lock:{doctor_id}:{appt_date}:{slot.replace(' ', '')}") == 0
 
 
 @pytest.mark.p1
 def test_tc_uc02_007_022_slot_locked_by_another_patient(patient_a, patient_b):
     """TC-UC02-007 & TC-UC02-022: BN A giữ chỗ -> BN B click cùng slot bị từ chối và không thể release lock của A."""
     appt_date = future_date_str(6)
-    slot = "09:00"
     doctor_id = "usr-doc-01"
+    slot = free_slot(None, doctor_id, appt_date)
 
     lock_a = {"doctorId": doctor_id, "appointmentDate": appt_date, "timeSlot": slot, "ownerId": patient_a["user"]["id"]}
     lock_b = {"doctorId": doctor_id, "appointmentDate": appt_date, "timeSlot": slot, "ownerId": patient_b["user"]["id"]}
@@ -71,8 +72,8 @@ def test_tc_uc02_001_003_full_booking_reschedule_cancel_flow(patient_a):
     import random
     day_offset = random.randint(30, 180)
     appt_date = future_date_str(day_offset)
-    slot = f"09:{random.randint(10, 59):02d}"
     doctor_id = "usr-doc-01"
+    slot = free_slot(None, doctor_id, appt_date)
     uid = patient_a["user"]["id"]
 
     # 1. Lock slot
@@ -105,7 +106,7 @@ def test_tc_uc02_001_003_full_booking_reschedule_cancel_flow(patient_a):
 
     # 4. UC03: Dời lịch sang ngày mới
     new_date = future_date_str(9)
-    new_slot = "10:00"
+    new_slot = free_slot(None, doctor_id, new_date)
     res_resched = patient_a["client"].put(
         f"/api/appointments/{appt_id}/reschedule",
         json={"newAppointmentDate": new_date, "newTimeSlot": new_slot, "reason": "Đổi lịch công tác"},
@@ -147,7 +148,7 @@ def test_tc_uc03_014_idor_patient_b_cannot_cancel_patient_a_appointment(patient_
     """TC-UC03-014: Bệnh nhân B không được phép xem/hủy lịch hẹn của Bệnh nhân A (IDOR)."""
     import random
     appt_date = future_date_str(random.randint(30, 180))
-    slot = f"14:{random.randint(10, 59):02d}"
+    slot = free_slot(None, "usr-doc-01", appt_date)
     uid_a = patient_a["user"]["id"]
     lock = patient_a["client"].post("/api/appointments/slot-locks", json={
         "doctorId": "usr-doc-01", "appointmentDate": appt_date, "timeSlot": slot, "ownerId": uid_a,

@@ -34,14 +34,14 @@ class SlotLockAndCounterTest {
     private static final String DATE = java.time.LocalDate.now().plusDays(7).toString();
 
     private static SlotLockRequest lock(String owner) {
-        return new SlotLockRequest("usr-doc-01", DATE, "09:00 - 09:30", owner);
+        return new SlotLockRequest("usr-doc-01", DATE, "09:00 - 09:15", owner);
     }
 
     private static CreateAppointmentRequest booking(String patientId, String phone) {
         return CreateAppointmentRequest.builder()
                 .patientId(patientId).patientName("Bệnh nhân thử").phone(phone)
                 .department("Khoa Tim Mạch").doctorId("usr-doc-01").doctorName("TS.BS Trần Minh Hoàng")
-                .appointmentDate(DATE).timeSlot("09:00 - 09:30").reasonForVisit("Khám")
+                .appointmentDate(DATE).timeSlot("09:00 - 09:15").reasonForVisit("Khám")
                 .build();
     }
 
@@ -60,7 +60,7 @@ class SlotLockAndCounterTest {
         appointmentService.lockSlot(lock("usr-pat-01"));
         appointmentService.createAppointment(booking("usr-pat-01", "0977889900"));
 
-        assertTrue(locks.currentOwner("usr-doc-01", DATE, "09:00 - 09:30").isEmpty());
+        assertTrue(locks.currentOwner("usr-doc-01", DATE, "09:00 - 09:15").isEmpty());
         assertEquals(1, appointmentService.getDoctorLeaderboard(DATE.substring(0, 7), 5).get(0).getScore());
     }
 
