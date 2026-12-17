@@ -301,7 +301,7 @@ export class MedicalService {
                   patientCode: patient.patientCode,
                   patientName: patient.fullName,
                   patientDob: patient.dateOfBirth,
-                  patientGender: patient.gender === 'NAM' ? 'MALE' : 'FEMALE',
+                  patientGender: (patient.gender || '').toUpperCase() === 'NAM' ? 'MALE' : 'FEMALE',
                   allergies: patient.allergyHistory
                     ? patient.allergyHistory.split(/,\s*/).filter((a) => a.trim().length > 0)
                     : [],

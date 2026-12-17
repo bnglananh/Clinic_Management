@@ -70,12 +70,15 @@ def test_demo_full_business_flow(anon_client, receptionist_client, doctor_client
     # 4. Lễ tân check-in theo lịch hẹn -> cấp số
     chk = receptionist_client.post("/api/reception/checkin", json={
         "appointmentId": apt_id, "patientId": uid, "patientName": auth["user"]["fullName"],
-        "phone": payload["phone"], "gender": "NAM", "yearOfBirth": 1970, "roomName": ROOM,
-        "doctorId": DOCTOR_ID, "doctorName": DOCTOR_NAME, "priority": "NORMAL",
+        # Gửi phòng mặc định như quầy lễ tân: backend phải tự xếp vào phòng trực của bác sĩ trong lịch hẹn
+        "phone": payload["phone"], "gender": "NAM", "yearOfBirth": 1970, "roomName": "Phòng Khám Nội 101",
+        "doctorName": DOCTOR_NAME, "priority": "NORMAL",
     })
     assert chk.status_code == 201, chk.text
     ticket = ApiClient.unwrap(chk)
     assert ticket["ticketNumber"].startswith("A-") and ticket["status"] == "WAITING"
+    assert ticket["roomName"] == ROOM, ticket
+    assert ticket["doctorId"] == DOCTOR_ID, ticket
     apts = ApiClient.unwrap(pc.get(f"/api/appointments/patient/{uid}"))
     assert next(a for a in apts if a["id"] == apt_id)["status"] == "CHECKED_IN"
     # Không check-in lại lịch hẹn đã tiếp nhận (tránh cấp 2 số cho 1 lượt khám)

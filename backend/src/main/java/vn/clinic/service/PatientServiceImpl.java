@@ -81,7 +81,7 @@ public class PatientServiceImpl implements PatientService {
                 .identityCardNumber(request.getCccd().trim())
                 .fullName(request.getFullName().trim())
                 .dateOfBirth(request.getDateOfBirth().trim())
-                .gender(request.getGender().trim().toUpperCase())
+                .gender(vn.clinic.model.GenderCodes.normalize(request.getGender()))
                 .phone(normalizedPhone)
                 .email(request.getEmail() != null ? request.getEmail().trim() : null)
                 .address(request.getAddress().trim())
@@ -120,7 +120,7 @@ public class PatientServiceImpl implements PatientService {
         patient.setIdentityCardNumber(request.getCccd().trim());
         patient.setFullName(request.getFullName().trim());
         patient.setDateOfBirth(request.getDateOfBirth().trim());
-        patient.setGender(request.getGender().trim().toUpperCase());
+        patient.setGender(vn.clinic.model.GenderCodes.normalize(request.getGender()));
         patient.setPhone(request.getPhone().trim());
         if (request.getEmail() != null) {
             patient.setEmail(request.getEmail().trim());
