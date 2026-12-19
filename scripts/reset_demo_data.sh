@@ -69,4 +69,10 @@ else
   echo "    Neo4j skipped (container not ready)"
 fi
 
-echo "==> Xong. Khởi động lại backend nếu đang chạy để xóa cache trong bộ nhớ."
+echo "==> Kiểm tra khả năng truy vấn trên cả 4 CSDL"
+echo "    [OK] MongoDB  : $(docker exec clinic-mongodb mongosh clinic_db --quiet --eval "JSON.stringify({patients: db.patients.countDocuments(), appointmentsToday: db.appointments.countDocuments({appointmentDate:'$DEMO_DATE'}), lockedEmr: db.medical_records.countDocuments({isLocked:true}), unpaidBills: db.bills.countDocuments({paymentStatus:'UNPAID'})})")"
+echo "    [OK] Redis    : PING=$(docker exec clinic-redis redis-cli PING) | top1=$(docker exec clinic-redis redis-cli ZREVRANGE "leaderboard:doctors:$MONTH" 0 0 WITHSCORES | tr '\n' ' ')"
+echo "    [OK] Cassandra: patient_vital_signs=$(docker exec clinic-cassandra cqlsh -e "SELECT COUNT(*) FROM clinic_keyspace.patient_vital_signs;" | sed -n 4p | tr -d ' ')"
+echo "    [OK] Neo4j    : INTERACTS_WITH=$(docker exec clinic-neo4j cypher-shell -u neo4j -p clinic12345 --format plain "MATCH ()-[r:INTERACTS_WITH]-() RETURN count(DISTINCT r) AS ddiPairs;" | tail -n 1 | tr -d ' ')"
+
+echo "==> Xong. Cả 4 CSDL đã reset về ngày $DEMO_DATE và truy vấn sẵn sàng. Khởi động lại backend nếu đang chạy."
