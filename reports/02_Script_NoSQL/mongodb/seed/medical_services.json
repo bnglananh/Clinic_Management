@@ -1,0 +1,382 @@
+[
+  {
+    "_id": "MS-01",
+    "serviceCode": "KB-TIMMACH",
+    "serviceName": "Khám chuyên khoa Tim mạch",
+    "category": "KHÁM BỆNH",
+    "price": {
+      "$numberDecimal": "300000"
+    },
+    "roomName": "Phòng Khám Nội 101",
+    "unit": "Lượt",
+    "estimatedDurationMinutes": 20,
+    "active": true,
+    "createdAt": {
+      "$date": "2026-01-05T01:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-01T01:00:00.000Z"
+    },
+    "_class": "vn.clinic.model.MedicalService"
+  },
+  {
+    "_id": "MS-02",
+    "serviceCode": "KB-NOITQ",
+    "serviceName": "Khám Nội tổng quát",
+    "category": "KHÁM BỆNH",
+    "price": {
+      "$numberDecimal": "200000"
+    },
+    "roomName": "Phòng Khám Nội 102",
+    "unit": "Lượt",
+    "estimatedDurationMinutes": 15,
+    "active": true,
+    "createdAt": {
+      "$date": "2026-01-05T01:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-01T01:00:00.000Z"
+    },
+    "_class": "vn.clinic.model.MedicalService"
+  },
+  {
+    "_id": "MS-03",
+    "serviceCode": "KB-TIEUHOA",
+    "serviceName": "Khám chuyên khoa Tiêu hóa - Gan mật",
+    "category": "KHÁM BỆNH",
+    "price": {
+      "$numberDecimal": "250000"
+    },
+    "roomName": "Phòng Khám Tiêu Hóa 202",
+    "unit": "Lượt",
+    "estimatedDurationMinutes": 15,
+    "active": true,
+    "createdAt": {
+      "$date": "2026-01-05T01:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-01T01:00:00.000Z"
+    },
+    "_class": "vn.clinic.model.MedicalService"
+  },
+  {
+    "_id": "MS-04",
+    "serviceCode": "KB-TMH",
+    "serviceName": "Khám Tai Mũi Họng kèm nội soi ống cứng",
+    "category": "KHÁM BỆNH",
+    "price": {
+      "$numberDecimal": "250000"
+    },
+    "roomName": "Phòng Tai Mũi Họng 104",
+    "unit": "Lượt",
+    "estimatedDurationMinutes": 20,
+    "active": true,
+    "createdAt": {
+      "$date": "2026-01-05T01:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-01T01:00:00.000Z"
+    },
+    "_class": "vn.clinic.model.MedicalService"
+  },
+  {
+    "_id": "MS-05",
+    "serviceCode": "ECG-12C",
+    "serviceName": "Điện tâm đồ 12 chuyển đạo (ECG)",
+    "category": "CẬN LÂM SÀNG",
+    "price": {
+      "$numberDecimal": "120000"
+    },
+    "roomName": "Phòng Thăm Dò Chức Năng",
+    "unit": "Lần",
+    "estimatedDurationMinutes": 10,
+    "active": true,
+    "createdAt": {
+      "$date": "2026-01-05T01:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-01T01:00:00.000Z"
+    },
+    "_class": "vn.clinic.model.MedicalService"
+  },
+  {
+    "_id": "MS-06",
+    "serviceCode": "US-BUNGTQ",
+    "serviceName": "Siêu âm ổ bụng tổng quát",
+    "category": "CHẨN ĐOÁN HÌNH ẢNH",
+    "price": {
+      "$numberDecimal": "250000"
+    },
+    "roomName": "Phòng Chẩn Đoán Hình Ảnh",
+    "unit": "Lần",
+    "estimatedDurationMinutes": 15,
+    "active": true,
+    "createdAt": {
+      "$date": "2026-01-05T01:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-01T01:00:00.000Z"
+    },
+    "_class": "vn.clinic.model.MedicalService"
+  },
+  {
+    "_id": "MS-07",
+    "serviceCode": "XR-NGUC",
+    "serviceName": "X-quang ngực thẳng kỹ thuật số (DR)",
+    "category": "CHẨN ĐOÁN HÌNH ẢNH",
+    "price": {
+      "$numberDecimal": "150000"
+    },
+    "roomName": "Phòng Chẩn Đoán Hình Ảnh",
+    "unit": "Lần",
+    "estimatedDurationMinutes": 10,
+    "active": true,
+    "createdAt": {
+      "$date": "2026-01-05T01:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-01T01:00:00.000Z"
+    },
+    "_class": "vn.clinic.model.MedicalService"
+  },
+  {
+    "_id": "MS-08",
+    "serviceCode": "XN-CBC",
+    "serviceName": "Tổng phân tích tế bào máu ngoại vi (CBC 24 thông số)",
+    "category": "XÉT NGHIỆM",
+    "price": {
+      "$numberDecimal": "120000"
+    },
+    "roomName": "Phòng Xét Nghiệm",
+    "unit": "Mẫu",
+    "estimatedDurationMinutes": 30,
+    "active": true,
+    "createdAt": {
+      "$date": "2026-01-05T01:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-01T01:00:00.000Z"
+    },
+    "_class": "vn.clinic.model.MedicalService"
+  },
+  {
+    "_id": "MS-09",
+    "serviceCode": "XN-LIPID",
+    "serviceName": "Bộ mỡ máu (Cholesterol TP, Triglyceride, HDL-C, LDL-C)",
+    "category": "XÉT NGHIỆM",
+    "price": {
+      "$numberDecimal": "200000"
+    },
+    "roomName": "Phòng Xét Nghiệm",
+    "unit": "Mẫu",
+    "estimatedDurationMinutes": 45,
+    "active": true,
+    "createdAt": {
+      "$date": "2026-01-05T01:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-01T01:00:00.000Z"
+    },
+    "_class": "vn.clinic.model.MedicalService"
+  },
+  {
+    "_id": "MS-10",
+    "serviceCode": "XN-HBA1C",
+    "serviceName": "Định lượng HbA1c",
+    "category": "XÉT NGHIỆM",
+    "price": {
+      "$numberDecimal": "150000"
+    },
+    "roomName": "Phòng Xét Nghiệm",
+    "unit": "Mẫu",
+    "estimatedDurationMinutes": 60,
+    "active": true,
+    "createdAt": {
+      "$date": "2026-01-05T01:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-01T01:00:00.000Z"
+    },
+    "_class": "vn.clinic.model.MedicalService"
+  },
+  {
+    "_id": "MS-11",
+    "serviceCode": "XN-GLUCOSE",
+    "serviceName": "Định lượng Glucose máu lúc đói",
+    "category": "XÉT NGHIỆM",
+    "price": {
+      "$numberDecimal": "50000"
+    },
+    "roomName": "Phòng Xét Nghiệm",
+    "unit": "Mẫu",
+    "estimatedDurationMinutes": 20,
+    "active": true,
+    "createdAt": {
+      "$date": "2026-01-05T01:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-01T01:00:00.000Z"
+    },
+    "_class": "vn.clinic.model.MedicalService"
+  },
+  {
+    "_id": "MS-12",
+    "serviceCode": "XN-CRP",
+    "serviceName": "Định lượng CRP (protein phản ứng C)",
+    "category": "XÉT NGHIỆM",
+    "price": {
+      "$numberDecimal": "100000"
+    },
+    "roomName": "Phòng Xét Nghiệm",
+    "unit": "Mẫu",
+    "estimatedDurationMinutes": 30,
+    "active": true,
+    "createdAt": {
+      "$date": "2026-01-05T01:00:00.000Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-01T01:00:00.000Z"
+    },
+    "_class": "vn.clinic.model.MedicalService"
+  },
+  {
+    "_id": "SVC-13",
+    "serviceCode": "XN-GAN",
+    "serviceName": "Xét nghiệm chức năng gan (AST, ALT, GGT)",
+    "category": "XÉT NGHIỆM",
+    "price": 140000.0,
+    "roomName": "Phòng Xét Nghiệm",
+    "unit": "Lần",
+    "estimatedDurationMinutes": 20,
+    "active": true,
+    "createdAt": "2026-01-10T08:00:00",
+    "updatedAt": "2026-12-01T08:00:00",
+    "_class": "vn.clinic.model.MedicalService"
+  },
+  {
+    "_id": "SVC-14",
+    "serviceCode": "XN-URIC",
+    "serviceName": "Định lượng Acid Uric máu",
+    "category": "XÉT NGHIỆM",
+    "price": 65000.0,
+    "roomName": "Phòng Xét Nghiệm",
+    "unit": "Lần",
+    "estimatedDurationMinutes": 20,
+    "active": true,
+    "createdAt": "2026-01-10T08:00:00",
+    "updatedAt": "2026-12-01T08:00:00",
+    "_class": "vn.clinic.model.MedicalService"
+  },
+  {
+    "_id": "SVC-15",
+    "serviceCode": "XN-THYROID",
+    "serviceName": "Bộ xét nghiệm tuyến giáp (TSH, FT4)",
+    "category": "XÉT NGHIỆM",
+    "price": 280000.0,
+    "roomName": "Phòng Xét Nghiệm",
+    "unit": "Lần",
+    "estimatedDurationMinutes": 20,
+    "active": true,
+    "createdAt": "2026-01-10T08:00:00",
+    "updatedAt": "2026-12-01T08:00:00",
+    "_class": "vn.clinic.model.MedicalService"
+  },
+  {
+    "_id": "SVC-16",
+    "serviceCode": "XN-URINE",
+    "serviceName": "Tổng phân tích nước tiểu 10 thông số",
+    "category": "XÉT NGHIỆM",
+    "price": 70000.0,
+    "roomName": "Phòng Xét Nghiệm",
+    "unit": "Lần",
+    "estimatedDurationMinutes": 20,
+    "active": true,
+    "createdAt": "2026-01-10T08:00:00",
+    "updatedAt": "2026-12-01T08:00:00",
+    "_class": "vn.clinic.model.MedicalService"
+  },
+  {
+    "_id": "SVC-17",
+    "serviceCode": "SA-TUYENGIAP",
+    "serviceName": "Siêu âm tuyến giáp",
+    "category": "CHẨN ĐOÁN HÌNH ẢNH",
+    "price": 220000.0,
+    "roomName": "Phòng Chẩn Đoán Hình Ảnh",
+    "unit": "Lần",
+    "estimatedDurationMinutes": 20,
+    "active": true,
+    "createdAt": "2026-01-10T08:00:00",
+    "updatedAt": "2026-12-01T08:00:00",
+    "_class": "vn.clinic.model.MedicalService"
+  },
+  {
+    "_id": "SVC-18",
+    "serviceCode": "XQ-NGUC",
+    "serviceName": "Chụp X-Quang tim phổi thẳng",
+    "category": "CHẨN ĐOÁN HÌNH ẢNH",
+    "price": 180000.0,
+    "roomName": "Phòng Chẩn Đoán Hình Ảnh",
+    "unit": "Lần",
+    "estimatedDurationMinutes": 20,
+    "active": true,
+    "createdAt": "2026-01-10T08:00:00",
+    "updatedAt": "2026-12-01T08:00:00",
+    "_class": "vn.clinic.model.MedicalService"
+  },
+  {
+    "_id": "SVC-19",
+    "serviceCode": "XQ-COTSONG",
+    "serviceName": "Chụp X-Quang cột sống thắt lưng",
+    "category": "CHẨN ĐOÁN HÌNH ẢNH",
+    "price": 200000.0,
+    "roomName": "Phòng Chẩn Đoán Hình Ảnh",
+    "unit": "Lần",
+    "estimatedDurationMinutes": 20,
+    "active": true,
+    "createdAt": "2026-01-10T08:00:00",
+    "updatedAt": "2026-12-01T08:00:00",
+    "_class": "vn.clinic.model.MedicalService"
+  },
+  {
+    "_id": "SVC-20",
+    "serviceCode": "NS-DADAY",
+    "serviceName": "Nội soi thực quản - dạ dày - tá tràng",
+    "category": "CHẨN ĐOÁN HÌNH ẢNH",
+    "price": 650000.0,
+    "roomName": "Phòng Chẩn Đoán Hình Ảnh",
+    "unit": "Lần",
+    "estimatedDurationMinutes": 20,
+    "active": true,
+    "createdAt": "2026-01-10T08:00:00",
+    "updatedAt": "2026-12-01T08:00:00",
+    "_class": "vn.clinic.model.MedicalService"
+  },
+  {
+    "_id": "SVC-21",
+    "serviceCode": "TDCN-HOHAP",
+    "serviceName": "Đo chức năng hô hấp (Hô hấp ký)",
+    "category": "CẬN LÂM SÀNG",
+    "price": 210000.0,
+    "roomName": "Phòng Thăm Dò Chức Năng",
+    "unit": "Lần",
+    "estimatedDurationMinutes": 20,
+    "active": true,
+    "createdAt": "2026-01-10T08:00:00",
+    "updatedAt": "2026-12-01T08:00:00",
+    "_class": "vn.clinic.model.MedicalService"
+  },
+  {
+    "_id": "SVC-22",
+    "serviceCode": "KB-NOITONGQUAT",
+    "serviceName": "Khám Nội tổng quát",
+    "category": "KHÁM BỆNH",
+    "price": 180000.0,
+    "roomName": "Phòng Khám Nội 102",
+    "unit": "Lần",
+    "estimatedDurationMinutes": 20,
+    "active": true,
+    "createdAt": "2026-01-10T08:00:00",
+    "updatedAt": "2026-12-01T08:00:00",
+    "_class": "vn.clinic.model.MedicalService"
+  }
+]
