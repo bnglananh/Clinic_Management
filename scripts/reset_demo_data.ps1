@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [string]$DemoDate = (Get-Date -Format 'yyyy-MM-dd'),
     [switch]$SkipVerify

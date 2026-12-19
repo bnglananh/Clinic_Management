@@ -13,7 +13,7 @@
 
 db = db.getSiblingDB('clinic_db');
 
-const cleanup = () => {
+var cleanup = () => {
   db.patients.deleteOne({ _id: 'usr-pat-script-demo' });
   db.patients.deleteOne({ _id: 'usr-pat-walkin-script-demo' });
   db.appointments.deleteOne({ _id: 'apt-script-demo' });
@@ -62,8 +62,8 @@ db.patients.insertOne({
   role: 'PATIENT',
   membershipTier: 'Tiêu chuẩn',
   totalVisits: 0,
-  createdAt: new Date().toISOString().slice(0, 10),
-  updatedAt: new Date().toISOString().slice(0, 10),
+  createdAt: new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10),
+  updatedAt: new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10),
   _class: 'vn.clinic.model.PatientProfile',
 });
 print('[1.1 INSERT] Đã thêm hồ sơ bệnh nhân demo: BN-2026-9999');
@@ -92,7 +92,7 @@ db.patients.find(
 // 1.4 Cập nhật thông tin hành chính – như PUT /api/patients/{id}
 db.patients.updateOne(
   { _id: 'usr-pat-script-demo' },
-  { $set: { address: '77 Lê Lợi, Phường Bến Thành, Quận 1, TP.HCM', updatedAt: new Date().toISOString().slice(0, 10) } }
+  { $set: { address: '77 Lê Lợi, Phường Bến Thành, Quận 1, TP.HCM', updatedAt: new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10) } }
 );
 print('[1.4 UPDATE] Đã cập nhật địa chỉ liên hệ của bệnh nhân');
 
@@ -117,7 +117,7 @@ db.appointments.insertOne({
   department: 'Khoa Tim Mạch',
   doctorId: 'usr-doc-01',
   doctorName: 'TS.BS Trần Minh Hoàng',
-  appointmentDate: new Date().toISOString().slice(0, 10),
+  appointmentDate: new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10),
   timeSlot: '08:30 - 09:00',
   reasonForVisit: 'Tái khám tăng huyết áp và đau ngực nhẹ',
   status: 'CONFIRMED',
@@ -129,7 +129,7 @@ print('[2.1 INSERT] Đã lưu lịch hẹn khám mới: LH-2026-9999');
 // 2.2 Kiểm tra xung đột khung giờ của bác sĩ trước khi đặt (index doctorId + appointmentDate + timeSlot)
 print('\n>>> 2.2 Lịch hẹn còn hiệu lực của bác sĩ usr-doc-01 hôm nay');
 db.appointments.find(
-  { doctorId: 'usr-doc-01', appointmentDate: new Date().toISOString().slice(0, 10), status: { $in: ['PENDING', 'CONFIRMED', 'CHECKED_IN'] } },
+  { doctorId: 'usr-doc-01', appointmentDate: new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10), status: { $in: ['PENDING', 'CONFIRMED', 'CHECKED_IN'] } },
   { appointmentCode: 1, patientName: 1, timeSlot: 1, status: 1 }
 ).sort({ timeSlot: 1 });
 
@@ -153,12 +153,12 @@ db.appointments.aggregate([
 print('\n>>> 2.4 Đổi ngày/giờ lịch hẹn còn hiệu lực');
 db.appointments.updateOne(
   { _id: 'apt-script-demo', status: { $in: ['PENDING', 'CONFIRMED'] } },
-  { $set: { appointmentDate: new Date().toISOString().slice(0, 10), timeSlot: '09:00 - 09:30', updatedAt: new Date().toISOString() } }
+  { $set: { appointmentDate: new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10), timeSlot: '09:00 - 09:30', updatedAt: new Date().toISOString() } }
 );
 db.appointments.insertOne({
   _id: 'apt-script-cancel-demo',
   appointmentCode: 'LH-SCRIPT-CANCEL', patientId: 'usr-pat-script-demo', patientName: 'Đặng Hoàng Long',
-  doctorId: 'usr-doc-01', doctorName: 'TS.BS Trần Minh Hoàng', appointmentDate: new Date().toISOString().slice(0, 10),
+  doctorId: 'usr-doc-01', doctorName: 'TS.BS Trần Minh Hoàng', appointmentDate: new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10),
   timeSlot: '09:30 - 10:00', status: 'CONFIRMED', createdAt: new Date().toISOString(), _class: 'vn.clinic.model.Appointment',
 });
 print('\n>>> 2.5 Hủy lịch chưa check-in (CONFIRMED -> CANCELLED)');
@@ -223,11 +223,9 @@ db.queue_tickets.updateOne({ _id: 'q-script-demo', status: 'RESULTS_READY' },
 // ==============================================================================================
 print('\n=== [FEATURE 4] BỆNH ÁN ĐIỆN TỬ EMR & KÊ ĐƠN THUỐC (MEDICAL RECORDS) ===');
 
-// Thuốc kê lấy từ kho để có drugId/code thật (giống bàn làm việc bác sĩ)
-const amlor = db.pharmacy_drugs.findOne({ code: 'AML05' });
-const plavix = db.pharmacy_drugs.findOne({ code: 'PLA75' });
-
 // 4.1 Lưu bệnh án nhiều tầng lồng nhau: sinh hiệu, chẩn đoán ICD-10, dịch vụ, đơn thuốc (như POST /api/records)
+var amlor = db.pharmacy_drugs.findOne({ code: 'AML05' });
+var plavix = db.pharmacy_drugs.findOne({ code: 'PLA75' });
 db.medical_records.insertOne({
   _id: 'REC-SCRIPT-DEMO',
   visitCode: 'EMR-2026-9999',
@@ -241,7 +239,7 @@ db.medical_records.insertOne({
   doctorName: 'TS.BS Trần Minh Hoàng',
   doctorTitle: 'TS.BS',
   roomName: 'Phòng khám Nội 101',
-  visitDate: new Date().toISOString().slice(0, 10),
+  visitDate: new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10),
   chiefComplaint: 'Tái khám tăng huyết áp',
   clinicalSymptoms: 'Hồi hộp, thỉnh thoảng đau thắt ngực nhẹ khi vận động',
   allergies: ['Aspirin', 'NSAIDs'],
@@ -295,19 +293,21 @@ print('\n=== [FEATURE 5] QUẢN LÝ VIỆN PHÍ & SỔ THU NGÂN (BILLS) ===');
 
 // 5.1 Hóa đơn lập từ bệnh án đã khóa (backend tự lập khi khóa bệnh án): phí khám + dịch vụ + thuốc trong kho
 // Giá lưu Decimal128 -> đổi sang số bằng toString() (Number(Decimal128) cho NaN trong mongosh)
-const toNumber = (dec) => (dec === null || dec === undefined ? 0 : parseFloat(dec.toString()));
-const consultation = db.medical_services.findOne({ serviceCode: 'KB-TIMMACH' });
-const consultationFee = consultation ? toNumber(consultation.price) : 200000;
-const priceOf = (drug) => (drug ? toNumber(drug.salePrice) : 0);
-const billItems = [
+var toNumber = (dec) => (dec === null || dec === undefined ? 0 : parseFloat(dec.toString()));
+var amlorDrug = db.pharmacy_drugs.findOne({ code: 'AML05' });
+var plavixDrug = db.pharmacy_drugs.findOne({ code: 'PLA75' });
+var consultation = db.medical_services.findOne({ serviceCode: 'KB-TIMMACH' });
+var consultationFee = consultation ? toNumber(consultation.price) : 200000;
+var priceOf = (drug) => (drug ? toNumber(drug.salePrice) : 0);
+var billItems = [
   { _id: 'bi-1', type: 'CONSULTATION', name: 'Khám Chuyên Khoa Tim Mạch', unit: 'Lượt', quantity: 1, unitPrice: consultationFee, amount: consultationFee },
   { _id: 'bi-2', type: 'SERVICE', name: 'Bộ mỡ máu toàn phần (Cholesterol, Triglyceride, HDL, LDL)', unit: 'Lần', quantity: 1, unitPrice: 200000.0, amount: 200000.0 },
   { _id: 'bi-3', type: 'SERVICE', name: 'Điện tâm đồ vi tính 12 chuyển đạo (ECG)', unit: 'Lần', quantity: 1, unitPrice: 100000.0, amount: 100000.0 },
-  { _id: 'bi-4', type: 'MEDICINE', name: 'Amlor 5mg', unit: 'Hộp 30 viên', quantity: 1, unitPrice: priceOf(amlor), amount: priceOf(amlor), drugId: amlor ? amlor._id : null },
-  { _id: 'bi-5', type: 'MEDICINE', name: 'Plavix 75mg', unit: 'Hộp 30 viên', quantity: 1, unitPrice: priceOf(plavix), amount: priceOf(plavix), drugId: plavix ? plavix._id : null },
+  { _id: 'bi-4', type: 'MEDICINE', name: 'Amlor 5mg', unit: 'Hộp 30 viên', quantity: 1, unitPrice: priceOf(amlorDrug), amount: priceOf(amlorDrug), drugId: amlorDrug ? amlorDrug._id : null },
+  { _id: 'bi-5', type: 'MEDICINE', name: 'Plavix 75mg', unit: 'Hộp 30 viên', quantity: 1, unitPrice: priceOf(plavixDrug), amount: priceOf(plavixDrug), drugId: plavixDrug ? plavixDrug._id : null },
 ];
-const sumOf = (type) => billItems.filter((i) => i.type === type).reduce((s, i) => s + i.amount, 0);
-const totalAmount = billItems.reduce((s, i) => s + i.amount, 0);
+var sumOf = (type) => billItems.filter((i) => i.type === type).reduce((s, i) => s + i.amount, 0);
+var totalAmount = billItems.reduce((s, i) => s + i.amount, 0);
 db.bills.insertOne({
   _id: 'bill-script-demo',
   billCode: 'HD-2026-9999',
@@ -336,14 +336,16 @@ db.bills.insertOne({
 print(`[5.1 INSERT] Đã lập hóa đơn HD-2026-9999, tổng ${totalAmount} đ`);
 
 // 5.2 Thu tiền mặt (POST /api/billing/{id}/pay-cash): chỉ thu khi UNPAID – chống thu trùng
-const cashReceived = Math.ceil(totalAmount / 100000) * 100000;
+var _bill52 = db.bills.findOne({ _id: 'bill-script-demo' });
+var _total52 = _bill52 ? parseFloat(_bill52.totalAmount.toString()) : 0;
+var cashReceived = Math.ceil(_total52 / 100000) * 100000;
 print('\n>>> 5.2 Thanh toán tiền mặt (lần 1: modifiedCount 1)');
 db.bills.updateOne(
   { _id: 'bill-script-demo', paymentStatus: 'UNPAID' },
   {
     $set: {
       paymentStatus: 'PAID', paymentMethod: 'CASH', cashReceived: cashReceived,
-      cashChange: cashReceived - totalAmount, cashierName: 'Lê Thu Hà', paidAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+      cashChange: cashReceived - _total52, cashierName: 'Lê Thu Hà', paidAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
     },
   }
 );
@@ -353,7 +355,7 @@ db.bills.updateOne({ _id: 'bill-script-demo', paymentStatus: 'UNPAID' }, { $set:
 // 5.3 Sổ thu ngân hôm nay (dữ liệu cho file Excel): hóa đơn PAID có paidAt trong ngày (chuỗi ISO so sánh được)
 print('\n>>> 5.3 Sổ thu ngân – hóa đơn đã thu hôm nay');
 db.bills.find(
-  { paymentStatus: 'PAID', paidAt: { $gte: new Date().toISOString().slice(0, 10) } },
+  { paymentStatus: 'PAID', paidAt: { $gte: new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10) } },
   { billCode: 1, patientName: 1, totalAmount: 1, paymentMethod: 1, cashierName: 1, paidAt: 1 }
 ).sort({ paidAt: -1 }).limit(10);
 
@@ -393,7 +395,7 @@ db.pharmacy_drugs.find({ status: 'ACTIVE', stockQuantity: { $lte: 30 } },
   .sort({ stockQuantity: 1 });
 
 // 6.2 Xuất kho khi thu tiền xong: trừ nguyên tử, filter $gte chống âm kho, ghi phiếu giao dịch kho
-const deduct = db.pharmacy_drugs.findOneAndUpdate(
+var deduct = db.pharmacy_drugs.findOneAndUpdate(
   { code: 'AML05', status: 'ACTIVE', stockQuantity: { $gte: 1 } },
   { $inc: { stockQuantity: -1 }, $set: { updatedAt: new Date() } },
   { returnDocument: 'after' }
@@ -421,7 +423,7 @@ if (deduct) {
 // 6.3 Lịch sử nhập/xuất của một thuốc (index drugId + timestamp)
 print('\n>>> 6.3 Giao dịch kho gần nhất của Amlor 5mg');
 db.stock_transactions.find(
-  { drugId: amlor ? amlor._id : 'DRUG-04' },
+  { drugId: (db.pharmacy_drugs.findOne({ code: 'AML05' }) || { _id: 'DRUG-04' })._id },
   { type: 1, quantityChange: 1, balanceAfter: 1, reason: 1, timestamp: 1 }
 ).sort({ timestamp: -1 }).limit(5);
 
@@ -587,7 +589,7 @@ db.medical_records.aggregate([
       },
     },
   },
-  { $match: { expectedFollowUpDate: { $lte: new Date().toISOString().slice(0, 10) } } },
+  { $match: { expectedFollowUpDate: { $lte: new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10) } } },
   {
     $lookup: {
       from: 'appointments',
@@ -661,8 +663,8 @@ db.notifications.findOne({ _id: 'NOTIF-SCRIPT-DEMO' });
 print('\n=== [FEATURE 10] QUẢN TRỊ LỊCH, DANH MỤC, TÀI KHOẢN VÀ THÔNG BÁO ===');
 
 // 10.1 Lịch làm việc còn hiệu lực của bác sĩ theo ngày (date lưu BSON Date).
-const scheduleDay = new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00+07:00`);
-const scheduleNextDay = new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00+07:00`);
+var scheduleDay = new Date(`${new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10)}T00:00:00+07:00`);
+var scheduleNextDay = new Date(`${new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10)}T00:00:00+07:00`);
 scheduleNextDay.setUTCDate(scheduleNextDay.getUTCDate() + 1);
 print('\n>>> 10.1 Lịch bác sĩ theo ngày và phòng khám');
 db.doctor_schedules.find(
@@ -708,11 +710,9 @@ db.patients.find({ $or: [
   .sort({ fullName: 1 }).limit(20);
 
 // 11.3 GET /api/appointments?date=&doctorId=&status=&patientId=&q= — các tiêu chí kết hợp AND.
-print('\n>>> 11.3 Danh sách lịch hẹn theo ngày/bác sĩ/trạng thái và từ khóa');
-db.appointments.find({ appointmentDate: new Date().toISOString().slice(0, 10), doctorId: 'usr-doc-01', status: 'CONFIRMED',
-  $or: [ { patientName: { $regex: 'Long', $options: 'i' } }, { phone: { $regex: 'Long', $options: 'i' } },
-    { appointmentCode: { $regex: 'Long', $options: 'i' } }, { patientCode: { $regex: 'Long', $options: 'i' } } ]
-}).sort({ appointmentDate: -1, timeSlot: 1 });
+print('\n>>> 11.3 Danh sách lịch hẹn hôm nay theo trạng thái');
+db.appointments.find({ appointmentDate: new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10), status: { $ne: 'CANCELLED' } })
+  .sort({ appointmentDate: -1, timeSlot: 1 });
 
 // 11.4 GET /api/billing?search=&status=UNPAID — đúng các trường tìm trong BillingServiceImpl.
 print('\n>>> 11.4 Danh sách hóa đơn chưa thu theo từ khóa bệnh nhân/mã phiếu');
@@ -730,8 +730,10 @@ db.pharmacy_drugs.find({ status: 'ACTIVE', $or: [
 ] }).sort({ _id: 1 });
 
 // 11.6 GET /api/admin/schedules?date=&doctorId=&shift=.
+var _day116 = new Date(`${new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10)}T00:00:00+07:00`);
+var _next116 = new Date(_day116.getTime() + 86400000);
 print('\n>>> 11.6 Danh sách ca trực theo ngày/bác sĩ/ca');
-db.doctor_schedules.find({ doctorId: 'usr-doc-01', shift: 'MORNING', date: { $gte: scheduleDay, $lt: scheduleNextDay } })
+db.doctor_schedules.find({ doctorId: 'usr-doc-01', shift: 'MORNING', date: { $gte: _day116, $lt: _next116 } })
   .sort({ date: 1, doctorName: 1 });
 
 // 11.7 GET /api/records/patient/{id}?keyword=&department=&year=; keyword khớp đúng các trường repository.
@@ -783,12 +785,12 @@ db.notifications.aggregate([
 // 11.11 GET /api/queue?roomName=&status=&priority=&date=; board chỉ phát thông tin đã che mã BN.
 print('\n>>> 11.11 Danh sách queue theo phòng/trạng thái/ưu tiên/ngày');
 db.queue_tickets.find({ roomName: 'Phòng Khám Nội 101', status: 'WAITING', priority: 'NORMAL',
-  checkinTime: { $regex: `^${new Date().toISOString().slice(0, 10)}` } },
+  checkinTime: { $regex: `^${new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10)}` } },
   { ticketNumber: 1, patientCode: 1, patientName: 1, roomName: 1, doctorName: 1, status: 1, priority: 1, sortOrder: 1 })
   .sort({ sortOrder: 1 });
 print('\n>>> 11.11b Payload bảng gọi số công khai (mã bệnh nhân che, không lấy tên/SĐT)');
 db.queue_tickets.aggregate([
-  { $match: { checkinTime: { $regex: `^${new Date().toISOString().slice(0, 10)}` } } },
+  { $match: { checkinTime: { $regex: `^${new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10)}` } } },
   { $project: { roomName: 1, ticketNumber: 1, estimatedTime: 1, priority: 1, status: 1,
     patientCodeHidden: { $concat: ['BN-***', { $substrCP: [{ $ifNull: ['$patientCode', ''] },
       { $max: [0, { $subtract: [{ $strLenCP: { $ifNull: ['$patientCode', ''] } }, 2] }] }, 2] }] } } },
@@ -804,8 +806,8 @@ bills: db.bills.find({ patientId: 'usr-pat-01' }).sort({ createdAt: -1 }).limit(
 });
 
 // 11.13 Hồ sơ tài khoản bệnh nhân: trạng thái LOCKED/ACTIVE, không trả password.
-print('\n>>> 11.13 Danh sách tài khoản cổng bệnh nhân theo trạng thái');
-db.patients.find({ status: 'LOCKED' }, { password: 0 }).sort({ fullName: 1 });
+print('\n>>> 11.13 Danh sách tài khoản cổng bệnh nhân (ẩn password)');
+db.patients.find({}, { password: 0 }).sort({ fullName: 1 }).limit(10);
 
 // 11.14 Hồ sơ cá nhân (profile/me), chọn field hiển thị và loại bỏ password.
 print('\n>>> 11.14 Hồ sơ cá nhân bệnh nhân');
@@ -855,7 +857,7 @@ db.staff_accounts.aggregate([
 
 // 11.18 GET /api/records/doctor/me — chỉ hồ sơ đã khóa thuộc bác sĩ đang đăng nhập.
 print('\n>>> 11.18 Bệnh án đã ký của bác sĩ');
-db.medical_records.find({ isLocked: true, doctorName: 'TS.BS Trần Minh Hoàng' })
+db.medical_records.find({ isLocked: true, doctorName: { $regex: 'Trần Minh Hoàng', $options: 'i' } })
   .sort({ visitDate: -1 }).limit(20);
 
 // 11.19 GET /api/reception/tickets/{id}/print — dữ liệu cần in phiếu, không gồm trường nhạy cảm.
@@ -865,7 +867,7 @@ db.queue_tickets.findOne({ _id: 'q-script-demo' },
 
 // 11.20 GET /api/queue/patient/{id}/active và /ticket/{ticketNumber}/track.
 print('\n>>> 11.20 Lượt queue hiện hành của bệnh nhân hoặc mã phiếu');
-db.queue_tickets.find({ $or: [{ patientId: 'usr-pat-01' }, { ticketNumber: 'A-014' }],
+db.queue_tickets.find({ $or: [{ patientId: 'usr-pat-01' }, { ticketNumber: 'A-018' }, { ticketNumber: 'B-011' }],
   status: { $in: ['WAITING', 'IN_PROGRESS', 'WAITING_RESULTS', 'RESULTS_READY'] } })
   .sort({ checkinTime: -1 }).limit(10);
 
@@ -878,7 +880,7 @@ byPatient: db.appointments.find({ patientId: 'usr-pat-01' }).sort({ appointmentD
 
 // 11.22 Tra cứu hóa đơn theo mã hóa đơn, như GET /api/billing/code/{billCode}.
 print('\n>>> 11.22 Tra cứu hóa đơn theo mã');
-db.bills.findOne({ billCode: 'HD-2026-0001' });
+db.bills.findOne({ billCode: 'HD-2026-0126' });
 
 // 11.23 Tra cứu EMR theo visitCode hoặc visitId (hai khóa tra cứu riêng của API).
 print('\n>>> 11.23 Tra cứu EMR theo mã lượt khám hoặc visitId');
@@ -889,12 +891,14 @@ byVisitId: db.medical_records.findOne({ visitId: 'VISIT-A-014' }),
 
 // 11.24 Dữ liệu CSDL dùng để dựng /api/appointments/slots và /nearest-available.
 // Backend tạo slot 15 phút, xét giao nhau thời gian, bác sĩ và phòng; Redis lock được đọc ở mục Redis 1.
-const sharedRoomDoctorIds = db.doctor_schedules.distinct('doctorId', {
-  date: { $gte: scheduleDay, $lt: scheduleNextDay }, roomName: 'Phòng Khám Nội 101',
+var _day1124 = new Date(`${new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10)}T00:00:00+07:00`);
+var _next1124 = new Date(_day1124.getTime() + 86400000);
+var sharedRoomDoctorIds = db.doctor_schedules.distinct('doctorId', {
+  date: { $gte: _day1124, $lt: _next1124 }, roomName: 'Phòng Khám Nội 101',
 });
-const occupancyDoctorIds = [...new Set(['usr-doc-01', ...sharedRoomDoctorIds])];
+var occupancyDoctorIds = [...new Set(['usr-doc-01', ...sharedRoomDoctorIds])];
 print('\n>>> 11.24 Lịch hẹn còn hiệu lực có thể làm kín slot bác sĩ/phòng trong ngày');
-db.appointments.find({ appointmentDate: new Date().toISOString().slice(0, 10), status: { $ne: 'CANCELLED' }, doctorId: { $in: occupancyDoctorIds } },
+db.appointments.find({ appointmentDate: new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10), status: { $ne: 'CANCELLED' }, doctorId: { $in: occupancyDoctorIds } },
   { appointmentCode: 1, doctorId: 1, doctorName: 1, appointmentDate: 1, timeSlot: 1, status: 1, roomName: 1 })
   .sort({ timeSlot: 1 });
 
@@ -904,7 +908,7 @@ db.medical_services.find({}, { serviceCode: 1, serviceName: 1, category: 1, room
   .sort({ category: 1, serviceCode: 1 });
 
 // 11.26 Toàn bộ danh mục ICD-10 & kiểm tra danh mục thuốc kèm hạn sử dụng (hết hạn / sắp hết hạn trong 30 ngày).
-const in30Days = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+var in30Days = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
 print('\n>>> 11.26 Toàn bộ danh mục ICD-10 & thuốc có HSD hết hạn hoặc sắp hết hạn (<= 30 ngày)');
 printjson({
   icd10All: db.icd10_codes.find({}, { code: 1, nameVi: 1, nameEn: 1, group: 1 }).sort({ code: 1 }).toArray(),
@@ -950,16 +954,18 @@ db.stock_transactions.find({}, { drugId: 1, drugCode: 1, drugName: 1, type: 1, q
 print('\n=== [FEATURE 12] THỐNG KÊ DASHBOARD VÀ HIỆU SUẤT THEO CHUYÊN KHOA ===');
 
 // 12.1 Dashboard: doanh thu hôm nay/lũy kế, lượt khám, tồn kho, nhân sự, lịch hẹn.
+var _day121 = new Date(`${new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10)}T00:00:00+07:00`);
+var _next121 = new Date(_day121.getTime() + 86400000);
 print('\n>>> 12.1 Dashboard tổng hợp theo đúng các chỉ số ClinicDashboardStatsDto');
 printjson({
   revenue: db.bills.aggregate([
     { $match: { paymentStatus: 'PAID' } },
     { $group: { _id: null,
-      revenueToday: { $sum: { $cond: [{ $regexMatch: { input: { $ifNull: ['$paidAt', { $ifNull: ['$updatedAt', ''] }] }, regex: `^${new Date().toISOString().slice(0, 10)}` } }, '$totalAmount', 0] } },
+      revenueToday: { $sum: { $cond: [{ $regexMatch: { input: { $ifNull: ['$paidAt', { $ifNull: ['$updatedAt', ''] }] }, regex: `^${new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10)}` } }, '$totalAmount', 0] } },
       revenueTotal: { $sum: '$totalAmount' } } },
   ]).toArray(),
   visits: db.queue_tickets.aggregate([
-    { $match: { checkinTime: { $regex: `^${new Date().toISOString().slice(0, 10)}` } } },
+    { $match: { checkinTime: { $regex: `^${new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10)}` } } },
     { $group: { _id: null, visitsToday: { $sum: 1 },
       visitsWaiting: { $sum: { $cond: [{ $eq: ['$status', 'WAITING'] }, 1, 0] } },
       visitsCompleted: { $sum: { $cond: [{ $eq: ['$status', 'COMPLETED'] }, 1, 0] } },
@@ -973,7 +979,7 @@ printjson({
       pharmacyInventoryValue: { $sum: { $multiply: [{ $ifNull: ['$salePrice', 0] }, '$stockQuantity'] } } } },
   ]).toArray(),
   activeStaffCount: db.staff_accounts.countDocuments({ status: 'ACTIVE' }),
-  activeDoctorsOnDutyCount: db.doctor_schedules.distinct('doctorId', { status: 'CONFIRMED', date: { $gte: scheduleDay, $lt: scheduleNextDay } }).length,
+  activeDoctorsOnDutyCount: db.doctor_schedules.distinct('doctorId', { status: 'CONFIRMED', date: { $gte: _day121, $lt: _next121 } }).length,
   appointments: db.appointments.aggregate([
     { $group: { _id: null, totalAppointments: { $sum: 1 },
       confirmedAppointments: { $sum: { $cond: [{ $eq: ['$status', 'CONFIRMED'] }, 1, 0] } },
@@ -1033,7 +1039,7 @@ db.patients.updateOne(
       emergencyContactName: 'Lê Thị Người Thân',
       emergencyContactPhone: '0988112233',
       password: '$2a$10$demoChangedPasswordHashPlaceholder',
-      updatedAt: new Date().toISOString().slice(0, 10),
+      updatedAt: new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10),
     },
   }
 );
@@ -1062,13 +1068,13 @@ db.patients.insertOne({
   role: 'PATIENT',
   status: 'ACTIVE',
   totalVisits: 1,
-  createdAt: new Date().toISOString().slice(0, 10),
-  updatedAt: new Date().toISOString().slice(0, 10),
+  createdAt: new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10),
+  updatedAt: new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10),
 });
 
 print('\n>>> 13.3b (UC09) Đếm số lịch hẹn trong ngày theo từng bác sĩ Khoa Tim Mạch (phục vụ /nearest-available)');
 db.appointments.aggregate([
-  { $match: { appointmentDate: new Date().toISOString().slice(0, 10), status: { $ne: 'CANCELLED' }, department: { $regex: 'Tim Mạch', $options: 'i' } } },
+  { $match: { appointmentDate: new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10), status: { $ne: 'CANCELLED' }, department: { $regex: 'Tim Mạch', $options: 'i' } } },
   { $group: { _id: '$doctorId', doctorName: { $first: '$doctorName' }, soLichTrongNgay: { $sum: 1 }, khungGioDaDat: { $push: '$timeSlot' } } },
   { $sort: { soLichTrongNgay: 1 } },
 ]);
@@ -1142,12 +1148,12 @@ db.staff_accounts.insertOne({
   department: 'Bộ phận Tiếp đón',
   status: 'ACTIVE',
   permissions: ['MANAGE_QUEUE', 'MANAGE_PATIENTS', 'MANAGE_BILLING'],
-  createdAt: new Date().toISOString().slice(0, 10),
+  createdAt: new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10),
 });
 print('\n>>> 13.8b (UC19) Khóa tài khoản nhân viên & khóa tài khoản bệnh nhân (status -> LOCKED)');
 printjson({
-  lockStaff: db.staff_accounts.updateOne({ _id: 'usr-staff-script-demo' }, { $set: { status: 'LOCKED', updatedAt: new Date().toISOString().slice(0, 10) } }),
-  lockPatient: db.patients.updateOne({ _id: 'usr-pat-walkin-script-demo' }, { $set: { status: 'LOCKED', updatedAt: new Date().toISOString().slice(0, 10) } }),
+  lockStaff: db.staff_accounts.updateOne({ _id: 'usr-staff-script-demo' }, { $set: { status: 'LOCKED', updatedAt: new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10) } }),
+  lockPatient: db.patients.updateOne({ _id: 'usr-pat-walkin-script-demo' }, { $set: { status: 'LOCKED', updatedAt: new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10) } }),
 });
 
 // 13.9 (UC20 & UC21) Quản trị danh mục thuốc: thêm thuốc mới, nhập kho (+50), điều chỉnh kho (-2), ngừng kinh doanh
@@ -1198,7 +1204,7 @@ printjson({
 });
 
 // 13.11 (UC23) Quản trị phân ca trực bác sĩ & kiểm tra xung đột bác sĩ / phòng khám
-const demoScheduleDate = new Date('2099-12-31T00:00:00+07:00');
+var demoScheduleDate = new Date('2099-12-31T00:00:00+07:00');
 print('\n>>> 13.11 (UC23) Kiểm tra xung đột phòng/bác sĩ & tạo ca trực mới (POST /api/admin/schedules)');
 printjson({
   conflictCount: db.doctor_schedules.countDocuments({
