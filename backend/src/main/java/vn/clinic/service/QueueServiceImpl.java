@@ -54,6 +54,11 @@ public class QueueServiceImpl implements QueueService {
         String patientCode = request.getPatientCode();
         String patientName = request.getPatientName().trim();
         String phone = request.getPhone().trim();
+        String room = request.getRoomName().trim();
+        String doctorId = request.getDoctorId();
+        String doctorName = request.getDoctorName();
+        String gender = request.getGender();
+        Integer yearOfBirth = request.getYearOfBirth();
 
         // Xử lý khi có lịch hẹn trước
         if (request.getAppointmentId() != null && !request.getAppointmentId().isBlank()) {
@@ -80,6 +85,24 @@ public class QueueServiceImpl implements QueueService {
             if (patientCode == null || patientCode.isBlank()) patientCode = appointment.getPatientCode();
             if (patientName.isBlank()) patientName = appointment.getPatientName();
             if (phone.isBlank()) phone = appointment.getPhone();
+
+            // Lượt khám có hẹn: bác sĩ lấy theo lịch hẹn, phòng lấy theo ca trực hôm nay của bác sĩ đó
+            // (trước đây giao diện luôn gửi "Phòng Khám Nội 101" nên phiếu của bác sĩ phòng khác bị xếp nhầm hàng đợi)
+            if (appointment.getDoctorId() != null && !appointment.getDoctorId().isBlank()) {
+                doctorId = appointment.getDoctorId();
+                doctorName = appointment.getDoctorName();
+                String scheduledRoom = roomOnDutyToday(doctorId);
+                if (scheduledRoom != null) room = scheduledRoom;
+            }
+            // Giới tính / năm sinh lấy từ hồ sơ bệnh nhân thay vì giá trị mặc định của quầy
+            if (patientId != null && !patientId.isBlank()) {
+                var profile = patientProfileRepository.findById(patientId);
+                if (profile.isPresent()) {
+                    if (profile.get().getGender() != null && !profile.get().getGender().isBlank()) gender = profile.get().getGender();
+                    Integer y = yearOf(profile.get().getDateOfBirth());
+                    if (y != null) yearOfBirth = y;
+                }
+            }
         }
 
         // Tự động tìm kiếm mã hồ sơ bệnh nhân nếu chưa có
@@ -92,7 +115,6 @@ public class QueueServiceImpl implements QueueService {
         }
 
         // Sinh mã số thứ tự theo buồng khám (A-xxx, B-xxx, C-xxx)
-        String room = request.getRoomName().trim();
         String prefix = room.contains("Tai Mũi Họng") ? "B" : room.contains("Tiêu Hóa") ? "C" : "A";
         // Redis INCR counter:ticket:{prefix}:{ngày} – nguyên tử, không cấp trùng số khi nhiều quầy cùng tiếp đón.
         // Số thứ tự đánh lại mỗi ngày, bắt đầu từ 010; nếu hôm nay đã có phiếu (ví dụ Redis bị xóa)
@@ -111,14 +133,14 @@ public class QueueServiceImpl implements QueueService {
                 .patientId(patientId != null ? patientId : "pat-" + System.currentTimeMillis())
                 .patientCode(patientCode != null ? patientCode : "BN-2026-" + (roomCount + 890))
                 .patientName(patientName)
-                .gender(request.getGender() != null ? request.getGender().trim().toUpperCase() : "KHAC")
-                .yearOfBirth(request.getYearOfBirth() != null ? request.getYearOfBirth() : 1990)
+                .gender(gender != null ? vn.clinic.model.GenderCodes.normalize(gender) : "KHAC")
+                .yearOfBirth(yearOfBirth != null ? yearOfBirth : 1990)
                 .phone(phone)
                 .status(QueueStatus.WAITING) // Khởi tạo ở trạng thái WAITING
                 .priority(request.getPriority() != null ? request.getPriority() : PriorityLevel.NORMAL)
                 .roomName(room)
-                .doctorId(request.getDoctorId())
-                .doctorName(request.getDoctorName())
+                .doctorId(doctorId)
+                .doctorName(doctorName)
                 .estimatedTime(estimatedTime)
                 .checkinTime(nowIso)
                 .notes(request.getNotes())
@@ -171,6 +193,40 @@ public class QueueServiceImpl implements QueueService {
     }
 
     private QueueEventBroadcaster broadcaster;
+    private vn.clinic.repository.DoctorScheduleRepository doctorScheduleRepository;
+
+    @Autowired(required = false)
+    public void setDoctorScheduleRepository(vn.clinic.repository.DoctorScheduleRepository doctorScheduleRepository) {
+        this.doctorScheduleRepository = doctorScheduleRepository;
+    }
+
+    /** Phòng của ca trực CONFIRMED hôm nay gần giờ hiện tại nhất (sáng / chiều / tối); null nếu không có lịch trực. */
+    private String roomOnDutyToday(String doctorId) {
+        if (doctorScheduleRepository == null || doctorId == null) return null;
+        try {
+            var shifts = doctorScheduleRepository.findByDoctorAndDate(doctorId, LocalDate.now()).stream()
+                    .filter(s -> s.getStatus() == vn.clinic.model.ScheduleStatus.CONFIRMED && s.getRoomName() != null)
+                    .toList();
+            if (shifts.isEmpty()) return null;
+            int h = LocalTime.now().getHour();
+            vn.clinic.model.WorkShift current = h < 12 ? vn.clinic.model.WorkShift.MORNING
+                    : (h < 17 ? vn.clinic.model.WorkShift.AFTERNOON : vn.clinic.model.WorkShift.EVENING);
+            return shifts.stream().filter(s -> s.getShift() == current).findFirst()
+                    .orElse(shifts.get(0)).getRoomName();
+        } catch (Exception e) {
+            log.debug("Không xác định được phòng trực của bác sĩ {}: {}", doctorId, e.getMessage());
+            return null;
+        }
+    }
+
+    private static Integer yearOf(String isoDate) {
+        if (isoDate == null || isoDate.length() < 4) return null;
+        try {
+            return Integer.parseInt(isoDate.substring(0, 4));
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
 
     @Autowired(required = false)
     public void setBroadcaster(QueueEventBroadcaster broadcaster) {

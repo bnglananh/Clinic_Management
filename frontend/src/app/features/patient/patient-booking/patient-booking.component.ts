@@ -218,45 +218,49 @@ const AVAILABLE_DAYS = buildAvailableDays();
 
           <!-- Time Slots Grid -->
           <div class="slots-container">
-            <div class="slot-group">
-              <h4 class="period-title">Ca Sáng (08:00 - 11:30 · 15 phút/lượt · 1 bệnh nhân/phòng)</h4>
-              <div class="slots-grid">
-                @for (slot of morningSlots(); track slot.id) {
-                  <button
-                    type="button"
-                    class="slot-btn"
-                    [class.selected]="selectedSlot()?.id === slot.id"
-                    [disabled]="slot.availableSeats === 0 || isPastSlot(slot)"
-                    (click)="selectSlot(slot)"
-                  >
-                    <span class="slot-time">{{ slot.time }}</span>
-                    <span class="slot-seats" [class.full]="slot.availableSeats === 0 || isPastSlot(slot)">
-                      {{ slotStatusLabel(slot) }}
-                    </span>
-                  </button>
-                }
+            @if (morningSlots().length > 0) {
+              <div class="slot-group">
+                <h4 class="period-title">Ca Sáng (08:00 - 11:30 · 15 phút/lượt · 1 bệnh nhân/phòng)</h4>
+                <div class="slots-grid">
+                  @for (slot of morningSlots(); track slot.id) {
+                    <button
+                      type="button"
+                      class="slot-btn"
+                      [class.selected]="selectedSlot()?.id === slot.id"
+                      [disabled]="slot.availableSeats === 0 || isPastSlot(slot)"
+                      (click)="selectSlot(slot)"
+                    >
+                      <span class="slot-time">{{ slot.time }}</span>
+                      <span class="slot-seats" [class.full]="slot.availableSeats === 0 || isPastSlot(slot)">
+                        {{ slotStatusLabel(slot) }}
+                      </span>
+                    </button>
+                  }
+                </div>
               </div>
-            </div>
+            }
 
-            <div class="slot-group mt-4">
-              <h4 class="period-title">Ca Chiều (13:30 - 17:00 · 15 phút/lượt · 1 bệnh nhân/phòng)</h4>
-              <div class="slots-grid">
-                @for (slot of afternoonSlots(); track slot.id) {
-                  <button
-                    type="button"
-                    class="slot-btn"
-                    [class.selected]="selectedSlot()?.id === slot.id"
-                    [disabled]="slot.availableSeats === 0 || isPastSlot(slot)"
-                    (click)="selectSlot(slot)"
-                  >
-                    <span class="slot-time">{{ slot.time }}</span>
-                    <span class="slot-seats" [class.full]="slot.availableSeats === 0 || isPastSlot(slot)">
-                      {{ slotStatusLabel(slot) }}
-                    </span>
-                  </button>
-                }
+            @if (afternoonSlots().length > 0) {
+              <div class="slot-group mt-4">
+                <h4 class="period-title">Ca Chiều (13:30 - 17:00 · 15 phút/lượt · 1 bệnh nhân/phòng)</h4>
+                <div class="slots-grid">
+                  @for (slot of afternoonSlots(); track slot.id) {
+                    <button
+                      type="button"
+                      class="slot-btn"
+                      [class.selected]="selectedSlot()?.id === slot.id"
+                      [disabled]="slot.availableSeats === 0 || isPastSlot(slot)"
+                      (click)="selectSlot(slot)"
+                    >
+                      <span class="slot-time">{{ slot.time }}</span>
+                      <span class="slot-seats" [class.full]="slot.availableSeats === 0 || isPastSlot(slot)">
+                        {{ slotStatusLabel(slot) }}
+                      </span>
+                    </button>
+                  }
+                </div>
               </div>
-            </div>
+            }
 
             @if (eveningSlots().length > 0) {
               <div class="slot-group mt-4">
@@ -278,6 +282,12 @@ const AVAILABLE_DAYS = buildAvailableDays();
                   }
                 </div>
               </div>
+            }
+
+            @if (!slotsLoading() && morningSlots().length === 0 && afternoonSlots().length === 0 && eveningSlots().length === 0) {
+              <p class="period-title" style="font-weight: 500; opacity: 0.8;">
+                Bác sĩ không có ca trực trong ngày đã chọn. Vui lòng chọn ngày khác hoặc bác sĩ khác.
+              </p>
             }
           </div>
 
@@ -306,7 +316,7 @@ const AVAILABLE_DAYS = buildAvailableDays();
               <h3 class="summary-title font-serif">Thông Tin Đặt Hẹn</h3>
               <div class="summary-item">
                 <span class="s-label">Chuyên khoa:</span>
-                <span class="s-val">{{ selectedDept()?.name }} ({{ selectedDept()?.room }})</span>
+                <span class="s-val">{{ selectedDept()?.name }} ({{ selectedDoctor()?.roomName || selectedDept()?.room }})</span>
               </div>
               <div class="summary-item">
                 <span class="s-label">Bác sĩ phụ trách:</span>
@@ -415,7 +425,7 @@ const AVAILABLE_DAYS = buildAvailableDays();
               </div>
               <div class="r-line">
                 <span>Phòng khám:</span>
-                <strong>{{ selectedDept()?.room }}</strong>
+                <strong>{{ selectedDoctor()?.roomName || selectedDept()?.room }}</strong>
               </div>
               <div class="r-line">
                 <span>Bác sĩ:</span>
@@ -423,7 +433,7 @@ const AVAILABLE_DAYS = buildAvailableDays();
               </div>
               <div class="r-line">
                 <span>Thời gian:</span>
-                <strong class="text-teal">{{ selectedDate() }} • {{ selectedSlot()?.time }}</strong>
+                <strong class="text-teal">{{ selectedDate() }} • {{ bookedAppointment()?.timeSlot || selectedSlot()?.time }}</strong>
               </div>
             </div>
             <div class="receipt-footer">

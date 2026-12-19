@@ -232,7 +232,7 @@ import { ClinicIconComponent } from '../../../shared/components/clinic-icon/clin
                 [type]="showPassword() ? 'text' : 'password'"
                 formControlName="newPassword"
                 class="clinic-input"
-                placeholder="Tối thiểu 6 ký tự bảo mật..."
+                placeholder="Tối thiểu 8 ký tự, có hoa, thường, số, ký tự đặc biệt"
               />
               <button
                 type="button"

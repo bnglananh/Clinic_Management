@@ -14,7 +14,7 @@ try {
     }
     $jobs = @(
         @{ Name='MongoDB'; Container='clinic-mongodb'; Source='scripts/mongodb/queries_by_feature.js'; Target='/tmp/clinic-mongodb-queries.js'; Command=@('mongosh','clinic_db','--file','/tmp/clinic-mongodb-queries.js') },
-        @{ Name='Redis'; Container='clinic-redis'; Source='scripts/redis/queries_by_feature.redis'; Target='/tmp/clinic-redis-queries.redis'; Command=@('sh','-c','redis-cli < /tmp/clinic-redis-queries.redis') },
+        @{ Name='Redis'; Container='clinic-redis'; Source='scripts/redis/queries_by_feature.redis'; Target='/tmp/clinic-redis-queries.redis'; Command=@('sh','-c',"grep -v '^[[:space:]]*#' /tmp/clinic-redis-queries.redis | grep -v '^[[:space:]]*`$' | redis-cli") },
         @{ Name='Cassandra'; Container='clinic-cassandra'; Source='scripts/cassandra/queries_by_feature.cql'; Target='/tmp/clinic-cassandra-queries.cql'; Command=@('cqlsh','-f','/tmp/clinic-cassandra-queries.cql') },
         @{ Name='Neo4j'; Container='clinic-neo4j'; Source='scripts/neo4j/queries_by_feature.cypher'; Target='/tmp/clinic-neo4j-queries.cypher'; Command=@('cypher-shell','-u','neo4j','-p','clinic12345','-f','/tmp/clinic-neo4j-queries.cypher') }
     )

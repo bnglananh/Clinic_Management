@@ -206,7 +206,7 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
                 [type]="showPassword() ? 'text' : 'password'"
                 formControlName="password"
                 class="clinic-input"
-                placeholder="Tối thiểu 6 ký tự"
+                placeholder="Tối thiểu 8 ký tự, có hoa, thường, số, ký tự đặc biệt"
               />
               <button
                 type="button"

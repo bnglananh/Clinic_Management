@@ -55,7 +55,7 @@ docker cp scripts/mongodb/queries_by_feature.js clinic-mongodb:/tmp/clinic-mongo
 docker exec clinic-mongodb mongosh clinic_db --file /tmp/clinic-mongodb-queries.js
 
 docker cp scripts/redis/queries_by_feature.redis clinic-redis:/tmp/clinic-redis-queries.redis
-docker exec clinic-redis sh -c 'redis-cli < /tmp/clinic-redis-queries.redis'
+docker exec clinic-redis sh -c "grep -v '^[[:space:]]*#' /tmp/clinic-redis-queries.redis | redis-cli"
 
 docker cp scripts/cassandra/queries_by_feature.cql clinic-cassandra:/tmp/clinic-cassandra-queries.cql
 docker exec clinic-cassandra cqlsh -f /tmp/clinic-cassandra-queries.cql
@@ -112,7 +112,7 @@ Ma trận này bao phủ các truy vấn đọc, tổng hợp và các thao tác
 
 ```powershell
 mongosh mongodb://localhost:27017/clinic_db scripts/mongodb/queries_by_feature.js
-redis-cli -h localhost -p 6379 < scripts/redis/queries_by_feature.redis
+grep -v '^[[:space:]]*#' scripts/redis/queries_by_feature.redis | redis-cli -h localhost -p 6379
 cqlsh localhost 9042 -f scripts/cassandra/queries_by_feature.cql
 cypher-shell -a bolt://localhost:7687 -u neo4j -p clinic12345 -f scripts/neo4j/queries_by_feature.cypher
 ```

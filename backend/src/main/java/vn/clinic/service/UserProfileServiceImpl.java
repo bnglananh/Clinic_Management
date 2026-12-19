@@ -57,7 +57,7 @@ public class UserProfileServiceImpl implements UserProfileService {
         profile.setEmail(request.getEmail().trim().toLowerCase());
         profile.setPhone(request.getPhone().trim());
         profile.setDateOfBirth(request.getDateOfBirth());
-        profile.setGender(request.getGender());
+        profile.setGender(vn.clinic.model.GenderCodes.normalize(request.getGender()));
         profile.setAddress(request.getAddress() != null ? request.getAddress().trim() : null);
         profile.setIdentityCardNumber(request.getIdentityCardNumber());
         profile.setHealthInsuranceNumber(request.getHealthInsuranceNumber());

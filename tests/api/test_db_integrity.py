@@ -6,6 +6,7 @@ import pytest
 from bson import ObjectId
 from bson.decimal128 import Decimal128
 from utils.api_client import ApiClient
+from utils.slots import free_slot
 from utils.data_factory import build_register_payload, future_date_str, random_phone, unique_suffix
 
 
@@ -73,12 +74,12 @@ def test_db_redis_slot_lock_released_and_leaderboard_incremented(patient_a, db_v
     assert r is not None, "Redis chưa sẵn sàng"
 
     appt_date = future_date_str(random.randint(40, 180))
-    slot = f"11:{random.randint(10, 59):02d}"
     doctor_id = "usr-doc-01"
+    slot = free_slot(None, doctor_id, appt_date)
     doctor_name = "TS.BS Trần Minh Hoàng"
     uid = patient_a["user"]["id"]
 
-    lock_key = f"slot:lock:{doctor_id}:{appt_date}:{slot}"
+    lock_key = f"slot:lock:{doctor_id}:{appt_date}:{slot.replace(' ', '')}"
     ym = appt_date[:7]
     lb_key = f"leaderboard:doctors:{ym}"
     score_before = r.zscore(lb_key, doctor_name) or 0.0

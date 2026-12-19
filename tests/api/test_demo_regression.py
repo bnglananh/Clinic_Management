@@ -7,6 +7,7 @@ import datetime as dt
 
 import pytest
 from utils.api_client import ApiClient
+from utils.slots import cardio_slot_today, free_slot
 from utils.data_factory import build_register_payload, future_date_str, unique_suffix
 
 
@@ -226,23 +227,23 @@ def test_demo_br30_lock_after_five_failures(anon_client, admin_client):
 @pytest.mark.p1
 def test_demo_br29_cancel_within_two_hours_rejected(patient_a, receptionist_client):
     now = dt.datetime.now()
-    start = now + dt.timedelta(minutes=60)
-    if start.date() != now.date():
-        pytest.skip("Gần nửa đêm, không tạo được lịch trong ngày")
-    end = start + dt.timedelta(minutes=30)
     uid = patient_a["user"]["id"]
-    slot = f"{start:%H:%M} - {end:%H:%M}"
+    # Khung giờ hôm nay bắt đầu trong vòng 2 giờ tới (trong ca trực thật của bác sĩ Tim mạch)
+    picked = cardio_slot_today(patient_a["client"], now + dt.timedelta(minutes=5), now + dt.timedelta(minutes=110))
+    if picked is None:
+        pytest.skip("Không có khung giờ trống nào bắt đầu trong 2 giờ tới (ngoài giờ trực)")
+    doctor_id, doctor_name, _, slot = picked
     lock = patient_a["client"].post("/api/appointments/slot-locks", json={
-        "doctorId": "usr-doc-02", "appointmentDate": now.date().isoformat(), "timeSlot": slot, "ownerId": uid,
+        "doctorId": doctor_id, "appointmentDate": now.date().isoformat(), "timeSlot": slot, "ownerId": uid,
     })
     assert lock.status_code == 200, lock.text
     res = patient_a["client"].post("/api/appointments", json={
         "patientId": uid,
         "patientName": patient_a["user"]["fullName"],
         "phone": patient_a["payload"]["phone"],
-        "department": "Khoa Nội Tổng Quát",
-        "doctorId": "usr-doc-02",
-        "doctorName": "ThS.BS Nguyễn Thị Mai Lan",
+        "department": "Khoa Tim Mạch",
+        "doctorId": doctor_id,
+        "doctorName": doctor_name,
         "appointmentDate": now.date().isoformat(),
         "timeSlot": slot,
         "reasonForVisit": f"Ho khan kéo dài {unique_suffix()}",
@@ -282,9 +283,8 @@ def test_demo_booking_past_time_today_rejected(patient_a):
 def test_demo_reschedule_to_past_date_rejected(patient_a):
     import random
     uid = patient_a["user"]["id"]
-    h, m = random.randint(7, 16), random.randint(0, 59)
     appt_date = future_date_str(random.randint(20, 300))
-    slot = f"{h:02d}:{m:02d} - {h + 1:02d}:{m:02d}"
+    slot = free_slot(None, "usr-doc-03", appt_date)
     lock = patient_a["client"].post("/api/appointments/slot-locks", json={
         "doctorId": "usr-doc-03", "appointmentDate": appt_date, "timeSlot": slot, "ownerId": uid,
     })

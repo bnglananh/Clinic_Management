@@ -142,7 +142,7 @@ public class LoginService {
                     .phone(phone)
                     .email(email)
                     .dateOfBirth(request.getDateOfBirth())
-                    .gender(request.getGender())
+                    .gender(vn.clinic.model.GenderCodes.normalize(request.getGender()))
                     .identityCardNumber(cccd == null || cccd.isBlank() ? null : cccd.trim())
                     .role(UserRole.PATIENT)
                     .membershipTier("Tiêu chuẩn")

@@ -1,4 +1,4 @@
-﻿-- =========================================================================
+-- =========================================================================
 -- SMART CLINIC EMR – Apache Cassandra Keyspace & Tables
 -- Chạy:  cqlsh -f scripts/cassandra/init-schema.cql   (Docker tự chạy qua cassandra-init)
 --

@@ -77,8 +77,9 @@ export class UserProfileService {
     if (payload.newPassword === payload.currentPassword) {
       return throwError(() => new Error('Mật khẩu mới không được trùng với mật khẩu hiện tại.'));
     }
-    if (payload.newPassword.length < 6) {
-      return throwError(() => new Error('Mật khẩu mới phải có tối thiểu 6 ký tự.'));
+    // Cùng chính sách với backend (ChangePasswordRequest): >= 8 ký tự, có hoa, thường, số và ký tự đặc biệt
+    if (payload.newPassword.length < 8 || !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/.test(payload.newPassword)) {
+      return throwError(() => new Error('Mật khẩu mới tối thiểu 8 ký tự, gồm chữ hoa, chữ thường, chữ số và ký tự đặc biệt.'));
     }
     // Backend kiểm tra mật khẩu hiện tại bằng BCrypt rồi lưu hash mới vào MongoDB
     return this.http.put<ApiResponse<null>>('/api/profile/change-password', payload).pipe(

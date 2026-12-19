@@ -1,4 +1,4 @@
-﻿#!/bin/bash
+#!/bin/bash
 # Nạp dữ liệu mẫu JSON (scripts/mongodb/seed/<collection>.json) vào clinic_db.
 # Docker tự chạy file này sau init-mongo.js trong lần khởi tạo đầu tiên.
 # Chạy tay (ngoài Docker):  SEED_DIR=database/mongodb/seed bash scripts/mongodb/seed-data.sh

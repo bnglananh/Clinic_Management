@@ -1,4 +1,5 @@
-import { Component, inject, signal, OnInit, effect } from '@angular/core';
+import { Component, inject, signal, OnInit, effect, computed } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -44,7 +45,7 @@ import {
       <aside class="queue-column">
         <div class="col-header">
           <div class="header-top">
-            <span class="room-badge">PHÒNG 101</span>
+            <span class="room-badge">{{ roomBadge() }}</span>
             <span class="count-badge">{{ waitingCount() }} chờ</span>
           </div>
           <h3 class="col-title font-serif">Hàng Đợi Khám</h3>
@@ -756,7 +757,7 @@ import {
                     [disabled]="record().isLocked"
                     [(ngModel)]="record().followUpDays"
                   />
-                  <small class="text-muted mt-1">Dự kiến: 30 ngày sau</small>
+                  <small class="text-muted mt-1">Dự kiến: {{ record().followUpDays || 0 }} ngày sau</small>
                 </div>
               </div>
             </section>
@@ -789,9 +790,11 @@ import {
               <h4 class="profile-name">{{ record().patientName }}</h4>
               <span class="profile-code">{{ record().patientCode }}</span>
               <div class="profile-meta">
-                <span>Tuổi: 42 (1982)</span>
-                <span>•</span>
-                <span>BHYT: DN479...</span>
+                @if (birthYear(); as y) {
+                  <span>Tuổi: {{ currentYear - y }} ({{ y }})</span>
+                  <span>•</span>
+                }
+                <span>{{ record().patientGender === 'MALE' ? 'Nam' : 'Nữ' }}</span>
               </div>
             </div>
 
@@ -806,21 +809,17 @@ import {
             <div class="history-timeline-box">
               <h5 class="history-title font-serif">Bệnh Sử Khám Cũ</h5>
               <div class="history-timeline">
-                <div class="tl-visit">
-                  <span class="v-date">15/02/2026</span>
-                  <strong class="v-diag">Tăng huyết áp vô căn (I10)</strong>
-                  <p class="v-note">HA: 138/88 mmHg. Kê Amlodipine 5mg.</p>
-                </div>
-                <div class="tl-visit">
-                  <span class="v-date">25/01/2026</span>
-                  <strong class="v-diag">Rối loạn mỡ máu (E78)</strong>
-                  <p class="v-note">Cholesterol 6.5 mmol/L. Dặn tập thể dục và giảm tinh bột.</p>
-                </div>
-                <div class="tl-visit">
-                  <span class="v-date">10/01/2026</span>
-                  <strong class="v-diag">Viêm phế quản cấp (J20)</strong>
-                  <p class="v-note">Ho khan, sốt nhẹ 38°C. Điều trị khỏi sau 7 ngày.</p>
-                </div>
+                @for (v of pastVisits(); track v.id) {
+                  <div class="tl-visit">
+                    <span class="v-date">{{ v.date }}</span>
+                    <strong class="v-diag">{{ v.diagnosis }}</strong>
+                    @if (v.note) {
+                      <p class="v-note">{{ v.note }}</p>
+                    }
+                  </div>
+                } @empty {
+                  <p class="v-note">Chưa có lượt khám nào trước đây.</p>
+                }
               </div>
             </div>
           </div>
@@ -2627,6 +2626,7 @@ export class DoctorWorkspaceComponent implements OnInit {
   private queueService = inject(QueueService);
   private notifService = inject(NotificationService);
   private message = inject(NzMessageService);
+  private http = inject(HttpClient);
 
   /** Bác sĩ đã xem và xác nhận các cảnh báo tương tác hiện tại (cho phép hoàn tất bệnh án). */
   private ddiAcknowledged = signal(false);
@@ -2639,6 +2639,48 @@ export class DoctorWorkspaceComponent implements OnInit {
   readonly availableServices = this.medicalService.availableServices;
   readonly currentInteractions = this.medicalService.currentInteractions;
   readonly allergyAlerts = this.medicalService.allergyWarnings;
+
+  // Thông tin thật của bệnh nhân / phòng (thay cho dữ liệu minh họa cố định trước đây)
+  readonly currentYear = new Date().getFullYear();
+  readonly birthYear = computed(() => {
+    const y = Number((this.record().patientDob || '').slice(0, 4));
+    return y > 1900 ? y : null;
+  });
+  readonly roomBadge = computed(() => {
+    const room = this.queueService.queueTickets().find((t) => !!t.roomName)?.roomName || this.record().roomName || '';
+    return room ? room.replace(/^Phòng\s+(Khám\s+)?/i, 'Phòng ').toUpperCase() : 'PHÒNG KHÁM';
+  });
+  readonly pastVisits = signal<{ id: string; date: string; diagnosis: string; note: string }[]>([]);
+  private lastHistoryPatient = '';
+  private readonly historyLoader = effect(() => {
+    const rec = this.record();
+    const pid = rec.patientId;
+    if (!pid || pid === this.lastHistoryPatient) return;
+    this.lastHistoryPatient = pid;
+    this.pastVisits.set([]);
+    this.http.get<{ data: any[] }>(`/api/records/patient/${pid}`).subscribe({
+      next: (res) => {
+        const list = (res?.data || [])
+          .filter((r) => r.isLocked && r.id !== this.record().id)
+          .sort((a, b) => String(b.visitDate || b.createdAt).localeCompare(String(a.visitDate || a.createdAt)))
+          .slice(0, 3)
+          .map((r) => {
+            const d = String(r.visitDate || r.createdAt || '').slice(0, 10);
+            const primary = (r.diagnoses || []).find((x: any) => x.isPrimary) || (r.diagnoses || [])[0];
+            const bp = r.vitals?.bloodPressure ? `HA: ${r.vitals.bloodPressure}. ` : '';
+            const drugs = (r.prescriptions || []).map((p: any) => p.name).filter(Boolean).slice(0, 2).join(', ');
+            return {
+              id: r.id,
+              date: d ? d.split('-').reverse().join('/') : '',
+              diagnosis: primary ? `${primary.nameVi} (${primary.code})` : r.chiefComplaint || 'Khám bệnh',
+              note: `${bp}${drugs ? 'Kê ' + drugs + '.' : ''}`.trim(),
+            };
+          });
+        this.pastVisits.set(list);
+      },
+      error: () => this.pastVisits.set([]),
+    });
+  });
 
   private readonly ddiWatcher = effect(() => {
     const key = this.currentInteractions().map((i) => `${i.drugA}|${i.drugB}|${i.severity}`).join(';');
@@ -2676,10 +2718,16 @@ export class DoctorWorkspaceComponent implements OnInit {
   /** Khi hàng đợi tải xong, mở bệnh án của bệnh nhân đang khám (thay cho bản ghi mẫu ban đầu). */
   private autoOpened = false;
   private readonly openInProgressTicket = effect(() => {
-    const inProgress = this.queueService.queueTickets().find((t) => t.status === 'IN_PROGRESS');
+    const tickets = this.queueService.queueTickets();
+    const inProgress = tickets.find((t) => t.status === 'IN_PROGRESS');
     if (this.autoOpened || !inProgress) return;
     this.autoOpened = true;
-    if (this.record().patientId !== inProgress.patientId) {
+    // Bác sĩ vừa bấm "Gọi vào khám" một bệnh nhân cụ thể ở trang hàng đợi -> giữ đúng bệnh nhân đó,
+    // không tự nhảy sang phiếu IN_PROGRESS đầu danh sách.
+    const currentIsActive = tickets.some(
+      (t) => t.patientId === this.record().patientId && (t.status === 'IN_PROGRESS' || t.status === 'RESULTS_READY')
+    );
+    if (!currentIsActive && this.record().patientId !== inProgress.patientId) {
       queueMicrotask(() => this.selectPatient(inProgress.ticketNumber, inProgress.patientName, inProgress.patientId));
     }
   });
@@ -2701,8 +2749,10 @@ export class DoctorWorkspaceComponent implements OnInit {
 
   resultsReadyCount = () => this.queueService.resultsReadyCount();
 
-  inProgressTicket = () =>
-    this.queueService.queueTickets().find((t) => t.status === 'IN_PROGRESS');
+  inProgressTicket = () => {
+    const inProgress = this.queueService.queueTickets().filter((t) => t.status === 'IN_PROGRESS');
+    return inProgress.find((t) => t.patientId === this.record().patientId) ?? inProgress[0];
+  };
 
   completedTickets = () =>
     this.queueService.queueTickets().filter((t) => t.status === 'COMPLETED');

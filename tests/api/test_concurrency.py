@@ -2,6 +2,7 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 import pytest
 from utils.api_client import ApiClient
+from utils.slots import free_slot
 from utils.data_factory import build_register_payload, future_date_str, random_cccd, random_phone, unique_suffix
 
 
@@ -14,8 +15,8 @@ def test_tc_uc02_025_concurrent_slot_lock_race_condition(anon_client):
     """TC-UC02-025: 15 luồng đồng thời tranh 1 slot khám -> Chỉ đúng 1 luồng khóa thành công."""
     import random
     appt_date = future_date_str(random.randint(30, 180))
-    slot = f"10:{random.randint(10, 59):02d}"
     doctor_id = "usr-doc-01"
+    slot = free_slot(None, doctor_id, appt_date)
     n_threads = 15
     barrier = threading.Barrier(n_threads)
     results = []

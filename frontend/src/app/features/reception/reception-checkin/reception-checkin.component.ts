@@ -1228,7 +1228,9 @@ export class ReceptionCheckinComponent {
         gender: 'NAM',
         yearOfBirth: 1985,
         phone: apt.phone,
+        // Backend lấy phòng theo ca trực hôm nay của bác sĩ trong lịch hẹn; giá trị này chỉ là dự phòng
         roomName: 'Phòng Khám Nội 101',
+        doctorId: apt.doctorId,
         doctorName: apt.doctorName,
         priority: 'NORMAL',
         appointmentId: apt.id,
